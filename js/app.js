@@ -411,10 +411,7 @@ function initHeroStudio() {
       const descEl = $('#hud-mode-desc');
       if (titleEl) titleEl.textContent = meta.title;
       if (descEl) descEl.textContent = 'Drag 3D scene to orbit · Switch modes below';
-      const studio = heroStudioInstance;
-  studio.setTheme(document.documentElement.dataset.theme || 'dark');
-
-  $$('.mode-btn').forEach((btn) => {
+      $$('.mode-btn').forEach((btn) => {
         const active = btn.dataset.mode === modeKey;
         btn.classList.toggle('active', active);
         btn.setAttribute('aria-selected', String(active));
