@@ -243,11 +243,15 @@ function initCADLab() {
   });
 }
 
+let activeCaseStudyOpen = null;
+
 function openProjectModal(projectId) {
   const p = PROJECTS.find((item) => item.id === projectId);
   const modal = $('#project-modal');
   const content = $('#modal-content');
   if (!p || !modal || !content) return;
+
+  activeCaseStudyOpen = { id: p.id, title: p.title, openedAt: Date.now() };
 
   content.innerHTML = `
     <span class="section-eyebrow">${p.category} · ${p.year}</span>
@@ -292,6 +296,15 @@ function closeProjectModal() {
   if (!modal) return;
   modal.hidden = true;
   document.body.style.overflow = '';
+  if (activeCaseStudyOpen) {
+    const dwellSec = Math.max(1, Math.round((Date.now() - activeCaseStudyOpen.openedAt) / 1000));
+    analytics.recordEvent('case_study_dwell', {
+      id: activeCaseStudyOpen.id,
+      title: activeCaseStudyOpen.title,
+      seconds: dwellSec
+    });
+    activeCaseStudyOpen = null;
+  }
 }
 
 function initModalEvents() {
@@ -335,10 +348,15 @@ function initHeroStudio() {
 
   const explodeSlider = $('#explode-slider');
   const explodeVal = $('#explode-val');
+  let explodeDebounce = null;
   explodeSlider?.addEventListener('input', (e) => {
     const val = Number(e.target.value);
     explodeVal.textContent = `${val}%`;
     studio.setExplode(val / 100);
+    clearTimeout(explodeDebounce);
+    explodeDebounce = setTimeout(() => {
+      analytics.recordEvent('cad_explode_adjust', { percent: val, mode: studio.mode });
+    }, 600);
   });
 
   $$('.finish-btn').forEach((btn) => {
@@ -363,9 +381,13 @@ function initHeroStudio() {
     const next = wireBtn.getAttribute('aria-pressed') !== 'true';
     wireBtn.setAttribute('aria-pressed', String(next));
     studio.setWireframe(next);
+    analytics.recordEvent('studio_wireframe_toggle', { enabled: next, mode: studio.mode });
   });
 
-  $('#reset-cam-btn')?.addEventListener('click', () => studio.resetCamera());
+  $('#reset-cam-btn')?.addEventListener('click', () => {
+    studio.resetCamera();
+    analytics.recordEvent('studio_camera_reset', { mode: studio.mode });
+  });
 
   // Auto-cycle creative 3D tour button
   const modes = ['ux', 'ai', 'cad', 'spatial'];
