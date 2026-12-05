@@ -20,7 +20,7 @@
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles/main.css?v=20261205" />
+  <link rel="stylesheet" href="./styles/main.css?v=20261205b" />
   <script type="importmap">
     {
       "imports": {
@@ -45,13 +45,46 @@
       </a>
 
       <nav class="main-nav" aria-label="Primary Navigation">
-        <a href="#impact">Highlights</a>
-        <a href="#works">Case Studies</a>
-        <a href="#studio-layers">3D, Journey &amp; A11y</a>
-        <a href="#contact">Contact</a>
+        <a href="#impact" class="nav-link">Highlights</a>
+        <a href="#works" class="nav-link">Case Studies</a>
+        <a href="#studio-layers" class="nav-link">3D &amp; Labs</a>
+        <a href="#contact" class="nav-link">Contact</a>
       </nav>
 
       <div class="header-actions">
+        <div class="resume-pill-group" role="group" aria-label="Resume PDF actions">
+          <a
+            href="./assets/Vinod_N_Resume.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="resume-link-btn"
+            id="open-resume-btn"
+          >
+            Resume PDF ↗
+          </a>
+          <button
+            type="button"
+            class="resume-copy-btn"
+            id="copy-resume-btn"
+            title="Copy Resume PDF URL"
+            aria-label="Copy Resume PDF link"
+          >
+            Copy Link
+          </button>
+        </div>
+
+        <button
+          type="button"
+          class="theme-toggle-btn"
+          id="theme-toggle-btn"
+          aria-pressed="false"
+          aria-label="Switch to light theme"
+          title="Toggle Light / Dark theme"
+        >
+          <span id="theme-icon" aria-hidden="true">☀️</span>
+          <span id="theme-label">Light</span>
+        </button>
+
         <a
           href="https://www.linkedin.com/in/vinodnskandha/"
           target="_blank"
@@ -74,11 +107,18 @@
       </div>
     </div>
 
+    <div class="nav-copy-toast" id="nav-copy-toast" role="status" aria-live="polite" hidden></div>
+
     <div class="mobile-drawer" id="mobile-drawer" hidden>
       <a href="#impact">Highlights</a>
       <a href="#works">Case Studies</a>
       <a href="#studio-layers">3D, Journey &amp; A11y</a>
       <a href="#contact">Contact</a>
+      <div class="mobile-drawer-tools">
+        <a href="./assets/Vinod_N_Resume.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">Resume PDF ↗</a>
+        <button type="button" class="btn btn-ghost btn-sm" id="mobile-copy-resume-btn">Copy Resume Link</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="mobile-theme-btn">Switch Theme</button>
+      </div>
     </div>
   </header>
 
@@ -402,6 +442,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=20261205"></script>
+  <script type="module" src="./js/app.js?v=20261205b"></script>
 </body>
 </html>

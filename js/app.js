@@ -14,7 +14,9 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
 let cadViewerInstance = null;
+let heroStudioInstance = null;
 let activeCaseStudyOpen = null;
+const THEME_KEY = 'vinod_portfolio_theme';
 
 function initHeroMetrics() {
   const container = $('#hero-metrics');
@@ -288,7 +290,12 @@ function initInnerLayers() {
         if (panels[target]) {
           panels[target].hidden = false;
           if (target === 'cad') {
-            requestAnimationFrame(() => initCADLab());
+            requestAnimationFrame(() => {
+              initCADLab();
+              if (cadViewerInstance) {
+                cadViewerInstance.setTheme(document.documentElement.dataset.theme || 'dark');
+              }
+            });
           }
           analytics.recordEvent('inner_layer_open', { section: `layer_${target}` });
         }
@@ -398,13 +405,16 @@ function initHeroStudio() {
   const canvas = $('#hero-canvas');
   if (!canvas) return;
 
-  const studio = new HeroStudio3D(canvas, {
+  heroStudioInstance = new HeroStudio3D(canvas, {
     onModeChange: (meta, modeKey) => {
       const titleEl = $('#hud-mode-title');
       const descEl = $('#hud-mode-desc');
       if (titleEl) titleEl.textContent = meta.title;
       if (descEl) descEl.textContent = 'Drag 3D scene to orbit · Switch modes below';
-      $$('.mode-btn').forEach((btn) => {
+      const studio = heroStudioInstance;
+  studio.setTheme(document.documentElement.dataset.theme || 'dark');
+
+  $$('.mode-btn').forEach((btn) => {
         const active = btn.dataset.mode === modeKey;
         btn.classList.toggle('active', active);
         btn.setAttribute('aria-selected', String(active));
@@ -415,6 +425,9 @@ function initHeroStudio() {
       if (badge) badge.textContent = `${fps} FPS`;
     }
   });
+
+  const studio = heroStudioInstance;
+  studio.setTheme(document.documentElement.dataset.theme || 'dark');
 
   $$('.mode-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -500,7 +513,99 @@ function initAccessibilityLab() {
   update();
 }
 
+function initThemeSwitcher() {
+  const btn = $('#theme-toggle-btn');
+  const mobileBtn = $('#mobile-theme-btn');
+  const icon = $('#theme-icon');
+  const label = $('#theme-label');
+
+  const applyTheme = (theme, record = false) => {
+    const mode = theme === 'light' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = mode;
+    try {
+      localStorage.setItem(THEME_KEY, mode);
+    } catch {
+      // ignore storage errors
+    }
+
+    const isLight = mode === 'light';
+    if (btn) {
+      btn.setAttribute('aria-pressed', String(isLight));
+      btn.setAttribute('aria-label', isLight ? 'Switch to dark theme' : 'Switch to light theme');
+    }
+    if (icon) icon.textContent = isLight ? '🌙' : '☀️';
+    if (label) label.textContent = isLight ? 'Dark' : 'Light';
+    if (mobileBtn) mobileBtn.textContent = isLight ? 'Switch to Dark' : 'Switch to Light';
+
+    if (heroStudioInstance) heroStudioInstance.setTheme(mode);
+    if (cadViewerInstance) cadViewerInstance.setTheme(mode);
+
+    if (record) analytics.recordEvent('theme_switch', { theme: mode });
+  };
+
+  let initial = 'dark';
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === 'light' || saved === 'dark') initial = saved;
+  } catch {
+    // ignore
+  }
+  applyTheme(initial, false);
+
+  const toggle = () => {
+    const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+    applyTheme(next, true);
+  };
+
+  btn?.addEventListener('click', toggle);
+  mobileBtn?.addEventListener('click', toggle);
+}
+
+function initScrollSpy() {
+  const navLinks = $$('.main-nav a.nav-link');
+  const sections = $$('main section[id]');
+  if (!navLinks.length || !sections.length || typeof IntersectionObserver === 'undefined') return;
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          const id = entry.target.id;
+          navLinks.forEach((a) => {
+            a.classList.toggle('active', a.getAttribute('href') === `#${id}`);
+          });
+        }
+      });
+    },
+    { rootMargin: '-35% 0px -55% 0px' }
+  );
+
+  sections.forEach((sec) => observer.observe(sec));
+}
+
 function initInteractions() {
+  const copyResumeLink = async () => {
+    const resumeUrl = new URL('./assets/Vinod_N_Resume.pdf', window.location.href).href;
+    const toast = $('#nav-copy-toast');
+    analytics.recordEvent('resume_link_copy');
+    try {
+      await navigator.clipboard.writeText(resumeUrl);
+      if (toast) toast.textContent = 'Resume PDF link copied!';
+    } catch {
+      if (toast) toast.textContent = resumeUrl;
+    }
+    if (toast) {
+      toast.hidden = false;
+      setTimeout(() => {
+        toast.hidden = true;
+      }, 2600);
+    }
+  };
+
+  $('#copy-resume-btn')?.addEventListener('click', copyResumeLink);
+  $('#mobile-copy-resume-btn')?.addEventListener('click', copyResumeLink);
+  $('#open-resume-btn')?.addEventListener('click', () => analytics.recordEvent('resume_pdf_open'));
+
   $$('.filter-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       $$('.filter-btn').forEach((b) => b.classList.remove('active'));
@@ -555,6 +660,8 @@ document.addEventListener('DOMContentLoaded', () => {
   initTimelineAndSidebar();
   initInnerLayers();
   initHeroStudio();
+  initThemeSwitcher();
+  initScrollSpy();
   initAccessibilityLab();
   initModalEvents();
   initInteractions();

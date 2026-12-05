@@ -212,6 +212,29 @@ export class HeroStudio3D {
     });
     this.dust = new THREE.Points(dustGeo, dustMat);
     this.scene.add(this.dust);
+    this.polarGrid = polarGrid;
+    this.baseRing = baseRing;
+  }
+
+  setTheme(theme) {
+    this.theme = theme === 'light' ? 'light' : 'dark';
+    const isLight = this.theme === 'light';
+    if (this.scene?.fog) {
+      this.scene.fog.color.setHex(isLight ? 0xf1f5f9 : FINISH_PRESETS[this.finish].bgFog);
+    }
+    if (this.ambient) {
+      this.ambient.intensity = isLight ? 1.35 : 0.95;
+    }
+    if (this.baseRing) {
+      this.baseRing.material.opacity = isLight ? 0.5 : 0.3;
+    }
+    if (this.polarGrid) {
+      this.polarGrid.material.opacity = isLight ? 0.35 : 0.55;
+    }
+    if (this.dust) {
+      this.dust.material.color.setHex(isLight ? 0x0284c7 : 0x7dd3fc);
+      this.dust.material.opacity = isLight ? 0.3 : 0.45;
+    }
   }
 
   createMaterial(role = 'primary', extra = {}) {

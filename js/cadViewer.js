@@ -53,7 +53,15 @@ export class CADLabViewer {
     grid.position.y = -1.15;
     grid.material.transparent = true;
     grid.material.opacity = 0.35;
+    this.grid = grid;
     this.scene.add(grid);
+  }
+
+  setTheme(theme) {
+    const isLight = theme === 'light';
+    if (this.grid) {
+      this.grid.material.opacity = isLight ? 0.25 : 0.35;
+    }
   }
 
   setModel(type, accentHex = '#38bdf8') {
