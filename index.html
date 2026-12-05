@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vinod N — Interactive 3D Design Studio | Senior UX, Accessibility & AI Experience Architect</title>
+  <meta
+    name="description"
+    content="Interactive 3D portfolio of Vinod N Nagabhushana — Senior UX Designer, Accessibility (ADA/WCAG AA) & Knowledge Enablement Lead, AI-Assisted Experience Design, and 3D Industrial CAD Specialist."
+  />
+  <meta property="og:title" content="Vinod N — Interactive 3D Design Studio" />
+  <meta
+    property="og:description"
+    content="8+ years UX & 11+ years industry experience across Enterprise FinTech, WCAG AA Accessibility, 100+ Knowledge Enablement Systems, Agentic AI Design Ops, and 3D CAD."
+  />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles/main.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./assets/vendor/three.module.min.js",
+        "three/addons/": "./assets/vendor/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Global Navigation -->
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a href="#hero" class="brand" aria-label="Vinod N Home">
+        <span class="brand-mark" aria-hidden="true">VN</span>
+        <span class="brand-text">
+          <strong>VINOD N</strong>
+          <small>UX · AI · 3D STUDIO</small>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <a href="#impact">Latest Impact</a>
+        <a href="#cad-lab">3D CAD Lab</a>
+        <a href="#works">Case Studies</a>
+        <a href="#timeline">Journey</a>
+        <a href="#accessibility-lab">A11y Lab</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="#contact" class="btn btn-primary btn-sm">Connect</a>
+        <button
+          class="mobile-menu-btn"
+          id="mobile-menu-btn"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+          aria-label="Toggle navigation menu"
+        >
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobile-drawer" hidden>
+      <a href="#impact">Latest Impact</a>
+      <a href="#cad-lab">3D CAD Lab</a>
+      <a href="#works">Case Studies</a>
+      <a href="#timeline">Journey</a>
+      <a href="#accessibility-lab">A11y Lab</a>
+      <a href="#contact">Connect</a>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- INTERACTIVE 3D HERO PLAYGROUND -->
+    <section class="hero-section" id="hero" aria-label="Interactive 3D Creative Studio">
+      <canvas id="hero-canvas" aria-label="Interactive 3D creative workbench — drag to rotate"></canvas>
+
+      <div class="hero-overlay">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <div class="status-pill">
+              <span class="pulse-dot" aria-hidden="true"></span>
+              <span>Available for Design Leadership &amp; AI Experience Architecture</span>
+            </div>
+
+            <h1 class="hero-title">
+              Designing <span class="gradient-text">Spatial</span>, Accessible &amp;
+              <span class="gradient-text-warm">Agentic</span> Experiences.
+            </h1>
+
+            <p class="hero-subtitle">
+              <strong>Vinod N Nagabhushana</strong> — Senior UX Designer, Accessibility (WCAG AA) &amp;
+              Knowledge Enablement Lead. Blending <strong>8+ years of enterprise UX</strong> with
+              <strong>Mechanical Engineering &amp; 3D CAD craft</strong>.
+            </p>
+
+            <div class="hero-cta-row">
+              <a href="#impact" class="btn btn-primary">Explore Latest Impact</a>
+              <a href="#cad-lab" class="btn btn-ghost">Enter 3D CAD Lab</a>
+              <button type="button" class="btn btn-ghost" id="hero-tour-btn">
+                Auto-Cycle 3D Modes
+              </button>
+            </div>
+
+            <div class="hero-metrics" id="hero-metrics" aria-label="Key Career Metrics"></div>
+          </div>
+
+          <div class="hero-stage-spacer" aria-hidden="true">
+            <div class="stage-live-badge">
+              <span class="pulse-dot" aria-hidden="true"></span>
+              <span id="hud-mode-title">UX Systems Matrix</span>
+              <span class="stage-badge-sep">·</span>
+              <span id="hud-fps">60 FPS · WebGL</span>
+            </div>
+            <p class="stage-hint" id="hud-mode-desc">
+              Drag directly on the 3D stage to orbit · Move cursor to interact
+            </p>
+          </div>
+        </div>
+
+        <!-- Compact Floating Bottom 3D Creative Studio Dock -->
+        <aside class="studio-hud studio-dock" aria-label="Interactive 3D Canvas Controls">
+          <div class="dock-section">
+            <span class="hud-label">Creative Mode</span>
+            <div class="mode-switcher" role="tablist" aria-label="3D Creative Mode">
+              <button type="button" class="mode-btn active" data-mode="ux" role="tab" aria-selected="true">
+                UX Systems
+              </button>
+              <button type="button" class="mode-btn" data-mode="ai" role="tab" aria-selected="false">
+                Agentic AI
+              </button>
+              <button type="button" class="mode-btn" data-mode="cad" role="tab" aria-selected="false">
+                3D CAD Lab
+              </button>
+              <button type="button" class="mode-btn" data-mode="spatial" role="tab" aria-selected="false">
+                Spatial Field
+              </button>
+            </div>
+          </div>
+
+          <div class="dock-section dock-slider">
+            <div class="hud-label-row">
+              <label class="hud-label" for="explode-slider">CAD / Layer Explode</label>
+              <span class="hud-mono-val" id="explode-val">18%</span>
+            </div>
+            <input
+              type="range"
+              id="explode-slider"
+              min="0"
+              max="100"
+              value="18"
+              aria-label="Explode 3D assembly layers"
+            />
+          </div>
+
+          <div class="dock-section">
+            <span class="hud-label">Studio Shader</span>
+            <div class="finish-pills" role="group" aria-label="Material Finish">
+              <button type="button" class="finish-btn active" data-finish="obsidian">Obsidian</button>
+              <button type="button" class="finish-btn" data-finish="blueprint">Blueprint</button>
+              <button type="button" class="finish-btn" data-finish="glass">Iridescent</button>
+              <button type="button" class="finish-btn" data-finish="copper">Copper</button>
+            </div>
+          </div>
+
+          <div class="dock-section dock-actions">
+            <span class="hud-label" id="telemetry-layer">LAYER: ENTERPRISE_UX_MATRIX</span>
+            <div class="hud-footer-actions">
+              <button type="button" class="hud-mini-btn" id="toggle-spin-btn" aria-pressed="true">
+                Pause Orbit
+              </button>
+              <button type="button" class="hud-mini-btn" id="toggle-wire-btn" aria-pressed="false">
+                Wireframe
+              </button>
+              <button type="button" class="hud-mini-btn" id="reset-cam-btn">
+                Reset View
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <a href="#impact" class="scroll-cue" aria-label="Scroll to Latest Accomplishments">
+        <span>Scroll to Explore</span>
+        <span class="scroll-arrow" aria-hidden="true">↓</span>
+      </a>
+    </section>
+
+    <!-- 01 · LATEST ACCOMPLISHMENTS AT THE TOP -->
+    <section class="section" id="impact" aria-labelledby="impact-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">01 · LATEST ACCOMPLISHMENTS (APRIL 2022 – DEC 2026)</span>
+          <h2 id="impact-heading" class="section-title">
+            Release-Scale Accessibility, <span class="gradient-text">Enablement &amp; Design-to-Code</span>
+          </h2>
+          <p class="section-lead">
+            From designing SBA &amp; LOS lending workflows to leading release-scale ADA/WCAG testing (SBA, Perkins, ProsperUS),
+            authoring an 83-page playbook &amp; Clueso video systems, building AI automation skills, and tracing UX fixes directly into code.
+          </p>
+        </div>
+
+        <div class="impact-grid" id="impact-grid"></div>
+      </div>
+    </section>
+
+    <!-- 02 · INTERACTIVE 3D CAD & PRODUCT LAB -->
+    <section class="section section-alt" id="cad-lab" aria-labelledby="cad-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">02 · INDUSTRIAL DESIGN &amp; 3D CAD STUDIO</span>
+          <h2 id="cad-heading" class="section-title">
+            From Mechanical Engineering to <span class="gradient-text-warm">Interactive 3D Craft</span>
+          </h2>
+          <p class="section-lead">
+            Select any hardware, mobility, or consumer-product concept below to inspect its 3D procedural surrogate
+            alongside KeyShot studio renders, SolidWorks/Rhino specs, and manufacturing story.
+          </p>
+        </div>
+
+        <div class="cad-workbench">
+          <div class="cad-stage-card">
+            <canvas id="cad-canvas" aria-label="Interactive 3D CAD product inspector"></canvas>
+            <div class="cad-stage-toolbar">
+              <button type="button" class="hud-mini-btn" id="cad-wire-btn" aria-pressed="false">CAD Wireframe</button>
+              <button type="button" class="hud-mini-btn" id="cad-spin-btn" aria-pressed="true">Auto Turntable</button>
+              <button type="button" class="hud-mini-btn" id="cad-view-render-btn">Open Full Case Study</button>
+            </div>
+            <div class="cad-stage-caption">
+              <span class="hud-eyebrow" id="cad-active-role">3D PRODUCT MODEL</span>
+              <h3 id="cad-active-title">Select a CAD Concept</h3>
+              <p id="cad-active-desc"></p>
+            </div>
+          </div>
+
+          <div class="cad-selector-col">
+            <div class="cad-list" id="cad-list" role="listbox" aria-label="3D CAD Projects"></div>
+            <div class="cad-preview-frame" id="cad-preview-frame">
+              <img id="cad-preview-img" src="./assets/images/kpit_rath_bus.jpg" alt="Selected 3D CAD render preview" loading="lazy" />
+              <div class="cad-preview-overlay">
+                <span>KeyShot / CAD Render</span>
+                <a href="https://grabcad.com/vinodnskandha-1" target="_blank" rel="noopener noreferrer" class="text-link">
+                  View GrabCAD Profile ↗
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 · SELECTED WORKS & ENTERPRISE CASE STUDIES -->
+    <section class="section" id="works" aria-labelledby="works-heading">
+      <div class="container">
+        <div class="section-header works-header-row">
+          <div>
+            <span class="section-eyebrow">03 · CURATED CASE STUDIES (LATEST FIRST)</span>
+            <h2 id="works-heading" class="section-title">
+              Enterprise UX, Systems &amp; <span class="gradient-text">Product Portfolio</span>
+            </h2>
+            <p class="section-lead">
+              Ordered chronologically from most recent enterprise leadership down through FinTech, HR/Tax, GovTech, and Industrial Design works.
+            </p>
+          </div>
+          <div class="filter-bar" role="group" aria-label="Filter projects by discipline">
+            <button type="button" class="filter-btn active" data-filter="all">All Works</button>
+            <button type="button" class="filter-btn" data-filter="Enterprise UX & AI">Enterprise UX &amp; AI</button>
+            <button type="button" class="filter-btn" data-filter="Accessibility & Systems">Accessibility &amp; Systems</button>
+            <button type="button" class="filter-btn" data-filter="3D CAD & Industrial">3D CAD &amp; Industrial</button>
+          </div>
+        </div>
+
+        <div class="projects-grid" id="projects-grid"></div>
+      </div>
+    </section>
+
+    <!-- 04 · GROWTH TIMELINE & SKILLS -->
+    <section class="section section-alt" id="timeline" aria-labelledby="timeline-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">04 · CAREER GROWTH &amp; MULTIDISCIPLINARY EVOLUTION</span>
+          <h2 id="timeline-heading" class="section-title">
+            11+ Years Bridging <span class="gradient-text">Engineering, Design &amp; AI</span>
+          </h2>
+        </div>
+
+        <div class="timeline-layout">
+          <div class="timeline-list" id="timeline-list"></div>
+
+          <aside class="skills-sidebar" aria-label="Skills, Education and Credentials">
+            <div class="profile-card">
+              <img
+                src="./assets/images/vinod_portrait.jpg"
+                alt="Portrait of Vinod N Nagabhushana"
+                class="profile-avatar"
+                loading="lazy"
+              />
+              <div>
+                <h3>Vinod N Nagabhushana</h3>
+                <p class="profile-role">Senior UX Designer · Accessibility &amp; AI Lead</p>
+                <p class="profile-loc">Bengaluru, Karnataka, India</p>
+              </div>
+            </div>
+
+            <div class="sidebar-block">
+              <h3>Core Capabilities</h3>
+              <div class="skills-groups" id="skills-groups"></div>
+            </div>
+
+            <div class="sidebar-block">
+              <h3>Education</h3>
+              <div id="education-list" class="edu-list"></div>
+            </div>
+
+            <div class="sidebar-block">
+              <h3>Honors, Certifications &amp; Research</h3>
+              <ul id="certs-list" class="certs-list"></ul>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 · INTERACTIVE WCAG AA ACCESSIBILITY LAB -->
+    <section class="section" id="accessibility-lab" aria-labelledby="a11y-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">05 · INTERACTIVE DESIGNER SKILL LAB</span>
+          <h2 id="a11y-heading" class="section-title">
+            Live <span class="gradient-text">WCAG AA Contrast</span> &amp; Token Inspector
+          </h2>
+          <p class="section-lead">
+            Accessibility isn't an afterthought — test any UI foreground/background pair below in real time using WCAG 2.1 relative luminance formulas.
+          </p>
+        </div>
+
+        <div class="a11y-lab-card">
+          <div class="a11y-controls">
+            <div class="color-picker-field">
+              <label for="a11y-fg">Foreground Text</label>
+              <div class="color-input-wrap">
+                <input type="color" id="a11y-fg" value="#f1f5f9" />
+                <code id="a11y-fg-hex">#F1F5F9</code>
+              </div>
+            </div>
+
+            <div class="color-picker-field">
+              <label for="a11y-bg">Surface Background</label>
+              <div class="color-input-wrap">
+                <input type="color" id="a11y-bg" value="#0d121f" />
+                <code id="a11y-bg-hex">#0D121F</code>
+              </div>
+            </div>
+
+            <div class="preset-row">
+              <span class="hud-label">Quick Presets:</span>
+              <button type="button" class="hud-mini-btn a11y-preset" data-fg="#f1f5f9" data-bg="#0d121f">Obsidian AA</button>
+              <button type="button" class="hud-mini-btn a11y-preset" data-fg="#38bdf8" data-bg="#06080f">Cyan Studio</button>
+              <button type="button" class="hud-mini-btn a11y-preset" data-fg="#1e293b" data-bg="#f8fafc">Clean Light</button>
+              <button type="button" class="hud-mini-btn a11y-preset" data-fg="#94a3b8" data-bg="#ffffff">Fail Example</button>
+            </div>
+          </div>
+
+          <div class="a11y-preview" id="a11y-preview">
+            <div class="a11y-sample-badge">LIVE ENTERPRISE COMPONENT PREVIEW</div>
+            <h3 id="a11y-sample-title">Loan Origination System · Accessibility Verified</h3>
+            <p id="a11y-sample-body">
+              Clear typographic hierarchy, deterministic focus rings, and calibrated contrast ensure zero friction for every banking and government user.
+            </p>
+          </div>
+
+          <div class="a11y-results" aria-live="polite">
+            <div class="ratio-box">
+              <span class="hud-label">Contrast Ratio</span>
+              <strong id="a11y-ratio">16.38 : 1</strong>
+            </div>
+            <div class="wcag-badges">
+              <span class="wcag-pill pass" id="badge-aa-normal">AA Normal (4.5:1) · PASS</span>
+              <span class="wcag-pill pass" id="badge-aa-large">AA Large (3.0:1) · PASS</span>
+              <span class="wcag-pill pass" id="badge-aaa-normal">AAA Normal (7.0:1) · PASS</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT & SOCIAL PORTALS -->
+    <section class="section section-alt" id="contact" aria-labelledby="contact-heading">
+      <div class="container">
+        <div class="contact-card">
+          <div class="contact-copy">
+            <span class="section-eyebrow">LET'S BUILD SOMETHING REMARKABLE</span>
+            <h2 id="contact-heading" class="section-title">Ready for your next UX, Accessibility, or AI Design initiative.</h2>
+            <p class="section-lead">
+              Based in Bengaluru, India · Open to Senior / Lead UX, Accessibility Strategy, Knowledge Enablement, and AI-Driven Experience Design roles.
+            </p>
+            <div class="contact-actions">
+              <a href="mailto:vinodnskandha@gmail.com" class="btn btn-primary">Email vinodnskandha@gmail.com</a>
+              <button type="button" class="btn btn-ghost" id="copy-email-btn">Copy Email</button>
+              <span class="copy-toast" id="copy-toast" role="status" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <div class="social-portals">
+            <a href="https://www.linkedin.com/in/vinodnskandha/" target="_blank" rel="noopener noreferrer" class="portal-link">
+              <span class="portal-kicker">Professional Network</span>
+              <strong>LinkedIn ↗</strong>
+              <small>/in/vinodnskandha</small>
+            </a>
+            <a href="https://www.behance.net/Vinodnskandha" target="_blank" rel="noopener noreferrer" class="portal-link">
+              <span class="portal-kicker">Visual &amp; Case Studies</span>
+              <strong>Behance ↗</strong>
+              <small>3,700+ views · 16 projects</small>
+            </a>
+            <a href="https://grabcad.com/vinodnskandha-1" target="_blank" rel="noopener noreferrer" class="portal-link">
+              <span class="portal-kicker">3D Engineering Models</span>
+              <strong>GrabCAD ↗</strong>
+              <small>/vinodnskandha-1</small>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span id="footer-year"></span> Vinod N Nagabhushana · Built with Three.js &amp; WCAG AA Accessible Craft</p>
+      <a href="#hero" class="text-link">Back to 3D Studio ↑</a>
+    </div>
+  </footer>
+
+  <!-- PROJECT CASE STUDY MODAL -->
+  <div class="modal-backdrop" id="project-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-dialog">
+      <button type="button" class="modal-close" id="modal-close-btn" aria-label="Close case study">✕</button>
+      <div class="modal-content" id="modal-content"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
