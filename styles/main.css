@@ -702,6 +702,11 @@ input[type="range"] {
 /* Sections */
 .section {
   padding: 88px 0;
+  scroll-margin-top: 84px;
+}
+
+.layer-panel {
+  scroll-margin-top: 90px;
 }
 
 .section-alt {
