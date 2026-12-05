@@ -453,57 +453,91 @@ a {
   line-height: 1.3;
 }
 
-/* Studio HUD & Floating Dock */
-.studio-hud {
+/* Minimal Floating 3D Mode Bar */
+.minimal-studio-bar {
   pointer-events: auto;
-  background: rgba(10, 14, 25, 0.82);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(56, 189, 248, 0.28);
-  border-radius: var(--radius-lg);
-  padding: 13px 18px;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  align-self: flex-end;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(10, 14, 25, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(56, 189, 248, 0.25);
   box-shadow: var(--shadow-glow);
 }
 
-.studio-dock {
-  display: grid;
-  grid-template-columns: 1.45fr 0.9fr 1.25fr 1fr;
-  gap: 18px;
+.minimal-mode-group,
+.minimal-bar-actions {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-}
-
-.dock-section {
-  min-width: 0;
-}
-
-.dock-slider .hud-label-row {
-  margin-bottom: 6px;
-}
-
-.dock-slider .hud-label {
-  margin-bottom: 0;
-}
-
-.studio-dock .mode-switcher {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
 }
 
-.studio-dock .finish-pills {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
+.minimal-studio-bar .mode-btn {
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 0.78rem;
 }
 
-.studio-dock .mode-btn,
-.studio-dock .finish-btn {
-  padding: 7px 8px;
-  font-size: 0.76rem;
-  white-space: nowrap;
+.minimal-studio-bar .hud-mini-btn {
+  border-radius: 999px;
+  padding: 6px 11px;
 }
 
-.studio-dock .hud-footer-actions {
-  margin-top: 0;
-  gap: 6px;
+/* Inner Studio Layer Tabs */
+.layer-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.layer-tab-btn {
+  text-align: left;
+  padding: 18px 20px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-primary);
+  cursor: pointer;
+  display: grid;
+  gap: 4px;
+  transition: all var(--transition);
+}
+
+.layer-tab-btn span {
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 600;
+}
+
+.layer-tab-btn small {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.layer-tab-btn:hover,
+.layer-tab-btn.active {
+  border-color: var(--cyan);
+  background: rgba(56, 189, 248, 0.14);
+  transform: translateY(-2px);
+}
+
+.layer-panel[hidden] {
+  display: none;
+}
+
+.modal-scope-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 16px;
 }
 
 .hud-header {
@@ -1553,8 +1587,14 @@ input[type="range"] {
   .cad-workbench,
   .timeline-layout,
   .a11y-lab-card,
-  .contact-card {
+  .contact-card,
+  .layer-tabs {
     grid-template-columns: 1fr;
+  }
+
+  .minimal-studio-bar {
+    align-self: stretch;
+    border-radius: var(--radius-md);
   }
 
   .hero-stage-spacer {

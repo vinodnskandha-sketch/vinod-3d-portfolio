@@ -27,45 +27,33 @@ export const PROFILE = {
 export const LATEST_IMPACT = [
   {
     id: "release-scale-a11y",
-    badge: "2026 · Release-Scale Accessibility & HR Award",
-    title: "Accessibility Leadership Across SBA, Perkins & ProsperUS",
-    org: "STGI Technologies Consulting · Oct 2026 Recognition",
+    badge: "2026 · HR Award & Accessibility Lead",
+    title: "Release-Scale ADA / WCAG Across SBA, Perkins & ProsperUS",
+    org: "STGI Technologies · Oct 2026 Recognition",
     description:
-      "Standardized automated axe scans with targeted keyboard, VoiceOver screen-reader, and BrowserStack testing across Borrower, Lender, University, and Back Office portals — recognized in HR's October 2026 performance award.",
-    highlights: [
-      "Consolidated 17 desktop Borrower/Lender exports into 27 source-code groups & 30 Back Office exports into 40 actionable groups",
-      "Verified mobile accessibility fixes in Dev & cross-browser checked via BrowserStack",
-      "Built repeatable audit, fix-tracking, and row-level revalidation workflows (LOS, SBA, Perkins, ProsperUS)"
-    ],
-    tags: ["WCAG AA", "AXE Deque", "VoiceOver", "BrowserStack", "2026 Award"]
+      "Consolidated 47 scan exports into 67 source-code issue groups, paired axe checks with VoiceOver & BrowserStack, and verified mobile fixes in Dev.",
+    caseStudyId: "stgi-lending-accessibility",
+    tags: ["WCAG AA", "AXE & VoiceOver", "BrowserStack"]
   },
   {
     id: "enablement-playbooks",
-    badge: "2026 · Enablement & Self-Service Systems",
+    badge: "2026 · AI-Assisted Enablement",
     title: "83-Page Playbook, Clueso Video Series & HR Design Hub",
-    org: "STGI Technologies Consulting",
+    org: "STGI Technologies",
     description:
-      "Turned complex enterprise lending workflows into reusable onboarding systems, trainer decks, Clueso guides, a Figma Make template, and a 7-tool self-service HR Design Hub pilot.",
-    highlights: [
-      "Authored an 83-page quick-reference playbook, trainer decks & organized a 22-link Clueso video series",
-      "Co-built a 7-tool HR Design Hub pilot (new-joiner cards & welcome standees) for team self-service",
-      "Launched UX Field Notes to distill team observations into short, repeatable quality checks"
-    ],
-    tags: ["83-Page Playbook", "Clueso", "Figma Make", "Wagtail CMS", "UX Field Notes"]
+      "Scaled 100+ onboarding assets using Figma Make, Clueso guides (22-link series), an 83-page playbook, UX Field Notes, and a 7-tool HR Design Hub pilot.",
+    caseStudyId: "stgi-lending-accessibility",
+    tags: ["AI Enablement", "Clueso", "Figma Make"]
   },
   {
     id: "ai-tooling-frontend",
-    badge: "2025 – 2026 · AI Ops & Design-to-Code",
-    title: "Workflow Automation & Hands-On Frontend Craft",
-    org: "STGI Technologies Consulting",
+    badge: "2025 – 2026 · Design-to-Code & AI Skills",
+    title: "Workflow Automation & Frontend Execution",
+    org: "STGI Technologies",
     description:
-      "Bridged UX and engineering by building reusable automation skills, launching UX Field Notes, and tracing real UI/contrast defects from screen into HTML/CSS/Vue code.",
-    highlights: [
-      "Built a reusable CSV consolidation skill & completed 47/60 frontend practice actions (HTML/CSS, Vue, DevTools, Git)",
-      "Reproduced and locally verified contrast & accessible-name fixes before developer handoff",
-      "Experimental R&D: Built a private offline Chrome accessibility helper prototype for guided checks"
-    ],
-    tags: ["Agentic AI & Skills", "HTML/CSS/Vue", "DevTools & Git", "Experimental R&D"]
+      "Built a reusable CSV consolidation skill, completed 47/60 frontend actions (HTML/CSS, Vue, Git) tracing fixes into code, plus an experimental Chrome helper.",
+    caseStudyId: "stgi-lending-accessibility",
+    tags: ["AI Skills", "HTML / CSS / Vue", "Experimental R&D"]
   }
 ];
 
@@ -184,20 +172,38 @@ export const PROJECTS = [
     category: "Enterprise UX & AI",
     year: "2022 – 2026",
     role: "Senior UX Designer · Accessibility & Enablement Lead · STGI",
+    scope: "4 Enterprise Lending Portals · Cross-Functional Product, Engineering & QA",
     featured: true,
     accent: "#38bdf8",
     image: null,
     proceduralType: "accessibility-grid",
     summary:
-      "End-to-end lending UX (SBA Personal Financial Statement, Schedule of Liabilities, Disaster Declaration Lookup), release-scale ADA/WCAG audits, 83-page training playbook, and design-to-code verification.",
+      "Scaled from designing complex SBA lending forms into leading release-scale ADA/WCAG testing, 100+ AI-assisted enablement assets, and hands-on frontend defect tracing.",
     challenge:
-      "Complex multi-role lending portals generated fragmented accessibility scan exports and high onboarding friction across Borrower, Lender, University, and Back Office teams.",
+      "Multi-role lending portals (Borrower, Lender, University, Back Office) generated raw, noisy scan exports while teams needed repeatable training, accessible patterns, and faster handoff cycles.",
+    process: [
+      "Mapped complex financial workflows (SBA Personal Financial Statement, Schedule of Liabilities, Disaster Declaration Lookup, signer pre-fill).",
+      "Standardized automated axe checks + manual VoiceOver, keyboard & BrowserStack verification across SBA, Perkins, ProsperUS & LOS.",
+      "Built a reusable CSV consolidation skill to cluster 47 raw exports into 67 actionable source-code groups for engineering.",
+      "Completed 47/60 frontend practice actions (HTML/CSS, Vue, DevTools, Git) to trace contrast and focus defects straight into code."
+    ],
+    decisions: [
+      "Grouped raw automated scan rows by underlying source-code component rather than raw DOM count so engineers fixed root causes once.",
+      "Combined AI-assisted templates (Figma Make) with Clueso video walkthroughs and an 83-page quick-reference playbook for self-serve team onboarding.",
+      "Kept offline Chrome accessibility helper tooling clearly scoped as experimental R&D to augment—never replace—manual screen-reader judgment."
+    ],
+    deliverables: [
+      "27 + 40 Source-Code Accessibility Audit Groups",
+      "83-Page Quick-Reference Playbook & 22-Link Clueso Series",
+      "7-Tool HR Design Hub Pilot & UX Field Notes",
+      "Reusable CSV Consolidation Skill"
+    ],
     solution:
-      "Consolidated 17 Borrower/Lender & 30 Back Office exports into 67 source-code groups, paired axe scans with VoiceOver & BrowserStack testing, delivered 100+ enablement assets, plus explored an experimental offline accessibility helper.",
+      "Unified accessibility governance, AI-assisted enablement systems, and design-to-code verification across every release cycle.",
     impact: [
       "Oct 2026 HR Performance-Recognition Award for cross-functional impact",
-      "83-page playbook, 22-link Clueso series, 7-tool HR Design Hub pilot & UX Field Notes",
-      "47/60 frontend practice actions completed tracing usability fixes into HTML/CSS/Vue"
+      "100+ onboarding, training, and walkthrough assets delivered",
+      "Verified mobile accessibility fixes directly in Dev & BrowserStack"
     ],
     tools: ["Figma", "AXE & VoiceOver", "BrowserStack", "Clueso", "HTML/CSS/Vue", "AI Skills"]
   },
@@ -207,19 +213,34 @@ export const PROJECTS = [
     category: "Enterprise UX & AI",
     year: "2021 – 2022",
     role: "UX Designer · ADP",
+    scope: "HR & Payroll Tax Compliance · Live Engineering QA Collaboration",
     featured: true,
     accent: "#a78bfa",
     image: null,
     proceduralType: "compliance-nodes",
     summary:
-      "Compliance-driven HR and Payroll Tax user experiences simplifying multi-step W2/W2C corrections, wage garnishment processing, and live development build validation.",
+      "Compliance-driven HR and Payroll Tax user experiences simplifying multi-step W2/W2C corrections, wage garnishment rules, and live build validation.",
     challenge:
-      "High-stakes tax and garnishment regulations required zero-ambiguity validation states, strict auditability, and seamless handoff between UX research and live engineering builds.",
+      "High-stakes federal/state tax and garnishment rules left zero room for ambiguous form validation, data-entry errors, or broken edge cases in production.",
+    process: [
+      "Audited end-to-end practitioner journeys across W2/W2C amendment and wage garnishment calculation states.",
+      "Prototyped explicit validation and exception-recovery flows validated against real regulatory rules.",
+      "Paired directly with developers during live testing on active developing sets to verify edge-case behavior."
+    ],
+    decisions: [
+      "Surfaced inline compliance guardrails before form submission instead of opaque post-submit error summaries.",
+      "Aligned UX acceptance criteria directly with QA test sets to catch data-mapping discrepancies early."
+    ],
+    deliverables: [
+      "W2/W2C Correction & Garnishment Flows",
+      "Validation & Exception State Matrix",
+      "Live Build UX QA Sign-Offs"
+    ],
     solution:
-      "Redesigned end-to-end exception flows and paired directly with engineering during live build testing to catch usability friction before release.",
+      "Redesigned end-to-end exception flows and paired with engineering during live build testing to prevent usability friction before release.",
     impact: [
       "Reduced compliance workflow friction across HR & Tax modules",
-      "Validated UX edge cases directly on live developing sets"
+      "Validated UX edge cases directly on live developing builds"
     ],
     tools: ["Enterprise UX", "Compliance Flows", "Live QA Testing", "Prototyping"]
   },
@@ -229,16 +250,31 @@ export const PROJECTS = [
     category: "Enterprise UX & AI",
     year: "2019 – 2021",
     role: "UX Designer · Temenos (Kony)",
+    scope: "Omnichannel Banking Back Office · Web, Tablet, Mobile & Offline",
     featured: true,
     accent: "#2dd4bf",
     image: null,
     proceduralType: "banking-console",
     summary:
-      "Back-office digital banking administration suite covering Omnichannel Campaign Targeting, Multi-Language Terms & Conditions Governance, and Loan Application Tracking.",
+      "Back-office digital banking administration suite covering Omnichannel Campaign Targeting, Multi-Language T&C Governance, and Loan Application Management.",
     challenge:
-      "Bank administrators needed to configure complex customer-facing campaigns (web, tablet, mobile, offline) and multi-locale legal T&Cs without developer intervention.",
+      "Bank administrators needed to configure multi-channel customer campaigns and multi-locale legal Terms & Conditions across banking apps without engineering bottlenecks.",
+    process: [
+      "Mapped role-based admin journeys for Campaign Managers, Legal/Compliance Officers, and Loan Ops teams.",
+      "Designed multi-step campaign creation wizards covering target customer datasets, event triggers, and offline/in-app ad specs.",
+      "Built multi-language T&C matrices and comprehensive error/edge-case recovery states in Kony Visualizer."
+    ],
+    decisions: [
+      "Added live image/ad-spec verification and upfront priority field cues inside the creation wizard to prevent broken channel renders.",
+      "Structured multi-locale T&Cs as scenario-indexed tables so admins could compare and update translations without losing context."
+    ],
+    deliverables: [
+      "Omnichannel Campaign Management Flows",
+      "Multi-Language T&C Governance Console",
+      "Loan Application Management & Error States"
+    ],
     solution:
-      "Created wizard-driven configuration flows, inline target-profile builders, multi-locale T&C matrix views, and comprehensive error/edge-case recovery states in Kony Visualizer.",
+      "Created wizard-driven configuration flows, inline target-profile builders, and multi-locale T&C matrix views in Kony Visualizer.",
     impact: [
       "Unified Campaign, T&C, and Loans admin modules in Customer 360",
       "Supported multi-channel preview & validation before live publishing"
@@ -251,16 +287,31 @@ export const PROJECTS = [
     category: "3D CAD & Industrial",
     year: "2016",
     role: "Industrial & Automotive Styling Lead · National Top 5 (4th / 157 Teams)",
+    scope: "National Design Contest · 3-Member Team · IIITDM Jabalpur",
     featured: true,
     accent: "#34d399",
     image: "./assets/images/kpit_rath_bus.jpg",
     proceduralType: "cad-vehicle",
     summary:
-      "Futuristic electric public-transit bus front fascia balancing aerodynamic surfacing, intuitive passenger/pedestrian indicator lighting, and real-world manufacturing feasibility.",
+      "Futuristic electric public-transit bus front fascia balancing aerodynamic surfacing, pedestrian indicator choreography, and manufacturing feasibility.",
     challenge:
-      "Stand out among 157 engineering & design teams across India while keeping tooling, glass curvature, and serviceability practical for Indian transit manufacturing.",
+      "Stand out among 157 engineering and design teams across India while keeping fiberglass/sheet tooling, glass curvature, and maintenance practical for public transit.",
+    process: [
+      "Researched urban bus boarding visibility, driver blind spots, and Indian city transit conditions.",
+      "Iterated surface forms from thumbnail sketches to parametric SolidWorks assemblies and LED indicator transition sequences.",
+      "Staged photorealistic KeyShot renders and an urban street 3D diorama for final jury evaluation."
+    ],
+    decisions: [
+      "Integrated wrap-around LED status cues on the front fascia so approaching passengers could read arrival/turn intent from afar.",
+      "Maintained single-curvature glazing zones to balance futuristic aesthetics with realistic manufacturing cost."
+    ],
+    deliverables: [
+      "36-Slide Styling & Manufacturing Deck",
+      "Full SolidWorks 3D Surface Assembly",
+      "KeyShot Renders & LED Transition Motion"
+    ],
     solution:
-      "Developed dynamic LED indicator transition choreography, clean parametric surfacing in SolidWorks, and photorealistic KeyShot environmental renders.",
+      "Developed dynamic LED indicator choreography, clean parametric surfacing in SolidWorks, and photorealistic KeyShot renders.",
     impact: [
       "Shortlisted Top 10 & awarded 4th Place out of 157 teams nationwide",
       "Special Appreciation recognition at KPIT Design Contest"
@@ -274,7 +325,7 @@ export const PROJECTS = [
     category: "3D CAD & Industrial",
     year: "2016",
     role: "3D Product Designer",
-    featured: true,
+    featured: false,
     accent: "#fbbf24",
     image: "./assets/images/cad_bangle_watch.jpg",
     proceduralType: "cad-watch",
@@ -379,6 +430,7 @@ export const PROJECTS = [
     category: "Accessibility & Systems",
     year: "2016",
     role: "UX Researcher & Product Designer · IIITDMJ",
+    scope: "Cognitive Ergonomics & Mobile Emergency Response · End-to-End Case Study",
     featured: true,
     accent: "#fb923c",
     image: "./assets/images/ux_safex_case.jpg",
@@ -386,11 +438,25 @@ export const PROJECTS = [
     summary:
       "Cognitive-science-backed mobile emergency reporting system designed to cut emergency dispatch communication time from 3–4 minutes down to under 1–2 minutes.",
     challenge:
-      "During road accidents or civic emergencies, stressed users struggle to articulate exact landmarks and incident severity over voice calls.",
+      "During road accidents or civic emergencies, stressed bystanders struggle to describe landmarks and severity accurately over standard cellular voice calls.",
+    process: [
+      "Analyzed reaction-time vs. communication-time cognitive curves under emergency stress.",
+      "Designed full Information Architecture spanning Registration, Accident Set, Civic Problem Set, Emergency Call & Error States.",
+      "Validated color-coded visual urgency hierarchy (#F7941E disaster, #ED1C24 emergency, #5068AE civic) for instant comprehension."
+    ],
+    decisions: [
+      "Replaced free-form text/voice descriptions with one-tap visual incident cards + automatic GPS coordinates.",
+      "Separated offline/network error recovery paths explicitly so panicked users always retain emergency dial access."
+    ],
+    deliverables: [
+      "Cognitive Time-Gain Research Model",
+      "End-to-End IA & Wireframe Flows",
+      "High-Fidelity Mobile UI & Color System"
+    ],
     solution:
-      "Mapped cognitive load curves, designed one-tap visual incident cards (Accident, Civic Issue, Emergency Call), and automated GPS coordinate handoff.",
+      "Mapped cognitive load curves, designed one-tap visual incident cards, and automated GPS coordinate handoff.",
     impact: [
-      "Complete IA, cognitive time-gain model, wireframes & high-fidelity UI",
+      "Target dispatch communication cut from 3–4 min down to 30 sec – 2 min",
       "Built around stressed-user accessibility & zero-jargon clarity"
     ],
     tools: ["UX Research", "Cognitive Science", "Information Architecture", "Illustrator"]
@@ -401,19 +467,34 @@ export const PROJECTS = [
     category: "3D CAD & Industrial",
     year: "2016 – 2018",
     role: "VR & Unity 3D Experience Designer",
+    scope: "Spatial R&D · Unity 3D Scenes & VR Camera Comfort Testing",
     featured: true,
     accent: "#a78bfa",
     image: null,
     proceduralType: "cad-city",
     summary:
-      "Interactive Unity 3D virtual reality night environment and custom VR camera-rig explorations investigating spatial immersion, lighting mood, and real-time user navigation.",
+      "Interactive Unity 3D virtual reality night environment and custom VR camera-rig explorations investigating spatial immersion, lighting mood, and comfort-first navigation.",
     challenge:
       "Design comfortable spatial locomotion, depth cues, and atmospheric night-scene lighting in Unity without causing VR motion disorientation.",
+    process: [
+      "Assembled modular 3D environments and atmospheric night-time lighting rigs inside Unity 3D.",
+      "Tested custom VR camera rigs (#01 VR Camera) for horizon stability, FOV comfort, and spatial scale cues.",
+      "Packaged standalone executable VR scene builds (macOS VR environment) for interactive spatial walkthroughs."
+    ],
+    decisions: [
+      "Prioritized grounded horizon anchors and calibrated light contrast to maintain depth perception in low-light VR scenes.",
+      "Bridged SolidWorks/Rhino 3D assets directly into real-time WebGL/Unity scene pipelines."
+    ],
+    deliverables: [
+      "Standalone Unity VR Night Environment Build",
+      "VR Camera Rig Prototypes",
+      "Real-Time Spatial Lighting Studies"
+    ],
     solution:
-      "Built standalone Unity VR scenes (including macOS VR night-environment builds), tuned camera rig FOV/comfort framing, and bridged 3D CAD assets into real-time game-engine lighting.",
+      "Built standalone Unity VR scenes, tuned camera rig FOV/comfort framing, and bridged 3D CAD assets into real-time lighting.",
     impact: [
       "Hands-on Unity 3D scene assembly, VR camera calibration & spatial interaction R&D",
-      "Bridged SolidWorks/Rhino 3D product modeling directly into real-time interactive VR/WebGL"
+      "Foundation for real-time WebGL & AI-assisted 3D web experiences"
     ],
     tools: ["Unity 3D", "VR Camera Rigs", "Spatial Lighting", "3D Modeling"]
   },

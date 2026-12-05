@@ -13,6 +13,9 @@ import { analytics } from './analytics.js';
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
+let cadViewerInstance = null;
+let activeCaseStudyOpen = null;
+
 function initHeroMetrics() {
   const container = $('#hero-metrics');
   if (!container) return;
@@ -41,22 +44,33 @@ function initLatestImpact() {
           <span class="impact-org">${item.org}</span>
         </div>
         <p>${item.description}</p>
-        <ul class="impact-list">
-          ${item.highlights.map((h) => `<li>${h}</li>`).join('')}
-        </ul>
         <div class="tag-row">
           ${item.tags.map((t) => `<span class="tag">${t}</span>`).join('')}
         </div>
+        ${
+          item.caseStudyId
+            ? `<div><button type="button" class="text-link impact-case-btn" style="background:none;border:none;padding:0;cursor:pointer" data-id="${item.caseStudyId}">Read Full Case Study →</button></div>`
+            : ''
+        }
       </article>
     `
   ).join('');
+
+  $$('.impact-case-btn', grid).forEach((btn) => {
+    btn.addEventListener('click', () => openProjectModal(btn.dataset.id));
+  });
 }
 
-function initProjects(filter = 'all') {
+function initProjects(filter = 'featured') {
   const grid = $('#projects-grid');
   if (!grid) return;
 
-  const list = filter === 'all' ? PROJECTS : PROJECTS.filter((p) => p.category === filter);
+  let list = PROJECTS;
+  if (filter === 'featured') {
+    list = PROJECTS.filter((p) => p.featured);
+  } else if (filter !== 'all') {
+    list = PROJECTS.filter((p) => p.category === filter);
+  }
 
   grid.innerHTML = list
     .map((p) => {
@@ -80,11 +94,11 @@ function initProjects(filter = 'all') {
             <h3>${p.title}</h3>
             <p>${p.summary}</p>
             <div class="tag-row">
-              ${p.tools.slice(0, 4).map((t) => `<span class="tag">${t}</span>`).join('')}
+              ${p.tools.slice(0, 3).map((t) => `<span class="tag">${t}</span>`).join('')}
             </div>
             <div class="project-card-footer">
               <button type="button" class="btn btn-ghost btn-sm open-case-btn" data-id="${p.id}">
-                Inspect Case Study
+                View Case Study
               </button>
               ${
                 p.externalUrl
@@ -164,17 +178,21 @@ function initTimelineAndSidebar() {
 }
 
 function initCADLab() {
+  if (cadViewerInstance) {
+    cadViewerInstance.resize();
+    return;
+  }
   const canvas = $('#cad-canvas');
   const listEl = $('#cad-list');
   if (!canvas || !listEl) return;
 
   const cadProjects = PROJECTS.filter((p) => p.category === '3D CAD & Industrial' && p.image);
-  const viewer = new CADLabViewer(canvas);
+  cadViewerInstance = new CADLabViewer(canvas);
   let activeId = cadProjects[0]?.id;
 
   const selectCAD = (project) => {
     activeId = project.id;
-    viewer.setModel(project.proceduralType, project.accent);
+    cadViewerInstance.setModel(project.proceduralType, project.accent);
     $('#cad-active-role').textContent = project.role;
     $('#cad-active-title').textContent = project.title;
     $('#cad-active-desc').textContent = project.summary;
@@ -228,14 +246,14 @@ function initCADLab() {
   wireBtn?.addEventListener('click', () => {
     const next = wireBtn.getAttribute('aria-pressed') !== 'true';
     wireBtn.setAttribute('aria-pressed', String(next));
-    viewer.setWireframe(next);
+    cadViewerInstance.setWireframe(next);
   });
 
   spinBtn?.addEventListener('click', () => {
     const next = spinBtn.getAttribute('aria-pressed') !== 'true';
     spinBtn.setAttribute('aria-pressed', String(next));
     spinBtn.textContent = next ? 'Auto Turntable' : 'Resume Turntable';
-    viewer.setAutoSpin(next);
+    cadViewerInstance.setAutoSpin(next);
   });
 
   openBtn?.addEventListener('click', () => {
@@ -243,7 +261,41 @@ function initCADLab() {
   });
 }
 
-let activeCaseStudyOpen = null;
+function initInnerLayers() {
+  const tabs = $$('.layer-tab-btn');
+  const panels = {
+    cad: $('#layer-panel-cad'),
+    journey: $('#layer-panel-journey'),
+    a11y: $('#layer-panel-a11y')
+  };
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.layer;
+      const wasActive = tab.classList.contains('active');
+
+      tabs.forEach((t) => {
+        t.classList.remove('active');
+        t.setAttribute('aria-selected', 'false');
+      });
+      Object.values(panels).forEach((p) => {
+        if (p) p.hidden = true;
+      });
+
+      if (!wasActive) {
+        tab.classList.add('active');
+        tab.setAttribute('aria-selected', 'true');
+        if (panels[target]) {
+          panels[target].hidden = false;
+          if (target === 'cad') {
+            requestAnimationFrame(() => initCADLab());
+          }
+          analytics.recordEvent('inner_layer_open', { section: `layer_${target}` });
+        }
+      }
+    });
+  });
+}
 
 function openProjectModal(projectId) {
   const p = PROJECTS.find((item) => item.id === projectId);
@@ -253,22 +305,46 @@ function openProjectModal(projectId) {
 
   activeCaseStudyOpen = { id: p.id, title: p.title, openedAt: Date.now() };
 
+  const processHtml = p.process?.length
+    ? `<div class="modal-box" style="margin-bottom:16px">
+         <h4>UX &amp; AI EXECUTION PROCESS</h4>
+         <ul class="impact-list">${p.process.map((step) => `<li>${step}</li>`).join('')}</ul>
+       </div>`
+    : '';
+
+  const decisionsHtml = p.decisions?.length
+    ? `<div class="modal-box">
+         <h4>KEY DESIGN DECISIONS</h4>
+         <ul class="impact-list">${p.decisions.map((d) => `<li>${d}</li>`).join('')}</ul>
+       </div>`
+    : `<div class="modal-box">
+         <h4>APPROACH &amp; SOLUTION</h4>
+         <p style="margin:0;color:var(--text-secondary);font-size:0.92rem">${p.solution}</p>
+       </div>`;
+
+  const deliverablesHtml = p.deliverables?.length
+    ? `<div class="modal-box" style="margin-bottom:16px">
+         <h4>CORE DELIVERABLES &amp; ARTIFACTS</h4>
+         <div class="tag-row">${p.deliverables.map((d) => `<span class="tag">${d}</span>`).join('')}</div>
+       </div>`
+    : '';
+
   content.innerHTML = `
     <span class="section-eyebrow">${p.category} · ${p.year}</span>
     <h2 id="modal-title" class="section-title" style="margin-bottom:6px">${p.title}</h2>
-    <p class="project-meta" style="margin:0 0 14px">${p.role}</p>
+    <p class="project-meta" style="margin:0">${p.role}</p>
+    ${p.scope ? `<div class="modal-scope-strip"><span class="tag">${p.scope}</span></div>` : ''}
     ${p.image ? `<img class="modal-hero-img" src="${p.image}" alt="${p.title}" />` : ''}
-    <p style="color:var(--text-secondary)">${p.summary}</p>
+    <p style="color:var(--text-secondary);margin-top:12px">${p.summary}</p>
     <div class="modal-two-col">
       <div class="modal-box">
-        <h4>CHALLENGE</h4>
+        <h4>PROBLEM CONTEXT &amp; CHALLENGE</h4>
         <p style="margin:0;color:var(--text-secondary);font-size:0.92rem">${p.challenge}</p>
       </div>
-      <div class="modal-box">
-        <h4>APPROACH &amp; SOLUTION</h4>
-        <p style="margin:0;color:var(--text-secondary);font-size:0.92rem">${p.solution}</p>
-      </div>
+      ${decisionsHtml}
     </div>
+    ${processHtml}
+    ${deliverablesHtml}
     <div class="modal-box" style="margin-bottom:16px">
       <h4>MEASURED IMPACT &amp; OUTCOMES</h4>
       <ul class="impact-list">
@@ -324,9 +400,10 @@ function initHeroStudio() {
 
   const studio = new HeroStudio3D(canvas, {
     onModeChange: (meta, modeKey) => {
-      $('#hud-mode-title').textContent = meta.title;
-      $('#hud-mode-desc').textContent = meta.desc;
-      $('#telemetry-layer').textContent = meta.layer;
+      const titleEl = $('#hud-mode-title');
+      const descEl = $('#hud-mode-desc');
+      if (titleEl) titleEl.textContent = meta.title;
+      if (descEl) descEl.textContent = 'Drag 3D scene to orbit · Switch modes below';
       $$('.mode-btn').forEach((btn) => {
         const active = btn.dataset.mode === modeKey;
         btn.classList.toggle('active', active);
@@ -335,7 +412,7 @@ function initHeroStudio() {
     },
     onFps: (fps) => {
       const badge = $('#hud-fps');
-      if (badge) badge.textContent = `${fps} FPS · WebGL`;
+      if (badge) badge.textContent = `${fps} FPS`;
     }
   });
 
@@ -346,67 +423,17 @@ function initHeroStudio() {
     });
   });
 
-  const explodeSlider = $('#explode-slider');
-  const explodeVal = $('#explode-val');
-  let explodeDebounce = null;
-  explodeSlider?.addEventListener('input', (e) => {
-    const val = Number(e.target.value);
-    explodeVal.textContent = `${val}%`;
-    studio.setExplode(val / 100);
-    clearTimeout(explodeDebounce);
-    explodeDebounce = setTimeout(() => {
-      analytics.recordEvent('cad_explode_adjust', { percent: val, mode: studio.mode });
-    }, 600);
-  });
-
-  $$('.finish-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      $$('.finish-btn').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      studio.setFinish(btn.dataset.finish);
-      analytics.recordEvent('studio_finish_change', { finish: btn.dataset.finish });
-    });
-  });
-
   const spinBtn = $('#toggle-spin-btn');
   spinBtn?.addEventListener('click', () => {
     const next = spinBtn.getAttribute('aria-pressed') !== 'true';
     spinBtn.setAttribute('aria-pressed', String(next));
-    spinBtn.textContent = next ? 'Pause Orbit' : 'Resume Orbit';
+    spinBtn.textContent = next ? 'Pause' : 'Resume';
     studio.setAutoSpin(next);
-  });
-
-  const wireBtn = $('#toggle-wire-btn');
-  wireBtn?.addEventListener('click', () => {
-    const next = wireBtn.getAttribute('aria-pressed') !== 'true';
-    wireBtn.setAttribute('aria-pressed', String(next));
-    studio.setWireframe(next);
-    analytics.recordEvent('studio_wireframe_toggle', { enabled: next, mode: studio.mode });
   });
 
   $('#reset-cam-btn')?.addEventListener('click', () => {
     studio.resetCamera();
     analytics.recordEvent('studio_camera_reset', { mode: studio.mode });
-  });
-
-  // Auto-cycle creative 3D tour button
-  const modes = ['ux', 'ai', 'cad', 'spatial'];
-  let tourTimer = null;
-  const tourBtn = $('#hero-tour-btn');
-  tourBtn?.addEventListener('click', () => {
-    if (tourTimer) {
-      clearInterval(tourTimer);
-      tourTimer = null;
-      tourBtn.textContent = 'Auto-Cycle 3D Modes';
-      return;
-    }
-    tourBtn.textContent = 'Stop 3D Tour';
-    let idx = (modes.indexOf(studio.mode) + 1) % modes.length;
-    studio.setMode(modes[idx]);
-    tourTimer = setInterval(() => {
-      idx = (idx + 1) % modes.length;
-      studio.setMode(modes[idx]);
-    }, 3800);
   });
 }
 
@@ -524,10 +551,10 @@ function initInteractions() {
 document.addEventListener('DOMContentLoaded', () => {
   initHeroMetrics();
   initLatestImpact();
-  initProjects('all');
+  initProjects('featured');
   initTimelineAndSidebar();
+  initInnerLayers();
   initHeroStudio();
-  initCADLab();
   initAccessibilityLab();
   initModalEvents();
   initInteractions();

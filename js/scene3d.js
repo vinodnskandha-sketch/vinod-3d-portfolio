@@ -79,9 +79,9 @@ export class HeroStudio3D {
   constructor(canvas, callbacks = {}) {
     this.canvas = canvas;
     this.callbacks = callbacks;
-    this.mode = 'ux';
+    this.mode = 'ai';
     this.finish = 'obsidian';
-    this.explode = 0.18;
+    this.explode = 0.14;
     this.autoSpin = true;
     this.wireframe = false;
     this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -107,7 +107,7 @@ export class HeroStudio3D {
     this.buildAIGroup();
     this.buildCADGroup();
     this.buildSpatialGroup();
-    this.setMode('ux');
+    this.setMode('ai');
     this.bindEvents();
     this.animate();
   }
