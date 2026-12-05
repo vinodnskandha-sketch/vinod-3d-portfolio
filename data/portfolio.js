@@ -396,25 +396,48 @@ export const PROJECTS = [
     tools: ["UX Research", "Cognitive Science", "Information Architecture", "Illustrator"]
   },
   {
+    id: "unity-vr-environment",
+    title: "Unity VR Night Environment & Spatial Camera Rigs",
+    category: "3D CAD & Industrial",
+    year: "2016 – 2018",
+    role: "VR & Unity 3D Experience Designer",
+    featured: true,
+    accent: "#a78bfa",
+    image: null,
+    proceduralType: "cad-city",
+    summary:
+      "Interactive Unity 3D virtual reality night environment and custom VR camera-rig explorations investigating spatial immersion, lighting mood, and real-time user navigation.",
+    challenge:
+      "Design comfortable spatial locomotion, depth cues, and atmospheric night-scene lighting in Unity without causing VR motion disorientation.",
+    solution:
+      "Built standalone Unity VR scenes (including macOS VR night-environment builds), tuned camera rig FOV/comfort framing, and bridged 3D CAD assets into real-time game-engine lighting.",
+    impact: [
+      "Hands-on Unity 3D scene assembly, VR camera calibration & spatial interaction R&D",
+      "Bridged SolidWorks/Rhino 3D product modeling directly into real-time interactive VR/WebGL"
+    ],
+    tools: ["Unity 3D", "VR Camera Rigs", "Spatial Lighting", "3D Modeling"]
+  },
+  {
     id: "ar-glass-navigation",
-    title: "Augmented Reality Glass Navigation & HUD",
+    title: "AR Wearable Navigation & Spatial Gaming HUD",
     category: "Accessibility & Systems",
     year: "2017",
-    role: "Interaction & Cognitive UX Designer",
+    role: "XR Interaction & Cognitive UX Designer",
     featured: false,
     accent: "#38bdf8",
     image: "./assets/images/ux_ar_glass.jpg",
     proceduralType: "ux-ar",
     summary:
-      "Low-cognitive-load AR wearable navigation and interactive spatial HUD concept exploring glanceable wayfinding without visual clutter.",
+      "Low-cognitive-load AR wearable navigation and interactive spatial gaming HUD concepts for smart glasses, exploring glanceable wayfinding without peripheral clutter.",
     challenge:
-      "Wearable head-up displays risk overwhelming peripheral vision if dense mobile UI patterns are transplanted directly onto smart glasses.",
+      "Wearable head-up displays risk overwhelming human vision if dense mobile UI patterns are transplanted directly onto smart glasses.",
     solution:
-      "Designed minimal directional cues and spatial anchor cards calibrated for split-second human visual recognition.",
+      "Designed minimal directional spatial cues, gesture/gaze anchors, and high-contrast HUD overlays calibrated for split-second visual recognition.",
     impact: [
-      "Top-liked Behance interaction concept (highest appreciation count)"
+      "Top-liked Behance interaction concept (highest appreciation count)",
+      "Explored AR spatial ergonomics across both navigation and interactive gaming"
     ],
-    tools: ["Interaction Design", "Cognitive Ergonomics", "AR/HUD UI"],
+    tools: ["AR / Spatial HUD", "Cognitive Ergonomics", "Unity / XR Concepts"],
     externalUrl: "https://www.behance.net/gallery/47486891/Augmented-navigation-system"
   },
   {
@@ -477,8 +500,8 @@ export const SKILLS_MATRIX = [
     items: ["Agentic AI Workflows", "AI-Assisted Prototyping", "Content Automation", "Prompt Engineering", "Clueso", "Wagtail CMS"]
   },
   {
-    group: "3D CAD & Spatial Craft",
-    items: ["SolidWorks", "CATIA V5", "Rhino 3D", "KeyShot Rendering", "Three.js / WebGL", "Applied Ergonomics"]
+    group: "3D CAD, VR & Spatial XR",
+    items: ["Unity 3D", "VR Environments & Camera", "AR / Spatial HUD", "SolidWorks & CATIA V5", "Rhino 3D & KeyShot", "Three.js / WebGL"]
   },
   {
     group: "Design & Collaboration",

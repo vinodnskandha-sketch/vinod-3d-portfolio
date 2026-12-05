@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Vinod N — Private Analytics &amp; Session Journey Logs</title>
+  <link rel="stylesheet" href="./styles/main.css" />
+  <style>
+    .dash-wrap {
+      width: min(1160px, 100% - 32px);
+      margin: 36px auto 72px;
+      display: grid;
+      gap: 22px;
+    }
+    .dash-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 24px;
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .dash-card {
+      padding: 24px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .session-card {
+      padding: 16px;
+      border-radius: var(--radius-sm);
+      background: rgba(6, 8, 15, 0.72);
+      border: 1px solid var(--border);
+      display: grid;
+      gap: 10px;
+    }
+    .session-list {
+      display: grid;
+      gap: 14px;
+    }
+  </style>
+</head>
+<body>
+  <main class="dash-wrap">
+    <div class="dash-top">
+      <div>
+        <span class="section-eyebrow">SELF-ACCESS POST-ANALYSIS CONSOLE (UNLISTED)</span>
+        <h1 class="section-title" style="margin:0 0 6px">Session Logs &amp; User Journey Tracker</h1>
+        <p id="cloud-status" style="margin:0;color:var(--text-secondary);font-size:0.92rem"></p>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px">
+        <button type="button" class="btn btn-primary btn-sm" id="btn-export-json">Export JSON</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-export-csv">Export CSV</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-clear">Clear Local Logs</button>
+        <a href="./index.html" class="btn btn-ghost btn-sm">← Back to Portfolio</a>
+      </div>
+    </div>
+
+    <div class="analytics-stat-grid" id="summary-stats"></div>
+
+    <section class="dash-card">
+      <h2 style="margin:0 0 12px;font-family:var(--font-display)">Section Funnel &amp; Creative Mode Breakdown</h2>
+      <div id="breakdown-tags" class="tag-row"></div>
+    </section>
+
+    <section class="dash-card">
+      <h2 style="margin:0 0 14px;font-family:var(--font-display)">Recorded Sessions &amp; Journey Paths (Newest First)</h2>
+      <div id="sessions-container" class="session-list"></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { ANALYTICS_CONFIG } from './data/portfolio.js';
+
+    const STORAGE_KEY = 'vinod_portfolio_analytics_v1';
+
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch {
+        // ignore
+      }
+      return { totalVisits: 0, eventCounts: {}, sectionCounts: {}, modeCounts: {}, projectCounts: {}, sessions: [] };
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function render() {
+      const store = loadStore();
+      const statusEl = document.getElementById('cloud-status');
+      statusEl.textContent = ANALYTICS_CONFIG.ga4MeasurementId
+        ? `Cloud GA4 Active (${ANALYTICS_CONFIG.ga4MeasurementId}) + Local Session Store`
+        : ANALYTICS_CONFIG.goatcounterCode
+          ? `Cloud GoatCounter Active (${ANALYTICS_CONFIG.goatcounterCode}) + Local Session Store`
+          : 'Local Browser Journey Store Active — configure ga4MeasurementId or goatcounterCode in data/portfolio.js for global public visitor aggregation.';
+
+      const topEntry = (map) => {
+        const entries = Object.entries(map || {});
+        if (!entries.length) return '—';
+        entries.sort((a, b) => b[1] - a[1]);
+        return `${entries[0][0]} (${entries[0][1]})`;
+      };
+
+      const totalEvents = Object.values(store.eventCounts || {}).reduce((a, b) => a + b, 0);
+
+      document.getElementById('summary-stats').innerHTML = `
+        <div class="metric-chip">
+          <strong>${store.totalVisits || 0}</strong>
+          <span>Total Sessions</span>
+          <small>${(store.sessions || []).length} retained logs</small>
+        </div>
+        <div class="metric-chip">
+          <strong>${totalEvents}</strong>
+          <span>Logged Interactions</span>
+          <small>Clicks, modes &amp; views</small>
+        </div>
+        <div class="metric-chip">
+          <strong style="font-size:1.1rem">${topEntry(store.modeCounts)}</strong>
+          <span>Top 3D Mode</span>
+          <small>Hero playground</small>
+        </div>
+        <div class="metric-chip">
+          <strong style="font-size:1rem">${topEntry(store.projectCounts)}</strong>
+          <span>Top Case Study / CAD</span>
+          <small>Most inspected</small>
+        </div>
+      `;
+
+      const secTags = Object.entries(store.sectionCounts || {}).map(
+        ([k, v]) => `<span class="tag">#${k}: ${v} views</span>`
+      );
+      const modeTags = Object.entries(store.modeCounts || {}).map(
+        ([k, v]) => `<span class="tag">3D Mode · ${k}: ${v}</span>`
+      );
+      document.getElementById('breakdown-tags').innerHTML =
+        [...secTags, ...modeTags].join('') || '<span class="tag">No interactions logged yet on this browser.</span>';
+
+      const sessions = (store.sessions || []).slice().reverse();
+      document.getElementById('sessions-container').innerHTML = sessions.length
+        ? sessions
+            .map(
+              (s) => `
+            <article class="session-card">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px">
+                <strong>${s.id} · ${s.startedAt}</strong>
+                <span class="tag">${s.viewport} · Referrer: ${s.referrer} · ${s.timezone}</span>
+              </div>
+              <div class="analytics-journey-list" style="margin:0">
+                ${(s.journey || [])
+                  .map(
+                    (j) => `
+                  <div class="journey-step">
+                    <div>
+                      <code>+${j.t}s</code> · <strong>${j.event}</strong>
+                      <span style="color:var(--text-secondary)">${Object.entries(j.detail || {})
+                        .map(([k, v]) => `${k}=${v}`)
+                        .join(', ')}</span>
+                    </div>
+                    <span style="color:var(--text-muted);font-size:0.74rem">${j.timestamp.slice(11, 19)}</span>
+                  </div>
+                `
+                  )
+                  .join('')}
+              </div>
+            </article>
+          `
+            )
+            .join('')
+        : '<p style="color:var(--text-muted)">Visit the portfolio home page first to generate session journey paths.</p>';
+    }
+
+    document.getElementById('btn-export-json').addEventListener('click', () => {
+      const store = loadStore();
+      downloadBlob(
+        new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' }),
+        `vinod-portfolio-journey-logs-${new Date().toISOString().slice(0, 10)}.json`
+      );
+    });
+
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+      const store = loadStore();
+      const rows = [['session_id', 'started_at', 'referrer', 'viewport', 'offset_sec', 'event', 'detail']];
+      (store.sessions || []).forEach((s) => {
+        (s.journey || []).forEach((j) => {
+          rows.push([
+            s.id,
+            s.startedAt,
+            s.referrer,
+            s.viewport,
+            String(j.t),
+            j.event,
+            JSON.stringify(j.detail).replaceAll('"', '""')
+          ]);
+        });
+      });
+      const csv = rows.map((r) => r.map((c) => `"${c}"`).join(',')).join('\n');
+      downloadBlob(
+        new Blob([csv], { type: 'text/csv;charset=utf-8;' }),
+        `vinod-portfolio-journey-events-${new Date().toISOString().slice(0, 10)}.csv`
+      );
+    });
+
+    document.getElementById('btn-clear').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
