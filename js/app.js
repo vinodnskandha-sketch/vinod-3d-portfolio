@@ -51,7 +51,7 @@ function initLatestImpact() {
         </div>
         ${
           item.caseStudyId
-            ? `<div><button type="button" class="text-link impact-case-btn" style="background:none;border:none;padding:0;cursor:pointer" data-id="${item.caseStudyId}">Read Full Case Study →</button></div>`
+            ? `<div><button type="button" class="text-link impact-case-btn" style="background:none;border:none;padding:0;cursor:pointer" data-id="${item.caseStudyId}">Read Deep Dive →</button></div>`
             : ''
         }
       </article>
@@ -100,7 +100,7 @@ function initProjects(filter = 'featured') {
             </div>
             <div class="project-card-footer">
               <button type="button" class="btn btn-ghost btn-sm open-case-btn" data-id="${p.id}">
-                View Case Study
+                Deep Dive →
               </button>
               ${
                 p.externalUrl

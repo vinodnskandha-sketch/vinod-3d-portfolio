@@ -175,7 +175,7 @@ export const PROJECTS = [
     scope: "4 Enterprise Lending Portals · Cross-Functional Product, Engineering & QA",
     featured: true,
     accent: "#38bdf8",
-    image: null,
+    image: "./assets/images/cover_a11y_lending.svg",
     proceduralType: "accessibility-grid",
     summary:
       "Scaled from designing complex SBA lending forms into leading release-scale ADA/WCAG testing, 100+ AI-assisted enablement assets, and hands-on frontend defect tracing.",
@@ -216,7 +216,7 @@ export const PROJECTS = [
     scope: "HR & Payroll Tax Compliance · Live Engineering QA Collaboration",
     featured: true,
     accent: "#a78bfa",
-    image: null,
+    image: "./assets/images/cover_adp_compliance.svg",
     proceduralType: "compliance-nodes",
     summary:
       "Compliance-driven HR and Payroll Tax user experiences simplifying multi-step W2/W2C corrections, wage garnishment rules, and live build validation.",
@@ -253,7 +253,7 @@ export const PROJECTS = [
     scope: "Omnichannel Banking Back Office · Web, Tablet, Mobile & Offline",
     featured: true,
     accent: "#2dd4bf",
-    image: null,
+    image: "./assets/images/cover_temenos_banking.svg",
     proceduralType: "banking-console",
     summary:
       "Back-office digital banking administration suite covering Omnichannel Campaign Targeting, Multi-Language T&C Governance, and Loan Application Management.",
@@ -470,7 +470,7 @@ export const PROJECTS = [
     scope: "Spatial R&D · Unity 3D Scenes & VR Camera Comfort Testing",
     featured: true,
     accent: "#a78bfa",
-    image: null,
+    image: "./assets/images/cover_vr_unity.svg",
     proceduralType: "cad-city",
     summary:
       "Interactive Unity 3D virtual reality night environment and custom VR camera-rig explorations investigating spatial immersion, lighting mood, and comfort-first navigation.",
@@ -529,7 +529,7 @@ export const PROJECTS = [
     role: "UX Designer · Enterprise Talent SaaS",
     featured: false,
     accent: "#06b6d4",
-    image: null,
+    image: "./assets/images/cover_analytics_cms.svg",
     proceduralType: "analytics-widgets",
     summary:
       "Personalized role-based analytics dashboards (Sourcer, Recruiter, TA Lead, Internal Mobility) paired with modular career-site asset and change-approval workflows.",

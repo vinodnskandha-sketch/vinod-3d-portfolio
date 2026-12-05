@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#05131c"/>
+      <stop offset="100%" stop-color="#0b2232"/>
+    </linearGradient>
+    <radialGradient id="tglow" cx="50%" cy="40%" r="55%">
+      <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg3)"/>
+  <rect width="800" height="500" fill="url(#tglow)"/>
+  <!-- Desktop Admin Console Frame -->
+  <rect x="80" y="64" width="520" height="330" rx="16" fill="#0b1524" stroke="#2dd4bf" stroke-opacity="0.45" stroke-width="1.5"/>
+  <rect x="80" y="64" width="110" height="330" rx="16" fill="#0f1d30"/>
+  <rect x="100" y="96" width="70" height="12" rx="6" fill="#2dd4bf"/>
+  <rect x="100" y="132" width="66" height="8" rx="4" fill="#475569"/>
+  <rect x="100" y="156" width="58" height="8" rx="4" fill="#475569"/>
+  <rect x="100" y="180" width="64" height="8" rx="4" fill="#475569"/>
+  <rect x="100" y="204" width="52" height="8" rx="4" fill="#475569"/>
+  <!-- Console Header & Cards -->
+  <text x="216" y="106" fill="#99f6e4" font-family="monospace" font-size="13" font-weight="bold">CUSTOMER 360 · ADMIN CONSOLE</text>
+  <rect x="216" y="128" width="170" height="106" rx="12" fill="#13263d" stroke="#2dd4bf" stroke-opacity="0.4"/>
+  <text x="234" y="156" fill="#f0fdfa" font-family="sans-serif" font-size="13" font-weight="700">Campaigns</text>
+  <rect x="234" y="172" width="120" height="8" rx="4" fill="#2dd4bf" fill-opacity="0.5"/>
+  <rect x="234" y="192" width="90" height="8" rx="4" fill="#64748b"/>
+  <rect x="404" y="128" width="170" height="106" rx="12" fill="#13263d" stroke="#38bdf8" stroke-opacity="0.4"/>
+  <text x="422" y="156" fill="#f0f9ff" font-family="sans-serif" font-size="13" font-weight="700">Multi-Locale T&amp;C</text>
+  <rect x="422" y="172" width="125" height="8" rx="4" fill="#38bdf8" fill-opacity="0.5"/>
+  <rect x="422" y="192" width="96" height="8" rx="4" fill="#64748b"/>
+  <rect x="216" y="252" width="358" height="114" rx="12" fill="#13263d" stroke="#818cf8" stroke-opacity="0.35"/>
+  <path d="M236 334 L290 310 L350 322 L415 284 L485 296 L552 268" fill="none" stroke="#2dd4bf" stroke-width="3" stroke-linecap="round"/>
+  <!-- Floating Mobile Companion -->
+  <rect x="570" y="178" width="150" height="258" rx="22" fill="#0b1524" stroke="#2dd4bf" stroke-width="2"/>
+  <rect x="615" y="192" width="60" height="6" rx="3" fill="#334155"/>
+  <rect x="588" y="218" width="114" height="72" rx="10" fill="#13263d" stroke="#2dd4bf" stroke-opacity="0.5"/>
+  <text x="645" y="258" fill="#5eead4" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">LOANS LIVE</text>
+  <rect x="588" y="306" width="114" height="44" rx="8" fill="#1e293b"/>
+  <rect x="588" y="362" width="114" height="44" rx="8" fill="#1e293b"/>
+</svg>

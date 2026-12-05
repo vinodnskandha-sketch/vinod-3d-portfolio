@@ -20,7 +20,7 @@
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles/main.css?v=20261205b" />
+  <link rel="stylesheet" href="./styles/main.css?v=20261205e" />
   <script type="importmap">
     {
       "imports": {
@@ -46,7 +46,7 @@
 
       <nav class="main-nav" aria-label="Primary Navigation">
         <a href="#impact" class="nav-link">Highlights</a>
-        <a href="#works" class="nav-link">Case Studies</a>
+        <a href="#works" class="nav-link">Selected Work</a>
         <a href="#studio-layers" class="nav-link">3D &amp; Labs</a>
         <a href="#contact" class="nav-link">Contact</a>
       </nav>
@@ -111,7 +111,7 @@
 
     <div class="mobile-drawer" id="mobile-drawer" hidden>
       <a href="#impact">Highlights</a>
-      <a href="#works">Case Studies</a>
+      <a href="#works">Selected Work</a>
       <a href="#studio-layers">3D, Journey &amp; A11y</a>
       <a href="#contact">Contact</a>
       <div class="mobile-drawer-tools">
@@ -146,7 +146,7 @@
             </p>
 
             <div class="hero-cta-row">
-              <a href="#works" class="btn btn-primary">Explore Case Studies</a>
+              <a href="#works" class="btn btn-primary">Explore Selected Work</a>
               <a href="#studio-layers" class="btn btn-ghost">Open 3D, Timeline &amp; Labs</a>
             </div>
 
@@ -209,12 +209,12 @@
       <div class="container">
         <div class="section-header works-header-row">
           <div>
-            <span class="section-eyebrow">02 · SELECTED CASE STUDIES (CLICK FOR FULL PROCESS)</span>
+            <span class="section-eyebrow">02 · SELECTED WORK (CLICK FOR DEEP DIVE)</span>
             <h2 id="works-heading" class="section-title">
               Enterprise UX, AI Ops &amp; <span class="gradient-text">Spatial Work</span>
             </h2>
             <p class="section-lead">
-              Showing flagship stories first. Click any project to inspect research, architecture decisions, deliverables, and measured impact.
+              Showing flagship work first. Open any project for the full UX research, architecture decisions, deliverables, and measured impact.
             </p>
           </div>
           <div class="filter-bar" role="group" aria-label="Filter projects by discipline">
@@ -265,7 +265,7 @@
               <div class="cad-stage-toolbar">
                 <button type="button" class="hud-mini-btn" id="cad-wire-btn" aria-pressed="false">CAD Wireframe</button>
                 <button type="button" class="hud-mini-btn" id="cad-spin-btn" aria-pressed="true">Auto Turntable</button>
-                <button type="button" class="hud-mini-btn" id="cad-view-render-btn">Open Full Case Study</button>
+                <button type="button" class="hud-mini-btn" id="cad-view-render-btn">Open Breakdown</button>
               </div>
               <div class="cad-stage-caption">
                 <span class="hud-eyebrow" id="cad-active-role">3D PRODUCT MODEL</span>
@@ -434,14 +434,14 @@
     </div>
   </footer>
 
-  <!-- RICH CASE STUDY MODAL -->
+  <!-- RICH PROJECT BREAKDOWN MODAL -->
   <div class="modal-backdrop" id="project-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-dialog">
-      <button type="button" class="modal-close" id="modal-close-btn" aria-label="Close case study">✕</button>
+      <button type="button" class="modal-close" id="modal-close-btn" aria-label="Close project breakdown">✕</button>
       <div class="modal-content" id="modal-content"></div>
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=20261205c"></script>
+  <script type="module" src="./js/app.js?v=20261205e"></script>
 </body>
 </html>
