@@ -7,6 +7,16 @@ Interactive WebGL / Three.js portfolio showcasing 8+ years of Enterprise UX Desi
 - **Latest Accomplishments First (`#impact`, `#timeline`)**: Highlights current STGI Technologies leadership (AI Design Ops, 100+ Enablement Assets, WCAG AA compliance across LOS/SBA/LC/DLAP), followed by ADP, Temenos, Acharya School of Design, and IIITDM Jabalpur / Mechanical Engineering foundations.
 - **Interactive 3D CAD & Product Lab (`js/cadViewer.js`)**: Rotatable procedural 3D models paired with KeyShot industrial renders and GrabCAD portfolio links.
 - **Live WCAG AA Contrast & Token Inspector (`#accessibility-lab`)**: Real-time WCAG 2.1 contrast ratio calculator and enterprise UI preview.
+- **Visitor Journey & Post-Analysis Telemetry (`js/analytics.js`)**: Logs session journey paths, section scroll funnel, 3D mode usage, and case study opens with JSON/CSV export (`Journey & Stats` in footer or `Shift + A`), plus 1-line pluggable **Google Analytics 4** and **GoatCounter** support in `data/portfolio.js` (`ANALYTICS_CONFIG`) for global cross-visitor tracking on GitHub Pages.
+
+## Enabling Global Cloud Analytics (GA4 / GoatCounter)
+Open `data/portfolio.js` and add either ID inside `ANALYTICS_CONFIG`:
+```js
+export const ANALYTICS_CONFIG = {
+  ga4MeasurementId: "G-XXXXXXXXXX", // Google Analytics 4
+  goatcounterCode: "vinodnskandha"  // Free cookie-less analytics at goatcounter.com
+};
+```
 
 ## Local Preview
 No Node build step required — pure ES Modules + self-contained Three.js vendor files:

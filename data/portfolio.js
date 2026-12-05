@@ -507,3 +507,14 @@ export const CREDENTIALS = {
     "Languages: English · Kannada · Telugu · Hindi"
   ]
 };
+
+/**
+ * External Cloud Analytics Configuration (Free Static-Site Friendly)
+ * Add your ID below after publishing to GitHub Pages to aggregate global visitor stats:
+ * - ga4MeasurementId: Google Analytics 4 ID (e.g. "G-XXXXXXXXXX")
+ * - goatcounterCode: GoatCounter site code (e.g. "vinodnskandha" for vinodnskandha.goatcounter.com)
+ */
+export const ANALYTICS_CONFIG = {
+  ga4MeasurementId: "",
+  goatcounterCode: ""
+};

@@ -8,6 +8,7 @@ import {
 } from '../data/portfolio.js';
 import { HeroStudio3D } from './scene3d.js';
 import { CADLabViewer } from './cadViewer.js';
+import { analytics } from './analytics.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -211,7 +212,10 @@ function initCADLab() {
   $$('.cad-item-btn', listEl).forEach((btn) => {
     btn.addEventListener('click', () => {
       const found = cadProjects.find((p) => p.id === btn.dataset.id);
-      if (found) selectCAD(found);
+      if (found) {
+        selectCAD(found);
+        analytics.recordEvent('cad_model_select', { id: found.id, title: found.title });
+      }
     });
   });
 
@@ -279,6 +283,7 @@ function openProjectModal(projectId) {
 
   modal.hidden = false;
   document.body.style.overflow = 'hidden';
+  analytics.recordEvent('case_study_open', { id: p.id, title: p.title, category: p.category });
   $('#modal-close-btn')?.focus();
 }
 
@@ -322,7 +327,10 @@ function initHeroStudio() {
   });
 
   $$('.mode-btn').forEach((btn) => {
-    btn.addEventListener('click', () => studio.setMode(btn.dataset.mode));
+    btn.addEventListener('click', () => {
+      studio.setMode(btn.dataset.mode);
+      analytics.recordEvent('studio_mode_switch', { mode: btn.dataset.mode });
+    });
   });
 
   const explodeSlider = $('#explode-slider');
@@ -338,6 +346,7 @@ function initHeroStudio() {
       $$('.finish-btn').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       studio.setFinish(btn.dataset.finish);
+      analytics.recordEvent('studio_finish_change', { finish: btn.dataset.finish });
     });
   });
 
@@ -435,10 +444,118 @@ function initAccessibilityLab() {
       fgInput.value = btn.dataset.fg;
       bgInput.value = btn.dataset.bg;
       update();
+      analytics.recordEvent('a11y_lab_preset', { preset: btn.textContent.trim() });
     });
   });
 
   update();
+}
+
+function renderAnalyticsModal() {
+  const summary = analytics.getSummary();
+  const container = $('#analytics-modal-content');
+  if (!container) return;
+
+  const sectionSummary = Object.entries(summary.sectionCounts)
+    .map(([sec, count]) => `<span class="tag">#${sec}: ${count}</span>`)
+    .join('') || '<span class="tag">Scroll sections to log reach</span>';
+
+  const journeyHtml = summary.currentSession.journey
+    .slice()
+    .reverse()
+    .map(
+      (j) => `
+      <div class="journey-step">
+        <div>
+          <code>+${j.t}s</code> · <strong>${j.event}</strong>
+          <span style="color:var(--text-secondary)">${Object.entries(j.detail || {})
+            .map(([k, v]) => `${k}=${v}`)
+            .join(', ')}</span>
+        </div>
+        <span style="color:var(--text-muted);font-size:0.74rem">${j.timestamp.slice(11, 19)}</span>
+      </div>
+    `
+    )
+    .join('');
+
+  container.innerHTML = `
+    <span class="section-eyebrow">POST-ANALYSIS VISITOR TELEMETRY</span>
+    <h2 id="analytics-modal-title" class="section-title" style="margin-bottom:6px">User Journey &amp; Engagement Logs</h2>
+    <p style="margin:0 0 12px;color:var(--text-secondary);font-size:0.9rem">
+      Status: <strong style="color:var(--emerald)">${summary.externalStatus}</strong>
+    </p>
+    <div class="analytics-stat-grid">
+      <div class="metric-chip">
+        <strong>${summary.totalVisits}</strong>
+        <span>Sessions Logged</span>
+        <small>${summary.allSessionsCount} stored locally</small>
+      </div>
+      <div class="metric-chip">
+        <strong>${summary.currentElapsedSec}s</strong>
+        <span>Current Dwell</span>
+        <small>${summary.sectionsReached} sections reached</small>
+      </div>
+      <div class="metric-chip">
+        <strong>${summary.totalJourneySteps}</strong>
+        <span>Journey Steps</span>
+        <small>Top mode: ${summary.topMode}</small>
+      </div>
+      <div class="metric-chip">
+        <strong style="font-size:1rem">${summary.currentSession.viewport}</strong>
+        <span>Referrer: ${summary.currentSession.referrer}</span>
+        <small>${summary.currentSession.timezone}</small>
+      </div>
+    </div>
+    <div style="margin-bottom:14px">
+      <span class="hud-label">Section Funnel Reach</span>
+      <div class="tag-row">${sectionSummary}</div>
+    </div>
+    <div>
+      <span class="hud-label">Current User Journey Path (Newest First)</span>
+      <div class="analytics-journey-list">${journeyHtml}</div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px">
+      <button type="button" class="btn btn-primary btn-sm" id="export-json-btn">Export Journey JSON</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="export-csv-btn">Export Events CSV</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="clear-logs-btn">Clear Local Logs</button>
+    </div>
+  `;
+
+  $('#export-json-btn')?.addEventListener('click', () => analytics.exportJSON());
+  $('#export-csv-btn')?.addEventListener('click', () => analytics.exportCSV());
+  $('#clear-logs-btn')?.addEventListener('click', () => {
+    analytics.clearLogs();
+    renderAnalyticsModal();
+  });
+}
+
+function initAnalyticsUI() {
+  const modal = $('#analytics-modal');
+  const openBtn = $('#open-analytics-btn');
+  const closeBtn = $('#analytics-close-btn');
+
+  const openModal = () => {
+    renderAnalyticsModal();
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    closeBtn?.focus();
+  };
+  const closeModal = () => {
+    modal.hidden = true;
+    document.body.style.overflow = '';
+  };
+
+  openBtn?.addEventListener('click', openModal);
+  closeBtn?.addEventListener('click', closeModal);
+  modal?.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal?.hidden) closeModal();
+    if (e.shiftKey && e.key.toLowerCase() === 'a' && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
+      openModal();
+    }
+  });
 }
 
 function initInteractions() {
@@ -447,6 +564,13 @@ function initInteractions() {
       $$('.filter-btn').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       initProjects(btn.dataset.filter);
+      analytics.recordEvent('portfolio_filter', { filter: btn.dataset.filter });
+    });
+  });
+
+  $$('a[href*="linkedin.com"], a[href*="behance.net"], a[href*="grabcad.com"]').forEach((link) => {
+    link.addEventListener('click', () => {
+      analytics.recordEvent('external_portal_click', { url: link.href });
     });
   });
 
@@ -466,6 +590,7 @@ function initInteractions() {
 
   $('#copy-email-btn')?.addEventListener('click', async () => {
     const toast = $('#copy-toast');
+    analytics.recordEvent('email_copy');
     try {
       await navigator.clipboard.writeText(PROFILE.email);
       toast.textContent = 'Copied to clipboard!';
@@ -490,5 +615,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initCADLab();
   initAccessibilityLab();
   initModalEvents();
+  initAnalyticsUI();
   initInteractions();
 });

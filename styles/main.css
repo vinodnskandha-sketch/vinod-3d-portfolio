@@ -1435,6 +1435,46 @@ input[type="range"] {
   gap: 12px;
 }
 
+.footer-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.analytics-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.analytics-journey-list {
+  max-height: 260px;
+  overflow-y: auto;
+  display: grid;
+  gap: 8px;
+  padding-right: 4px;
+  margin: 12px 0 18px;
+}
+
+.journey-step {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: rgba(6, 8, 15, 0.72);
+  border: 1px solid var(--border);
+  font-size: 0.82rem;
+}
+
+.journey-step code {
+  font-family: var(--font-mono);
+  color: var(--cyan);
+  font-size: 0.76rem;
+}
+
 /* Modal */
 .modal-backdrop {
   position: fixed;
