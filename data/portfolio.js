@@ -420,7 +420,7 @@ export const PROJECTS = [
   {
     id: "ar-glass-navigation",
     title: "AR Wearable Navigation & Spatial Gaming HUD",
-    category: "Accessibility & Systems",
+    category: "3D CAD & Industrial",
     year: "2017",
     role: "XR Interaction & Cognitive UX Designer",
     featured: false,

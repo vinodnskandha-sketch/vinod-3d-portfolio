@@ -168,6 +168,25 @@ export class CADLabViewer {
         wheel.position.set(-0.25, -0.78, z);
         grp.add(wheel);
       });
+    } else if (type === 'ux-ar') {
+      // Sleek AR smart glasses + floating spatial HUD cards
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.14, 0.12), matPrimary);
+      frame.position.set(0, 0.22, 0.45);
+      grp.add(frame);
+
+      [-0.42, 0.42].forEach((x) => {
+        const lens = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.36, 0.05), matGlass);
+        lens.position.set(x, 0.1, 0.45);
+        grp.add(lens);
+
+        const temple = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 1.3), matPrimary);
+        temple.position.set(x < 0 ? -0.74 : 0.74, 0.2, -0.18);
+        grp.add(temple);
+      });
+
+      const hudPane = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.72, 0.03), matAccent);
+      hudPane.position.set(0, 0.22, 1.05);
+      grp.add(hudPane);
     } else {
       // Architectural / spatial city diorama blocks
       const ground = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.08, 2.2), matPrimary);
