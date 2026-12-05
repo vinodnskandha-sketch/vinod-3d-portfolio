@@ -538,6 +538,6 @@ export const CREDENTIALS = {
  * - goatcounterCode: GoatCounter site code (e.g. "vinodnskandha" for vinodnskandha.goatcounter.com)
  */
 export const ANALYTICS_CONFIG = {
-  ga4MeasurementId: "",
+  ga4MeasurementId: "G-B1PT6H97TH",
   goatcounterCode: ""
 };
