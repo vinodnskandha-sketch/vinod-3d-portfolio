@@ -1,22 +1,119 @@
 import { ANALYTICS_CONFIG } from '../data/portfolio.js';
 
 const STORAGE_KEY = 'vinod_portfolio_analytics_v1';
+const UTM_SESSION_KEY = 'vinod_utm_attribution_v1';
 
 class PortfolioAnalytics {
   constructor() {
     this.sessionStart = Date.now();
     this.sessionId = `sess_${Math.random().toString(36).slice(2, 9)}`;
     this.seenSections = new Set();
+    this.attribution = this.extractAttribution();
+    this.deviceInfo = this.extractDeviceInfo();
     this.store = this.loadStore();
     this.currentSession = this.createSessionRecord();
 
     this.initExternalTrackers();
     this.recordEvent('session_start', {
-      referrer: document.referrer || 'Direct',
-      viewport: `${window.innerWidth}x${window.innerHeight}`,
-      device: window.innerWidth < 720 ? 'Mobile' : window.innerWidth < 1040 ? 'Tablet' : 'Desktop'
+      traffic_source: this.attribution.trafficSource,
+      utm_source: this.attribution.utm_source || '(none)',
+      utm_medium: this.attribution.utm_medium || '(none)',
+      utm_campaign: this.attribution.utm_campaign || '(none)',
+      referrer_host: this.attribution.referrerHost,
+      device_type: this.deviceInfo.deviceType,
+      os_name: this.deviceInfo.os,
+      browser_name: this.deviceInfo.browser,
+      viewport: this.deviceInfo.viewport
     });
     this.observeSections();
+  }
+
+  extractAttribution() {
+    const params = new URLSearchParams(window.location.search);
+    const utmKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'ref'];
+    let stored = {};
+    try {
+      stored = JSON.parse(sessionStorage.getItem(UTM_SESSION_KEY) || '{}') || {};
+    } catch {
+      stored = {};
+    }
+
+    const fromUrl = {};
+    utmKeys.forEach((k) => {
+      const val = params.get(k)?.trim();
+      if (val) fromUrl[k] = val;
+    });
+
+    const merged = { ...stored, ...fromUrl };
+    if (Object.keys(fromUrl).length > 0) {
+      try {
+        sessionStorage.setItem(UTM_SESSION_KEY, JSON.stringify(merged));
+      } catch {
+        // ignore storage errors
+      }
+    }
+
+    const rawReferrer = document.referrer || '';
+    let referrerHost = 'Direct';
+    if (rawReferrer) {
+      try {
+        referrerHost = new URL(rawReferrer).hostname.replace(/^www\./, '') || 'Direct';
+      } catch {
+        referrerHost = rawReferrer;
+      }
+    }
+
+    let trafficSource = merged.utm_source || merged.ref || '';
+    if (!trafficSource) {
+      const host = referrerHost.toLowerCase();
+      if (host.includes('linkedin') || host === 'lnkd.in') trafficSource = 'linkedin_organic';
+      else if (host.includes('behance')) trafficSource = 'behance';
+      else if (host.includes('grabcad')) trafficSource = 'grabcad';
+      else if (host.includes('github')) trafficSource = 'github';
+      else if (host.includes('google.')) trafficSource = 'google_search';
+      else if (referrerHost !== 'Direct') trafficSource = referrerHost;
+      else trafficSource = 'direct';
+    }
+
+    return {
+      ...merged,
+      referrer: rawReferrer || 'Direct',
+      referrerHost,
+      trafficSource
+    };
+  }
+
+  extractDeviceInfo() {
+    const ua = navigator.userAgent || '';
+    const w = window.innerWidth;
+    const isTabletUa = /iPad|Tablet|PlayBook|Silk/i.test(ua);
+    const isMobileUa = /Mobi|Android|iPhone|iPod/i.test(ua) && !isTabletUa;
+
+    let deviceType = 'Desktop';
+    if (isMobileUa || w < 720) deviceType = 'Mobile';
+    else if (isTabletUa || w < 1040) deviceType = 'Tablet';
+
+    let os = 'Other';
+    if (/iPhone|iPad|iPod/i.test(ua)) os = 'iOS';
+    else if (/Android/i.test(ua)) os = 'Android';
+    else if (/Mac OS X|Macintosh/i.test(ua)) os = 'macOS';
+    else if (/Windows/i.test(ua)) os = 'Windows';
+    else if (/Linux/i.test(ua)) os = 'Linux';
+
+    let browser = 'Other';
+    if (/Edg\//i.test(ua)) browser = 'Edge';
+    else if (/Chrome\//i.test(ua) && !/Edg\//i.test(ua)) browser = 'Chrome';
+    else if (/Safari\//i.test(ua) && !/Chrome\//i.test(ua)) browser = 'Safari';
+    else if (/Firefox\//i.test(ua)) browser = 'Firefox';
+
+    return {
+      deviceType,
+      os,
+      browser,
+      viewport: `${window.innerWidth}x${window.innerHeight}`,
+      screen: `${window.screen?.width || 0}x${window.screen?.height || 0}`,
+      touch: (navigator.maxTouchPoints || 0) > 0
+    };
   }
 
   loadStore() {
@@ -24,7 +121,16 @@ class PortfolioAnalytics {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.sessions)) return parsed;
+        if (parsed && Array.isArray(parsed.sessions)) {
+          return {
+            sourceCounts: {},
+            utmCampaignCounts: {},
+            deviceCounts: {},
+            osCounts: {},
+            browserCounts: {},
+            ...parsed
+          };
+        }
       }
     } catch {
       // ignore storage errors
@@ -35,15 +141,19 @@ class PortfolioAnalytics {
       sectionCounts: {},
       modeCounts: {},
       projectCounts: {},
+      sourceCounts: {},
+      utmCampaignCounts: {},
+      deviceCounts: {},
+      osCounts: {},
+      browserCounts: {},
       sessions: []
     };
   }
 
   saveStore() {
     try {
-      // Keep the most recent 40 sessions for clean post-analysis
-      if (this.store.sessions.length > 40) {
-        this.store.sessions = this.store.sessions.slice(-40);
+      if (this.store.sessions.length > 50) {
+        this.store.sessions = this.store.sessions.slice(-50);
       }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(this.store));
     } catch {
@@ -53,13 +163,39 @@ class PortfolioAnalytics {
 
   createSessionRecord() {
     this.store.totalVisits += 1;
+
+    const srcKey = this.attribution.utm_medium
+      ? `${this.attribution.trafficSource} / ${this.attribution.utm_medium}`
+      : this.attribution.trafficSource;
+    this.store.sourceCounts[srcKey] = (this.store.sourceCounts[srcKey] || 0) + 1;
+
+    if (this.attribution.utm_campaign) {
+      const c = this.attribution.utm_campaign;
+      this.store.utmCampaignCounts[c] = (this.store.utmCampaignCounts[c] || 0) + 1;
+    }
+
+    const d = this.deviceInfo;
+    this.store.deviceCounts[d.deviceType] = (this.store.deviceCounts[d.deviceType] || 0) + 1;
+    this.store.osCounts[d.os] = (this.store.osCounts[d.os] || 0) + 1;
+    this.store.browserCounts[d.browser] = (this.store.browserCounts[d.browser] || 0) + 1;
+
     const record = {
       id: this.sessionId,
       startedAt: new Date(this.sessionStart).toISOString(),
-      referrer: document.referrer || 'Direct',
+      referrer: this.attribution.referrer,
+      referrerHost: this.attribution.referrerHost,
+      trafficSource: this.attribution.trafficSource,
+      utm: {
+        source: this.attribution.utm_source || '',
+        medium: this.attribution.utm_medium || '',
+        campaign: this.attribution.utm_campaign || '',
+        content: this.attribution.utm_content || '',
+        term: this.attribution.utm_term || ''
+      },
+      device: this.deviceInfo,
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
       language: navigator.language || 'en',
-      viewport: `${window.innerWidth}x${window.innerHeight}`,
+      viewport: this.deviceInfo.viewport,
       journey: []
     };
     this.store.sessions.push(record);
@@ -117,11 +253,13 @@ class PortfolioAnalytics {
 
     this.saveStore();
 
-    // Forward to GA4 if configured
     if (typeof window.gtag === 'function') {
-      window.gtag('event', name, detail);
+      window.gtag('event', name, {
+        ...detail,
+        traffic_source: detail.traffic_source || this.attribution.trafficSource,
+        device_type: detail.device_type || this.deviceInfo.deviceType
+      });
     }
-    // Forward custom event to GoatCounter if configured
     if (window.goatcounter && typeof window.goatcounter.count === 'function') {
       window.goatcounter.count({
         path: `event/${name}/${detail.mode || detail.section || detail.id || 'action'}`,
@@ -169,6 +307,8 @@ class PortfolioAnalytics {
       totalJourneySteps: this.currentSession.journey.length,
       topMode: topFromMap(this.store.modeCounts),
       topProject: topFromMap(this.store.projectCounts),
+      topSource: topFromMap(this.store.sourceCounts),
+      topDevice: topFromMap(this.store.deviceCounts),
       externalStatus: ANALYTICS_CONFIG.ga4MeasurementId
         ? `GA4 Active (${ANALYTICS_CONFIG.ga4MeasurementId})`
         : ANALYTICS_CONFIG.goatcounterCode
@@ -177,7 +317,9 @@ class PortfolioAnalytics {
       currentSession: this.currentSession,
       allSessionsCount: this.store.sessions.length,
       sectionCounts: this.store.sectionCounts,
-      modeCounts: this.store.modeCounts
+      modeCounts: this.store.modeCounts,
+      sourceCounts: this.store.sourceCounts,
+      deviceCounts: this.store.deviceCounts
     };
   }
 
@@ -187,14 +329,38 @@ class PortfolioAnalytics {
   }
 
   exportCSV() {
-    const rows = [['session_id', 'started_at', 'referrer', 'viewport', 'offset_sec', 'event', 'detail']];
+    const rows = [
+      [
+        'session_id',
+        'started_at',
+        'traffic_source',
+        'utm_source',
+        'utm_medium',
+        'utm_campaign',
+        'referrer',
+        'device_type',
+        'os',
+        'browser',
+        'viewport',
+        'offset_sec',
+        'event',
+        'detail'
+      ]
+    ];
     this.store.sessions.forEach((s) => {
-      s.journey.forEach((j) => {
+      (s.journey || []).forEach((j) => {
         rows.push([
           s.id,
           s.startedAt,
-          s.referrer,
-          s.viewport,
+          s.trafficSource || 'direct',
+          s.utm?.source || '',
+          s.utm?.medium || '',
+          s.utm?.campaign || '',
+          s.referrer || 'Direct',
+          s.device?.deviceType || '',
+          s.device?.os || '',
+          s.device?.browser || '',
+          s.viewport || '',
           String(j.t),
           j.event,
           JSON.stringify(j.detail).replaceAll('"', '""')
@@ -224,6 +390,11 @@ class PortfolioAnalytics {
       sectionCounts: {},
       modeCounts: {},
       projectCounts: {},
+      sourceCounts: {},
+      utmCampaignCounts: {},
+      deviceCounts: {},
+      osCounts: {},
+      browserCounts: {},
       sessions: [this.currentSession]
     };
     this.saveStore();

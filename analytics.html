@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Vinod N — Private Analytics &amp; Session Journey Logs</title>
-  <link rel="stylesheet" href="./styles/main.css" />
+  <title>Vinod N — Private Analytics, UTM &amp; Device Journey Logs</title>
+  <link rel="stylesheet" href="./styles/main.css?v=20261207" />
   <style>
     .dash-wrap {
       width: min(1160px, 100% - 32px);
@@ -30,6 +30,51 @@
       background: var(--surface);
       border: 1px solid var(--border);
     }
+    .dash-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .utm-form {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .utm-field label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+    .utm-field input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(6, 8, 15, 0.72);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+    }
+    .utm-output-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(6, 8, 15, 0.72);
+      border: 1px solid var(--border-bright);
+    }
+    .utm-output-row code {
+      flex: 1;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--cyan);
+      word-break: break-all;
+    }
     .session-card {
       padding: 16px;
       border-radius: var(--radius-sm);
@@ -42,6 +87,9 @@
       display: grid;
       gap: 14px;
     }
+    @media (max-width: 820px) {
+      .dash-grid-2, .utm-form { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -49,7 +97,7 @@
     <div class="dash-top">
       <div>
         <span class="section-eyebrow">SELF-ACCESS POST-ANALYSIS CONSOLE (UNLISTED)</span>
-        <h1 class="section-title" style="margin:0 0 6px">Session Logs &amp; User Journey Tracker</h1>
+        <h1 class="section-title" style="margin:0 0 6px">UTM, Device &amp; User Journey Tracker</h1>
         <p id="cloud-status" style="margin:0;color:var(--text-secondary);font-size:0.92rem"></p>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:10px">
@@ -61,6 +109,51 @@
     </div>
 
     <div class="analytics-stat-grid" id="summary-stats"></div>
+
+    <!-- UTM Link Builder for Vinod -->
+    <section class="dash-card">
+      <h2 style="margin:0 0 8px;font-family:var(--font-display)">UTM Campaign Link Builder</h2>
+      <p style="margin:0 0 14px;color:var(--text-secondary);font-size:0.88rem">
+        Generate tagged portfolio URLs for LinkedIn, Resume PDF, Behance, or outreach messages to track exact source &amp; device breakdown in Google Analytics.
+      </p>
+      <div class="preset-row" style="margin-bottom:14px">
+        <button type="button" class="hud-mini-btn utm-preset" data-src="linkedin" data-med="profile" data-camp="2026_ux_lead">LinkedIn Profile</button>
+        <button type="button" class="hud-mini-btn utm-preset" data-src="linkedin" data-med="message" data-camp="recruiter_outreach">LinkedIn DM</button>
+        <button type="button" class="hud-mini-btn utm-preset" data-src="resume_pdf" data-med="pdf" data-camp="job_application">Resume PDF</button>
+        <button type="button" class="hud-mini-btn utm-preset" data-src="behance" data-med="portfolio" data-camp="design_showcase">Behance</button>
+        <button type="button" class="hud-mini-btn utm-preset" data-src="grabcad" data-med="portfolio" data-camp="3d_cad">GrabCAD</button>
+      </div>
+      <div class="utm-form">
+        <div class="utm-field">
+          <label for="utm-source">utm_source</label>
+          <input type="text" id="utm-source" value="linkedin" />
+        </div>
+        <div class="utm-field">
+          <label for="utm-medium">utm_medium</label>
+          <input type="text" id="utm-medium" value="profile" />
+        </div>
+        <div class="utm-field">
+          <label for="utm-campaign">utm_campaign</label>
+          <input type="text" id="utm-campaign" value="2026_ux_lead" />
+        </div>
+      </div>
+      <div class="utm-output-row">
+        <code id="utm-generated-url"></code>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-copy-utm">Copy Tagged Link</button>
+        <span id="utm-copy-status" style="font-family:var(--font-mono);font-size:0.78rem;color:var(--emerald)"></span>
+      </div>
+    </section>
+
+    <div class="dash-grid-2">
+      <section class="dash-card">
+        <h2 style="margin:0 0 12px;font-family:var(--font-display)">Traffic Sources &amp; UTM Campaigns</h2>
+        <div id="source-tags" class="tag-row"></div>
+      </section>
+      <section class="dash-card">
+        <h2 style="margin:0 0 12px;font-family:var(--font-display)">Device, OS &amp; Browser Breakdown</h2>
+        <div id="device-tags" class="tag-row"></div>
+      </section>
+    </div>
 
     <section class="dash-card">
       <h2 style="margin:0 0 12px;font-family:var(--font-display)">Section Funnel &amp; Creative Mode Breakdown</h2>
@@ -77,6 +170,7 @@
     import { ANALYTICS_CONFIG } from './data/portfolio.js';
 
     const STORAGE_KEY = 'vinod_portfolio_analytics_v1';
+    const BASE_PUBLIC_URL = 'https://vinodnskandha-sketch.github.io/vinod-3d-portfolio/';
 
     function loadStore() {
       try {
@@ -85,7 +179,19 @@
       } catch {
         // ignore
       }
-      return { totalVisits: 0, eventCounts: {}, sectionCounts: {}, modeCounts: {}, projectCounts: {}, sessions: [] };
+      return {
+        totalVisits: 0,
+        eventCounts: {},
+        sectionCounts: {},
+        modeCounts: {},
+        projectCounts: {},
+        sourceCounts: {},
+        utmCampaignCounts: {},
+        deviceCounts: {},
+        osCounts: {},
+        browserCounts: {},
+        sessions: []
+      };
     }
 
     function downloadBlob(blob, filename) {
@@ -99,14 +205,26 @@
       URL.revokeObjectURL(url);
     }
 
+    function updateUtmPreview() {
+      const src = document.getElementById('utm-source').value.trim();
+      const med = document.getElementById('utm-medium').value.trim();
+      const camp = document.getElementById('utm-campaign').value.trim();
+      const params = new URLSearchParams();
+      if (src) params.set('utm_source', src);
+      if (med) params.set('utm_medium', med);
+      if (camp) params.set('utm_campaign', camp);
+      const qs = params.toString();
+      document.getElementById('utm-generated-url').textContent = qs ? `${BASE_PUBLIC_URL}?${qs}` : BASE_PUBLIC_URL;
+    }
+
     function render() {
       const store = loadStore();
       const statusEl = document.getElementById('cloud-status');
       statusEl.textContent = ANALYTICS_CONFIG.ga4MeasurementId
-        ? `Cloud GA4 Active (${ANALYTICS_CONFIG.ga4MeasurementId}) + Local Session Store`
+        ? `Cloud GA4 Active (${ANALYTICS_CONFIG.ga4MeasurementId}) + Local UTM/Device/Journey Store`
         : ANALYTICS_CONFIG.goatcounterCode
           ? `Cloud GoatCounter Active (${ANALYTICS_CONFIG.goatcounterCode}) + Local Session Store`
-          : 'Local Browser Journey Store Active — configure ga4MeasurementId or goatcounterCode in data/portfolio.js for global public visitor aggregation.';
+          : 'Local Browser Journey Store Active.';
 
       const topEntry = (map) => {
         const entries = Object.entries(map || {});
@@ -124,21 +242,38 @@
           <small>${(store.sessions || []).length} retained logs</small>
         </div>
         <div class="metric-chip">
+          <strong style="font-size:1.05rem">${topEntry(store.sourceCounts)}</strong>
+          <span>Top Traffic Source</span>
+          <small>UTM &amp; Referrer</small>
+        </div>
+        <div class="metric-chip">
+          <strong style="font-size:1.05rem">${topEntry(store.deviceCounts)}</strong>
+          <span>Top Device Type</span>
+          <small>${topEntry(store.osCounts)}</small>
+        </div>
+        <div class="metric-chip">
           <strong>${totalEvents}</strong>
           <span>Logged Interactions</span>
-          <small>Clicks, modes &amp; views</small>
-        </div>
-        <div class="metric-chip">
-          <strong style="font-size:1.1rem">${topEntry(store.modeCounts)}</strong>
-          <span>Top 3D Mode</span>
-          <small>Hero playground</small>
-        </div>
-        <div class="metric-chip">
-          <strong style="font-size:1rem">${topEntry(store.projectCounts)}</strong>
-          <span>Top Case Study / CAD</span>
-          <small>Most inspected</small>
+          <small>Top mode: ${topEntry(store.modeCounts)}</small>
         </div>
       `;
+
+      const srcTags = Object.entries(store.sourceCounts || {}).map(
+        ([k, v]) => `<span class="tag">Source · ${k}: ${v}</span>`
+      );
+      const campTags = Object.entries(store.utmCampaignCounts || {}).map(
+        ([k, v]) => `<span class="tag">Campaign · ${k}: ${v}</span>`
+      );
+      document.getElementById('source-tags').innerHTML =
+        [...srcTags, ...campTags].join('') || '<span class="tag">Visit with ?utm_source=... to log attribution.</span>';
+
+      const devTags = [
+        ...Object.entries(store.deviceCounts || {}).map(([k, v]) => `<span class="tag">Device · ${k}: ${v}</span>`),
+        ...Object.entries(store.osCounts || {}).map(([k, v]) => `<span class="tag">OS · ${k}: ${v}</span>`),
+        ...Object.entries(store.browserCounts || {}).map(([k, v]) => `<span class="tag">Browser · ${k}: ${v}</span>`)
+      ];
+      document.getElementById('device-tags').innerHTML =
+        devTags.join('') || '<span class="tag">No device telemetry recorded yet.</span>';
 
       const secTags = Object.entries(store.sectionCounts || {}).map(
         ([k, v]) => `<span class="tag">#${k}: ${v} views</span>`
@@ -152,36 +287,71 @@
       const sessions = (store.sessions || []).slice().reverse();
       document.getElementById('sessions-container').innerHTML = sessions.length
         ? sessions
-            .map(
-              (s) => `
-            <article class="session-card">
-              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px">
-                <strong>${s.id} · ${s.startedAt}</strong>
-                <span class="tag">${s.viewport} · Referrer: ${s.referrer} · ${s.timezone}</span>
-              </div>
-              <div class="analytics-journey-list" style="margin:0">
-                ${(s.journey || [])
-                  .map(
-                    (j) => `
-                  <div class="journey-step">
-                    <div>
-                      <code>+${j.t}s</code> · <strong>${j.event}</strong>
-                      <span style="color:var(--text-secondary)">${Object.entries(j.detail || {})
-                        .map(([k, v]) => `${k}=${v}`)
-                        .join(', ')}</span>
+            .map((s) => {
+              const utmBadge = s.utm?.source
+                ? `UTM: ${s.utm.source}/${s.utm.medium || '-'} (${s.utm.campaign || '-'})`
+                : `Source: ${s.trafficSource || s.referrer || 'direct'}`;
+              const devBadge = s.device
+                ? `${s.device.deviceType} · ${s.device.os} · ${s.device.browser} (${s.viewport})`
+                : s.viewport;
+
+              return `
+                <article class="session-card">
+                  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px">
+                    <strong>${s.id} · ${s.startedAt}</strong>
+                    <div class="tag-row" style="margin:0;padding:0">
+                      <span class="tag">${utmBadge}</span>
+                      <span class="tag">${devBadge}</span>
                     </div>
-                    <span style="color:var(--text-muted);font-size:0.74rem">${j.timestamp.slice(11, 19)}</span>
                   </div>
-                `
-                  )
-                  .join('')}
-              </div>
-            </article>
-          `
-            )
+                  <div class="analytics-journey-list" style="margin:0">
+                    ${(s.journey || [])
+                      .map(
+                        (j) => `
+                      <div class="journey-step">
+                        <div>
+                          <code>+${j.t}s</code> · <strong>${j.event}</strong>
+                          <span style="color:var(--text-secondary)">${Object.entries(j.detail || {})
+                            .map(([k, v]) => `${k}=${v}`)
+                            .join(', ')}</span>
+                        </div>
+                        <span style="color:var(--text-muted);font-size:0.74rem">${j.timestamp.slice(11, 19)}</span>
+                      </div>
+                    `
+                      )
+                      .join('')}
+                  </div>
+                </article>
+              `;
+            })
             .join('')
         : '<p style="color:var(--text-muted)">Visit the portfolio home page first to generate session journey paths.</p>';
     }
+
+    ['utm-source', 'utm-medium', 'utm-campaign'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', updateUtmPreview);
+    });
+    document.querySelectorAll('.utm-preset').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.getElementById('utm-source').value = btn.dataset.src;
+        document.getElementById('utm-medium').value = btn.dataset.med;
+        document.getElementById('utm-campaign').value = btn.dataset.camp;
+        updateUtmPreview();
+      });
+    });
+    document.getElementById('btn-copy-utm').addEventListener('click', async () => {
+      const url = document.getElementById('utm-generated-url').textContent;
+      const status = document.getElementById('utm-copy-status');
+      try {
+        await navigator.clipboard.writeText(url);
+        status.textContent = 'Copied!';
+      } catch {
+        status.textContent = url;
+      }
+      setTimeout(() => {
+        status.textContent = '';
+      }, 2400);
+    });
 
     document.getElementById('btn-export-json').addEventListener('click', () => {
       const store = loadStore();
@@ -193,14 +363,38 @@
 
     document.getElementById('btn-export-csv').addEventListener('click', () => {
       const store = loadStore();
-      const rows = [['session_id', 'started_at', 'referrer', 'viewport', 'offset_sec', 'event', 'detail']];
+      const rows = [
+        [
+          'session_id',
+          'started_at',
+          'traffic_source',
+          'utm_source',
+          'utm_medium',
+          'utm_campaign',
+          'referrer',
+          'device_type',
+          'os',
+          'browser',
+          'viewport',
+          'offset_sec',
+          'event',
+          'detail'
+        ]
+      ];
       (store.sessions || []).forEach((s) => {
         (s.journey || []).forEach((j) => {
           rows.push([
             s.id,
             s.startedAt,
-            s.referrer,
-            s.viewport,
+            s.trafficSource || 'direct',
+            s.utm?.source || '',
+            s.utm?.medium || '',
+            s.utm?.campaign || '',
+            s.referrer || 'Direct',
+            s.device?.deviceType || '',
+            s.device?.os || '',
+            s.device?.browser || '',
+            s.viewport || '',
             String(j.t),
             j.event,
             JSON.stringify(j.detail).replaceAll('"', '""')
@@ -219,6 +413,7 @@
       render();
     });
 
+    updateUtmPreview();
     render();
   </script>
 </body>
