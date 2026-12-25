@@ -101,43 +101,118 @@ function renderFallbackGrid(pipeline) {
   if (canvas) canvas.hidden = true;
 }
 
-function initChapterDeck(pipeline) {
+function initChapterDeck(pipeline, onSelectBuild, onOpenLayer) {
   const grid = $('#chapters-grid');
   if (!grid) return;
   const chapters = pipeline?.chapters || [];
+  const allBuilds = [...(pipeline?.extensions || []), ...(pipeline?.apps || []), ...(pipeline?.videoLab || [])];
+
+  const renderActAction = (ch) => {
+    if (ch.id === 'systems') {
+      return `
+        <div class="act-beat-actions">
+          <button type="button" class="act-inline-link" data-open-layer="highlights">
+            Open 2022–2026 Highlights &amp; Metrics Layer ↓
+          </button>
+          <button type="button" class="act-inline-link" data-open-layer="a11y">
+            Open Live WCAG Contrast Lab ↓
+          </button>
+        </div>
+      `;
+    }
+    if (ch.id === 'pipeline') {
+      const pipeBuilds = [...(pipeline?.extensions || []), ...(pipeline?.apps || [])];
+      return `
+        <div class="act-inline-builds" role="group" aria-label="Extensions and Pipeline Apps">
+          ${pipeBuilds
+            .map(
+              (b) => `
+              <button type="button" class="act-build-chip" data-build-id="${b.id}">
+                <span class="pill-dot" style="--pill-accent:${b.accent}" aria-hidden="true"></span>
+                <span>${b.shortLabel || b.name}</span>
+              </button>
+            `
+            )
+            .join('')}
+        </div>
+      `;
+    }
+    if (ch.id === 'videolab') {
+      const labBuilds = pipeline?.videoLab || [];
+      return `
+        <div class="act-inline-builds" role="group" aria-label="AI Video and Audio Lab Tools">
+          ${labBuilds
+            .map(
+              (b) => `
+              <button type="button" class="act-build-chip" data-build-id="${b.id}">
+                <span class="pill-dot" style="--pill-accent:${b.accent}" aria-hidden="true"></span>
+                <span>${b.shortLabel || b.name}</span>
+              </button>
+            `
+            )
+            .join('')}
+        </div>
+      `;
+    }
+    return `
+      <div class="act-beat-actions">
+        <a href="#works" class="act-inline-link">Explore Selected Work ↓</a>
+        <button type="button" class="act-inline-link" data-open-layer="cad">Open 3D CAD &amp; VR Lab ↓</button>
+      </div>
+    `;
+  };
+
   grid.innerHTML = chapters
     .map(
       (ch, idx) => `
-      <button
-        type="button"
-        class="chapter-card${idx === 0 ? ' active' : ''}"
+      <article
+        class="journey-act-beat${idx === 0 ? ' active' : ''}"
+        id="act-${ch.id}"
         data-chapter="${ch.id}"
         style="--chapter-accent:${ch.accent || '#38BDF8'}"
       >
-        <div>
-          <span class="chapter-index">${(ch.actRoman || `ACT ${ch.index}`).toUpperCase()} · ${ch.kicker}</span>
-          <h3>${ch.title}</h3>
-          <p>${ch.summary}</p>
-        </div>
-        <div class="tag-row">
-          ${(ch.tags || []).slice(0, 3).map((t) => `<span class="tag">${t}</span>`).join('')}
-        </div>
-      </button>
+        <span class="chapter-index">${(ch.actRoman || `ACT ${ch.index}`).toUpperCase()} · ${ch.kicker}</span>
+        <h3>${ch.title}</h3>
+        <p>${ch.summary}</p>
+        ${renderActAction(ch)}
+      </article>
     `
     )
     .join('');
 
   grid.addEventListener('click', (e) => {
-    const card = e.target.closest('.chapter-card');
-    if (!card) return;
-    const chapterId = card.dataset.chapter;
-    const meta = chapters.find((c) => c.id === chapterId);
-    telemetryBarInstance?.setActive(null);
-    heroStudioInstance?.setChapter(chapterId);
-    flowHostInstance?.setChapter(chapterId);
-    if (meta) updateSceneHUD(meta, null);
-    window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    const buildBtn = e.target.closest('.act-build-chip');
+    if (buildBtn) {
+      const found = allBuilds.find((b) => b.id === buildBtn.dataset.buildId);
+      if (found) onSelectBuild?.(found, buildBtn);
+      return;
+    }
+    const layerBtn = e.target.closest('[data-open-layer]');
+    if (layerBtn) {
+      onOpenLayer?.(layerBtn.dataset.openLayer);
+    }
   });
+
+  if (typeof IntersectionObserver !== 'undefined') {
+    const beats = $$('.journey-act-beat', grid);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const chapterId = entry.target.dataset.chapter;
+          const meta = chapters.find((c) => c.id === chapterId);
+          if (!meta) return;
+          beats.forEach((b) => b.classList.toggle('active', b === entry.target));
+          if (document.body.classList.contains('inspector-open')) return;
+          heroStudioInstance?.setChapter(chapterId);
+          flowHostInstance?.setChapter(chapterId);
+          updateSceneHUD(meta, null);
+        });
+      },
+      { rootMargin: '-28% 0px -38% 0px', threshold: 0.1 }
+    );
+    beats.forEach((beat) => observer.observe(beat));
+  }
 }
 
 function initHeroMetrics() {
@@ -385,9 +460,24 @@ function initCADLab() {
   });
 }
 
+function openInnerLayer(layerKey) {
+  const targetTab = document.querySelector(`.layer-tab-btn[data-layer="${layerKey}"]`);
+  const section = $('#studio-layers');
+  if (targetTab && !targetTab.classList.contains('active')) {
+    targetTab.click();
+  }
+  if (section) {
+    section.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      block: 'start'
+    });
+  }
+}
+
 function initInnerLayers() {
   const tabs = $$('.layer-tab-btn');
   const panels = {
+    highlights: $('#layer-panel-highlights'),
     cad: $('#layer-panel-cad'),
     journey: $('#layer-panel-journey'),
     a11y: $('#layer-panel-a11y')
@@ -546,6 +636,13 @@ function initHeroStudio(pipeline) {
       heroStudioInstance?.setChapter(ch.id);
       flowHostInstance?.setChapter(ch.id);
       updateSceneHUD(ch, null);
+      const actEl = document.getElementById(`act-${ch.id}`);
+      if (actEl) {
+        actEl.scrollIntoView({
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+          block: 'center'
+        });
+      }
       analytics.recordEvent('story_act_switch', { act: ch.id });
     },
     onToggleAmbientMotion: (enabled) => {
@@ -562,6 +659,18 @@ function initHeroStudio(pipeline) {
     }
   });
 
+  const allBuilds = [...(pipeline?.extensions || []), ...(pipeline?.apps || []), ...(pipeline?.videoLab || [])];
+
+  const selectAndInspectBuild = (item, triggerEl = null, focusClose = true) => {
+    heroStudioInstance?.focusBuild(item);
+    flowHostInstance?.setBuild(item);
+    telemetryBarInstance?.setActive(item.id);
+    const chapterId = item.group === 'extensions' || item.group === 'apps' ? 'pipeline' : item.chapter || 'videolab';
+    updateSceneHUD(getChapterMeta(chapterId), item);
+    inspectorDrawerInstance?.open(item, triggerEl, focusClose);
+    analytics.recordEvent('telemetry_pill_inspect', { id: item.id, name: item.name });
+  };
+
   inspectorDrawerInstance = new InspectorDrawer(drawerEl, {
     onFocusCluster: (item) => {
       heroStudioInstance?.focusBuild(item);
@@ -569,23 +678,26 @@ function initHeroStudio(pipeline) {
       const chapterId = item.group === 'extensions' || item.group === 'apps' ? 'pipeline' : item.chapter || 'videolab';
       updateSceneHUD(getChapterMeta(chapterId), item);
     },
+    onStepBuild: (item) => {
+      selectAndInspectBuild(item, null, false);
+    },
     onClose: () => {
       telemetryBarInstance?.setActive(null);
     }
   });
+  inspectorDrawerInstance.setItems(allBuilds);
 
   telemetryBarInstance = new BuildTelemetryBar(barRoot, pipeline, {
     onSelectBuild: (item, triggerEl) => {
-      heroStudioInstance?.focusBuild(item);
-      flowHostInstance?.setBuild(item);
-      const chapterId = item.group === 'extensions' || item.group === 'apps' ? 'pipeline' : item.chapter || 'videolab';
-      updateSceneHUD(getChapterMeta(chapterId), item);
-      inspectorDrawerInstance?.open(item, triggerEl);
-      analytics.recordEvent('telemetry_pill_inspect', { id: item.id, name: item.name });
+      selectAndInspectBuild(item, triggerEl, true);
     }
   });
 
-  initChapterDeck(pipeline);
+  initChapterDeck(
+    pipeline,
+    (item, triggerEl) => selectAndInspectBuild(item, triggerEl, true),
+    (layerKey) => openInnerLayer(layerKey)
+  );
 
   if (canvas) {
     heroStudioInstance = new PortfolioStage(canvas, pipeline, {

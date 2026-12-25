@@ -1,8 +1,7 @@
 /**
- * Google Flow Character Guide Host.
- * Displays an obsidian-framed host portrait pose matching the active Act (I–IV)
- * or selected pipeline build, paired with a crisp 1-line speech caption and
- * explicit Host Guide: ON/OFF toggle.
+ * Minimal Google Flow Character Whisper Guide.
+ * Displays a quiet circular Flow portrait + 1-line caption anchored cleanly
+ * in the stage corner, with an unobtrusive Host Guide: ON/OFF toggle.
  */
 
 export class FlowHostGuide {
@@ -12,7 +11,6 @@ export class FlowHostGuide {
     this.callbacks = callbacks;
     this.enabled = true;
     this.currentChapterId = 'systems';
-    this.currentItem = null;
     this.reducedMotion = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 
     if (!this.root) return;
@@ -23,37 +21,31 @@ export class FlowHostGuide {
 
   render() {
     this.root.innerHTML = `
-      <div class="flow-host-card" id="flow-host-card">
-        <div class="flow-host-top">
-          <span class="flow-host-badge">
-            <span class="flow-dot" aria-hidden="true"></span>
-            <span id="flow-host-act-tag">ACT I · SIGNAL &amp; SHIELD</span>
-          </span>
-          <button
-            type="button"
-            class="hud-mini-btn flow-host-toggle"
-            id="flow-host-toggle-btn"
-            aria-pressed="true"
-            title="Show or hide Google Flow host guide"
-          >
-            Host Guide: ON
-          </button>
+      <div class="flow-whisper-pill" id="flow-host-card">
+        <div class="flow-avatar-mini">
+          <img
+            id="flow-host-img"
+            src="./assets/flow-host/host_act1.jpg"
+            alt="Google Flow guide portrait"
+            width="36"
+            height="36"
+          />
         </div>
-
-        <div class="flow-host-body" id="flow-host-body">
-          <div class="flow-avatar-wrap">
-            <img
-              id="flow-host-img"
-              src="./assets/flow-host/host_act1.jpg"
-              alt="Google Flow guide portrait"
-              width="72"
-              height="72"
-            />
-          </div>
+        <div class="flow-whisper-copy" id="flow-host-body">
+          <span class="flow-whisper-tag" id="flow-host-act-tag">ACT I · SIGNAL &amp; SHIELD</span>
           <p class="flow-host-caption" id="flow-host-caption">
-            Drag across the scanline grid to probe WCAG 2.1 AA contrast &amp; VoiceOver focus rings.
+            Scroll gently through four acts—or hover the grid to probe particles.
           </p>
         </div>
+        <button
+          type="button"
+          class="flow-mini-toggle"
+          id="flow-host-toggle-btn"
+          aria-pressed="true"
+          title="Toggle Flow Host Guide ON or OFF"
+        >
+          Host: ON
+        </button>
       </div>
     `;
   }
@@ -69,15 +61,15 @@ export class FlowHostGuide {
     this.enabled = Boolean(enabled);
     const btn = this.root.querySelector('#flow-host-toggle-btn');
     const body = this.root.querySelector('#flow-host-body');
+    const avatar = this.root.querySelector('.flow-avatar-mini');
     this.root.classList.toggle('host-collapsed', !this.enabled);
 
     if (btn) {
       btn.setAttribute('aria-pressed', String(this.enabled));
-      btn.textContent = `Host Guide: ${this.enabled ? 'ON' : 'OFF'}`;
+      btn.textContent = `Host: ${this.enabled ? 'ON' : 'OFF'}`;
     }
-    if (body) {
-      body.hidden = !this.enabled;
-    }
+    if (body) body.hidden = !this.enabled;
+    if (avatar) avatar.hidden = !this.enabled;
     this.callbacks.onToggle?.(this.enabled);
   }
 
@@ -88,7 +80,6 @@ export class FlowHostGuide {
 
   setChapter(chapterId) {
     this.currentChapterId = chapterId || 'systems';
-    this.currentItem = null;
     const chapter = (this.data.chapters || []).find((c) => c.id === this.currentChapterId);
     if (!chapter) return;
 
@@ -102,7 +93,6 @@ export class FlowHostGuide {
 
   setBuild(item) {
     if (!item) return;
-    this.currentItem = item;
     const chId = item.group === 'extensions' || item.group === 'apps' ? 'pipeline' : item.chapter || 'videolab';
     const chapter = (this.data.chapters || []).find((c) => c.id === chId);
 
@@ -126,7 +116,7 @@ export class FlowHostGuide {
     if (imgEl && pose && imgEl.getAttribute('src') !== pose) {
       if (!this.reducedMotion) {
         imgEl.classList.add('pose-swap');
-        setTimeout(() => imgEl.classList.remove('pose-swap'), 220);
+        setTimeout(() => imgEl.classList.remove('pose-swap'), 200);
       }
       imgEl.src = pose;
     }

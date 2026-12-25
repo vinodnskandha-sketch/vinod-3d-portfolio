@@ -1,7 +1,7 @@
 /**
- * Interactive 4-Act Story Scrubber:
- * Renders Act I–IV scrubber dots, Prev / Next Beat controls,
- * Reset Flight, and Ambient Motion: ON/OFF toggle.
+ * Minimal Razor-Thin 4-Act Story Scrubber:
+ * Quiet dot indicators (I–IV), Prev/Next Beat arrows, Ambient Motion toggle,
+ * and Reset Flight control without crowding the canvas.
  */
 
 export class StoryScrubber {
@@ -18,50 +18,51 @@ export class StoryScrubber {
   }
 
   render() {
+    const numerals = ['I', 'II', 'III', 'IV'];
     const dotsHtml = this.chapters
       .map((ch, idx) => {
         const active = idx === this.activeIndex;
         return `
           <button
             type="button"
-            class="mode-btn chapter-btn${active ? ' active' : ''}"
+            class="scrubber-dot-btn${active ? ' active' : ''}"
             data-chapter="${ch.id}"
             data-index="${idx}"
             role="tab"
             aria-selected="${active ? 'true' : 'false'}"
             aria-current="${active ? 'step' : 'false'}"
-            title="${ch.actRoman || ''} ${ch.title}"
+            title="${ch.actRoman || ''} — ${ch.title}"
+            aria-label="${ch.actRoman || ''} ${ch.title}"
           >
-            <span class="act-dot-indicator" aria-hidden="true"></span>
-            <span>${ch.actShort || ch.title}</span>
+            <span class="scrubber-numeral">${numerals[idx] || idx + 1}</span>
           </button>
         `;
       })
       .join('');
 
     this.root.innerHTML = `
+      <button type="button" class="scrubber-icon-btn" id="scrubber-prev-btn" aria-label="Previous story act" title="Previous Act">←</button>
       <div class="scrubber-beats" role="tablist" aria-label="4-Act Interactive Story">
         ${dotsHtml}
       </div>
-      <div class="minimal-bar-actions">
-        <button type="button" class="hud-mini-btn" id="scrubber-prev-btn" aria-label="Previous story act">← Prev</button>
-        <button type="button" class="hud-mini-btn" id="scrubber-next-btn" aria-label="Next story act">Next Beat →</button>
-        <button
-          type="button"
-          class="hud-mini-btn"
-          id="ambient-motion-btn"
-          aria-pressed="${this.ambientMotion ? 'true' : 'false'}"
-        >
-          Ambient Motion: ${this.ambientMotion ? 'ON' : 'OFF'}
-        </button>
-        <button type="button" class="hud-mini-btn" id="reset-cam-btn">Reset Flight</button>
-      </div>
+      <button type="button" class="scrubber-icon-btn" id="scrubber-next-btn" aria-label="Next story act" title="Next Beat">→</button>
+      <span class="scrubber-sep" aria-hidden="true"></span>
+      <button
+        type="button"
+        class="scrubber-text-btn"
+        id="ambient-motion-btn"
+        aria-pressed="${this.ambientMotion ? 'true' : 'false'}"
+        title="Toggle Ambient Particle Motion"
+      >
+        Motion: ${this.ambientMotion ? 'ON' : 'OFF'}
+      </button>
+      <button type="button" class="scrubber-text-btn" id="reset-cam-btn" title="Reset 3D Camera Flight">Reset</button>
     `;
   }
 
   bindEvents() {
     this.root.addEventListener('click', (e) => {
-      const chBtn = e.target.closest('.chapter-btn');
+      const chBtn = e.target.closest('.scrubber-dot-btn');
       if (chBtn) {
         this.selectIndex(Number(chBtn.dataset.index));
         return;
@@ -100,7 +101,7 @@ export class StoryScrubber {
   setActiveChapter(chapterId) {
     const idx = this.chapters.findIndex((c) => c.id === chapterId);
     if (idx !== -1) this.activeIndex = idx;
-    this.root.querySelectorAll('.chapter-btn').forEach((btn, i) => {
+    this.root.querySelectorAll('.scrubber-dot-btn').forEach((btn, i) => {
       const active = i === this.activeIndex;
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-selected', String(active));
@@ -113,7 +114,7 @@ export class StoryScrubber {
     const btn = this.root.querySelector('#ambient-motion-btn');
     if (btn) {
       btn.setAttribute('aria-pressed', String(this.ambientMotion));
-      btn.textContent = `Ambient Motion: ${this.ambientMotion ? 'ON' : 'OFF'}`;
+      btn.textContent = `Motion: ${this.ambientMotion ? 'ON' : 'OFF'}`;
     }
     if (notify) this.callbacks.onToggleAmbientMotion?.(this.ambientMotion);
   }

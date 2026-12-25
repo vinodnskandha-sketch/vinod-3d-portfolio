@@ -77,11 +77,11 @@ export class BuildTelemetryBar {
         </div>
 
         <div class="telemetry-scroll-track" id="telemetry-scroll-track">
-          ${this.renderGroup(`Extensions (${extCount})`, this.data.extensions, 'extensions')}
+          ${this.renderGroup(`Ext (${extCount})`, this.data.extensions, 'extensions')}
           <span class="telemetry-divider" aria-hidden="true"></span>
-          ${this.renderGroup(`Apps in Pipeline (${appCount})`, this.data.apps, 'apps')}
+          ${this.renderGroup(`Apps (${appCount})`, this.data.apps, 'apps')}
           <span class="telemetry-divider" aria-hidden="true"></span>
-          ${this.renderGroup('AI & Video Lab', this.data.videoLab, 'videolab')}
+          ${this.renderGroup('AI & Video', this.data.videoLab, 'videolab')}
         </div>
 
         <div class="telemetry-bar-meta">

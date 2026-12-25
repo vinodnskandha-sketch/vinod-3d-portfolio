@@ -45,9 +45,9 @@
       </a>
 
       <nav class="main-nav" aria-label="Primary Navigation">
-        <a href="#impact" class="nav-link">Highlights</a>
+        <a href="#chapters" class="nav-link">Journey</a>
         <a href="#works" class="nav-link">Selected Work</a>
-        <a href="#studio-layers" class="nav-link">3D &amp; Labs</a>
+        <a href="#studio-layers" class="nav-link">Inner Labs</a>
         <a href="#contact" class="nav-link">Contact</a>
       </nav>
 
@@ -110,9 +110,9 @@
     <div class="nav-copy-toast" id="nav-copy-toast" role="status" aria-live="polite" hidden></div>
 
     <div class="mobile-drawer" id="mobile-drawer" hidden>
-      <a href="#impact">Highlights</a>
+      <a href="#chapters">Journey</a>
       <a href="#works">Selected Work</a>
-      <a href="#studio-layers">3D, Journey &amp; A11y</a>
+      <a href="#studio-layers">Inner Labs &amp; CAD</a>
       <a href="#contact">Contact</a>
       <div class="mobile-drawer-tools">
         <a href="./assets/Vinod_N_Resume.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">Resume PDF ↗</a>
@@ -123,110 +123,73 @@
   </header>
 
   <main id="main-content">
-    <!-- INTEGRATED BUILD TELEMETRY BAR (<= 56px DESKTOP, COLLAPSIBLE MOBILE) + DARK PARTICLE WEBGL HERO -->
-    <section class="hero-section" id="hero" aria-label="Interactive Dark Particle WebGL Studio">
+    <!-- DOCKED TELEMETRY FILTER BAR (<= 56px DESKTOP, COLLAPSIBLE MOBILE) -->
+    <div class="telemetry-dock" id="hero">
       <nav class="telemetry-bar" id="telemetry-bar" aria-label="Integrated Build Telemetry Filter Bar"></nav>
+    </div>
 
-      <div class="hero-stage-container" id="hero-stage-container">
+    <!-- CINEMATIC STICKY 4-ACT SCROLL PIPELINE OVER LIVE DARK PARTICLE WEBGL STAGE -->
+    <section class="journey-pipeline-section" id="journey-pipeline" aria-label="Interactive Dark Particle 4-Act Story">
+      <!-- Sticky Full-Bleed WebGL Canvas Backdrop -->
+      <div class="sticky-stage-backdrop" id="hero-stage-container">
         <canvas id="hero-canvas" aria-label="Interactive 3D particle morph stage — drag to orbit"></canvas>
         <div class="film-grain-overlay" aria-hidden="true"></div>
-
-        <!-- Screen-Reader Live Scene Summary (Apple VoiceOver / ARIA) -->
         <div id="scene-live-region" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
-        <!-- Graceful Non-WebGL Fallback Card Grid -->
-        <div class="webgl-fallback-grid" id="webgl-fallback-grid" hidden aria-label="Interactive Portfolio Chapters (Non-WebGL Fallback)"></div>
+        <!-- Non-WebGL Fallback Card Grid -->
+        <div class="webgl-fallback-grid" id="webgl-fallback-grid" hidden aria-label="Interactive Portfolio Acts (Non-WebGL Fallback)"></div>
 
-        <div class="hero-overlay">
-          <div class="hero-grid">
-            <div class="hero-copy hero-copy-clean hero-kinetic-enter">
-              <div class="status-pill">
-                <span class="pulse-dot" aria-hidden="true"></span>
-                <span id="hero-chapter-kicker">STGI Senior UX Specialist · UX since 2008</span>
-              </div>
-
-              <h1 class="hero-title hero-kinetic-headline" id="hero-chapter-title">
-                Designing <span class="gradient-text">AI-Native</span>, Accessible &amp;
-                <span class="gradient-text-warm">Spatial</span> Systems.
-              </h1>
-
-              <p class="hero-subtitle" id="hero-chapter-summary">
-                <strong>Vinod N Nagabhushana</strong> — WCAG 2.1 AA / Section 508 / ADA audits via Apple VoiceOver in Chrome (USDA, DOD, Perkins, ProsperUS), Peak Design System, and local-first builds.
-              </p>
-
-              <div class="hero-cta-row">
-                <a href="#chapters" class="btn btn-primary">Explore 4-Act Story</a>
-                <a href="#works" class="btn btn-ghost">Selected Work</a>
-              </div>
-
-              <div class="hero-metrics" id="hero-metrics" aria-label="Key Career Metrics"></div>
-            </div>
-
-            <div class="hero-stage-spacer">
-              <div class="stage-hud-top" aria-hidden="true">
-                <div class="stage-live-badge">
-                  <span class="pulse-dot" aria-hidden="true"></span>
-                  <span id="hud-mode-title">Act I · Signal &amp; Shield (UX + A11y)</span>
-                  <span class="stage-badge-sep">·</span>
-                  <span id="hud-fps">60 FPS</span>
-                </div>
-                <p class="stage-hint" id="hud-mode-desc">
-                  Move cursor across grid to repel particles · Click any pill above to fly camera
-                </p>
-              </div>
-
-              <!-- Google Flow Character Host Guide -->
-              <aside class="flow-host-guide" id="flow-host-guide" aria-label="Google Flow Story Host Guide"></aside>
-            </div>
+        <!-- Quiet Floating HUD Overlay (Left Whisper + Bottom Scrubber + Top Status) -->
+        <div class="sticky-stage-chrome">
+          <div class="stage-status-whisper" aria-hidden="true">
+            <span class="pulse-dot"></span>
+            <span id="hud-mode-title">Act I · Signal &amp; Shield (UX + A11y)</span>
           </div>
 
-          <!-- 4-Act Story Scrubber & Ambient Motion Controls -->
-          <aside class="minimal-studio-bar" id="story-scrubber" aria-label="4-Act Interactive Story Scrubber"></aside>
+          <aside class="flow-host-guide" id="flow-host-guide" aria-label="Google Flow Story Host Guide"></aside>
+
+          <aside class="minimal-scrubber-pill" id="story-scrubber" aria-label="4-Act Interactive Story Scrubber"></aside>
+        </div>
+      </div>
+
+      <!-- Scrollable Minimal Story Beats (Floating Left Column over Live WebGL Stage) -->
+      <div class="journey-scroll-track">
+        <!-- Beat 0: Calm Opening Hook -->
+        <article class="journey-hook-beat" data-act="systems">
+          <div class="hero-copy-minimal hero-kinetic-enter">
+            <span class="hook-eyebrow">VINOD N NAGABHUSHANA · SENIOR UX &amp; AI ARCHITECT</span>
+            <h1 class="hero-title hero-kinetic-headline" id="hero-chapter-title">
+              Designing <span class="gradient-text">Calm</span>, Accessible &amp;
+              <span class="gradient-text-warm">Spatial</span> Systems.
+            </h1>
+            <p class="hero-subtitle-minimal" id="hero-chapter-summary">
+              Enterprise accessibility at release scale, local-first AI tools, and spatial product storytelling.
+            </p>
+            <div class="hero-cta-minimal">
+              <a href="#chapters" class="btn btn-primary btn-sm">Begin 4-Act Journey ↓</a>
+              <span class="scroll-whisper-hint" id="hud-mode-desc">Scroll to travel · Drag sky to orbit</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 4-Act Scroll Pipeline Beats (Populated cleanly by js/app.js from pipeline.json) -->
+        <div class="journey-acts-column" id="chapters" aria-label="4-Act Scroll Journey">
+          <div class="chapters-timeline" id="chapters-grid"></div>
         </div>
       </div>
     </section>
 
-    <!-- 00 · INTERACTIVE 4-ACT STORY & WORKSPACE PIPELINE -->
-    <section class="section chapter-deck-section" id="chapters" aria-labelledby="chapters-heading">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-eyebrow">LOCAL-FIRST STORYTELLING · 4 INTERACTIVE ACTS</span>
-          <h2 id="chapters-heading" class="section-title">
-            Synced Workspace Builds &amp; <span class="gradient-text">4-Act Spatial Story</span>
-          </h2>
-          <p class="section-lead">
-            Step through all four acts—or click any telemetry pill above to fly the camera to its 3D particle node and inspect specs without leaving the canvas.
-          </p>
-        </div>
-        <div class="chapters-grid" id="chapters-grid"></div>
-      </div>
-    </section>
-
-    <!-- 01 · LATEST ACCOMPLISHMENTS (SCANNABLE 3-CARD BENTO) -->
-    <section class="section" id="impact" aria-labelledby="impact-heading">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-eyebrow">01 · LATEST MILESTONES (2022 – 2026)</span>
-          <h2 id="impact-heading" class="section-title">
-            AI-Ready UX, <span class="gradient-text">Release-Scale A11y</span> &amp; Design-to-Code
-          </h2>
-        </div>
-
-        <div class="impact-grid" id="impact-grid"></div>
-      </div>
-    </section>
-
-    <!-- 02 · CASE STUDIES (FLAGSHIPS FIRST · FULL DETAILS IN MODAL) -->
+    <!-- 02 · SELECTED WORK (FLAGSHIPS FIRST · DEEP DIVES ON CLICK) -->
     <section class="section section-alt" id="works" aria-labelledby="works-heading">
       <div class="container">
         <div class="section-header works-header-row">
           <div>
-            <span class="section-eyebrow">02 · SELECTED WORK (CLICK FOR DEEP DIVE)</span>
+            <span class="section-eyebrow">SELECTED WORK · CLICK FOR CASE DEEP DIVE</span>
             <h2 id="works-heading" class="section-title">
               Enterprise UX, AI Ops &amp; <span class="gradient-text">Spatial Work</span>
             </h2>
             <p class="section-lead">
-              Showing flagship work first. Open any project for the full UX research, architecture decisions, deliverables, and measured impact.
+              Curated flagship work first. Open any project for the full UX architecture, deliverables, and measured impact.
             </p>
           </div>
           <div class="filter-bar" role="group" aria-label="Filter projects by discipline">
@@ -241,20 +204,24 @@
       </div>
     </section>
 
-    <!-- 03 · INNER STUDIO LAYERS (OPENED ON CLICK — ZERO HOMEPAGE BLOAT) -->
+    <!-- 03 · INNER STUDIO LAYERS (ALL COLLAPSED BY DEFAULT — ZERO SURFACE NOISE) -->
     <section class="section" id="studio-layers" aria-labelledby="layers-heading">
       <div class="container">
         <div class="section-header">
-          <span class="section-eyebrow">03 · INNER LAYERS (EXPLORE ON CLICK)</span>
+          <span class="section-eyebrow">INNER LAYERS · OPEN ON DEMAND</span>
           <h2 id="layers-heading" class="section-title">
-            Deep-Dive Labs: <span class="gradient-text-warm">3D CAD/VR</span>, Journey &amp; A11y
+            Deep-Dive Labs: <span class="gradient-text-warm">Highlights</span>, 3D CAD, Journey &amp; A11y
           </h2>
           <p class="section-lead">
-            Keep the surface clean — open any inner layer below to inspect interactive 3D CAD models, your full 2009–2026 growth timeline, or the live WCAG contrast checker.
+            The main journey stays calm—open any inner layer below to inspect career milestones, interactive 3D CAD models, your 2009–2026 timeline, or the live WCAG contrast tester.
           </p>
         </div>
 
-        <div class="layer-tabs" role="tablist" aria-label="Inner Studio Layers">
+        <div class="layer-tabs layer-tabs-4" role="tablist" aria-label="Inner Studio Layers">
+          <button type="button" class="layer-tab-btn" data-layer="highlights" role="tab" aria-selected="false" aria-controls="layer-panel-highlights">
+            <span>✨ 2022–2026 Highlights &amp; Metrics</span>
+            <small>STGI Senior UX · 100+ AI Assets · Impact</small>
+          </button>
           <button type="button" class="layer-tab-btn" data-layer="cad" role="tab" aria-selected="false" aria-controls="layer-panel-cad">
             <span>🧊 Interactive 3D CAD, VR &amp; KeyShot Lab</span>
             <small>41 GrabCAD models · Industrial &amp; XR</small>
@@ -267,6 +234,12 @@
             <span>♿ Live WCAG AA Contrast &amp; Token Lab</span>
             <small>Interactive WCAG 2.1 luminance tester</small>
           </button>
+        </div>
+
+        <!-- Layer 0: Highlights & Metrics (Opened on click) -->
+        <div class="layer-panel" id="layer-panel-highlights" role="tabpanel" hidden>
+          <div class="hero-metrics layer-metrics-strip" id="hero-metrics" aria-label="Key Career Metrics"></div>
+          <div class="impact-grid" id="impact-grid"></div>
         </div>
 
         <!-- Layer 1: 3D CAD & VR Lab (Opened on click) -->
@@ -446,19 +419,21 @@
     </div>
   </footer>
 
-  <!-- QUICK INSPECTOR SLIDE-OVER DRAWER (NON-RESETTING OVERLAY) -->
-  <div class="inspector-drawer-backdrop" id="inspector-drawer" hidden role="dialog" aria-modal="true" aria-labelledby="inspector-drawer-title">
-    <aside class="inspector-drawer-panel">
-      <div class="inspector-drawer-header">
-        <span class="local-first-badge">
-          <span class="local-dot" aria-hidden="true"></span>
-          Local-First Inspector
-        </span>
-        <button type="button" class="inspector-close-btn" id="inspector-close-btn" aria-label="Close telemetry inspector">✕</button>
+  <!-- QUICK INSPECTOR SIDE PANEL (NON-MODAL, KEEPS 3D STAGE LIVE) -->
+  <aside class="inspector-drawer-panel" id="inspector-drawer" hidden role="complementary" aria-labelledby="inspector-drawer-title">
+    <div class="inspector-drawer-header">
+      <span class="local-first-badge">
+        <span class="local-dot" aria-hidden="true"></span>
+        Build Inspector
+      </span>
+      <div class="inspector-nav-controls">
+        <button type="button" class="inspector-nav-btn" id="inspector-prev-btn" aria-label="Previous build">←</button>
+        <button type="button" class="inspector-nav-btn" id="inspector-next-btn" aria-label="Next build">→</button>
+        <button type="button" class="inspector-close-btn" id="inspector-close-btn" aria-label="Close build inspector">✕</button>
       </div>
-      <div class="inspector-drawer-body" id="inspector-drawer-body"></div>
-    </aside>
-  </div>
+    </div>
+    <div class="inspector-drawer-body" id="inspector-drawer-body"></div>
+  </aside>
 
   <!-- RICH PROJECT BREAKDOWN MODAL -->
   <div class="modal-backdrop" id="project-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">

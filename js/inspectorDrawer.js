@@ -1,30 +1,40 @@
 /**
- * Quick Inspector Drawer: slide-over telemetry inspector anchored over the viewport
- * without resetting or unmounting the 3D WebGL stage.
+ * Quick Inspector Side Sheet: non-modal floating side panel docked cleanly beside the
+ * 3D WebGL stage so the canvas remains sharp, unblurred, and interactive.
  */
 
 export class InspectorDrawer {
-  constructor(drawerEl, callbacks = {}) {
-    this.el = drawerEl;
+  constructor(panelEl, callbacks = {}) {
+    this.el = panelEl;
     this.callbacks = callbacks;
     this.lastTriggerEl = null;
     this.activeItem = null;
+    this.items = [];
 
     if (!this.el) return;
     this.bodyEl = this.el.querySelector('#inspector-drawer-body');
     this.closeBtn = this.el.querySelector('#inspector-close-btn');
+    this.prevBtn = this.el.querySelector('#inspector-prev-btn');
+    this.nextBtn = this.el.querySelector('#inspector-next-btn');
     this.bindEvents();
+  }
+
+  setItems(items = []) {
+    this.items = items;
   }
 
   bindEvents() {
     this.closeBtn?.addEventListener('click', () => this.close());
+    this.prevBtn?.addEventListener('click', () => this.step(-1));
+    this.nextBtn?.addEventListener('click', () => this.step(1));
+
     this.el.addEventListener('click', (e) => {
-      if (e.target === this.el) this.close();
       const focusBtn = e.target.closest('#inspector-focus-btn');
       if (focusBtn && this.activeItem) {
         this.callbacks.onFocusCluster?.(this.activeItem);
       }
     });
+
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && !this.el.hidden) {
         this.close();
@@ -32,10 +42,21 @@ export class InspectorDrawer {
     });
   }
 
-  open(item, triggerEl = null) {
+  step(delta) {
+    if (!this.items.length || !this.activeItem) return;
+    const idx = this.items.findIndex((i) => i.id === this.activeItem.id);
+    const nextIdx = (idx + delta + this.items.length) % this.items.length;
+    const nextItem = this.items[nextIdx];
+    if (nextItem) {
+      this.callbacks.onStepBuild?.(nextItem);
+      this.open(nextItem, this.lastTriggerEl, false);
+    }
+  }
+
+  open(item, triggerEl = null, focusClose = true) {
     if (!this.el || !this.bodyEl || !item) return;
     this.activeItem = item;
-    this.lastTriggerEl = triggerEl || document.activeElement;
+    if (triggerEl) this.lastTriggerEl = triggerEl;
 
     const groupNames = {
       extensions: 'Chrome Extension (MV3)',
@@ -62,7 +83,7 @@ export class InspectorDrawer {
       </div>
 
       <h2 id="inspector-drawer-title" class="inspector-title">${item.name}</h2>
-      <p class="inspector-version">Build: <code>${item.version || 'v1.0'}</code> · Accent Node #${(item.clusterIndex ?? 0) + 1}</p>
+      <p class="inspector-version">Build: <code>${item.version || 'v1.0'}</code> · Node #${(item.clusterIndex ?? 0) + 1}</p>
 
       ${mediaHtml}
 
@@ -87,25 +108,29 @@ export class InspectorDrawer {
 
       <div class="inspector-actions">
         <button type="button" class="btn btn-primary btn-sm" id="inspector-focus-btn">
-          Highlight 3D Cluster
+          Re-Center 3D Cluster
         </button>
         <button type="button" class="btn btn-ghost btn-sm" id="inspector-dismiss-btn">
-          Done
+          Close Panel
         </button>
       </div>
     `;
 
     this.bodyEl.querySelector('#inspector-dismiss-btn')?.addEventListener('click', () => this.close());
 
+    document.body.classList.add('inspector-open');
     this.el.hidden = false;
     requestAnimationFrame(() => {
       this.el.classList.add('is-open');
-      this.closeBtn?.focus({ preventScroll: true });
+      if (focusClose) {
+        this.closeBtn?.focus({ preventScroll: true });
+      }
     });
   }
 
   close() {
     if (!this.el || this.el.hidden) return;
+    document.body.classList.remove('inspector-open');
     this.el.classList.remove('is-open');
     this.el.hidden = true;
     this.callbacks.onClose?.(this.activeItem);
