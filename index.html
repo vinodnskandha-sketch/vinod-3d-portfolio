@@ -236,8 +236,20 @@
           </button>
         </div>
 
-        <!-- Layer 0: Highlights & Metrics (Opened on click) -->
+        <!-- Layer 0: Highlights, Dotted 3D Avatar & Metrics (Opened on click) -->
         <div class="layer-panel" id="layer-panel-highlights" role="tabpanel" hidden>
+          <div class="dotted-avatar-showcase">
+            <div class="dotted-canvas-wrap">
+              <canvas id="dotted-portrait-canvas" aria-label="Interactive 3D dotted portrait hologram — move cursor to ripple or click to wave"></canvas>
+            </div>
+            <div class="dotted-avatar-copy">
+              <span class="section-eyebrow">INTERACTIVE 3D DOTTED AVATAR · LINKEDIN DP</span>
+              <h3>Holographic Point-Cloud Character</h3>
+              <p>
+                Real-time 3D relief &amp; particle bust sampled directly from Vinod’s profile portrait with cursor ripple physics and articulated gestures. Sweep your cursor across the dots or click to trigger a gesture—and meet the full escorting bot inside VR Room Mode.
+              </p>
+            </div>
+          </div>
           <div class="hero-metrics layer-metrics-strip" id="hero-metrics" aria-label="Key Career Metrics"></div>
           <div class="impact-grid" id="impact-grid"></div>
         </div>
@@ -449,8 +461,31 @@
         <span class="vr-room-eyebrow" id="vr-room-num">ROOM 00 · ARRIVAL ROTUNDA</span>
         <h2 class="vr-room-title" id="vr-room-title">Home Atrium</h2>
         <p class="vr-room-host-line" id="vr-host-caption">
-          Welcome to Vinod’s VR Studio. Drag to look, click glowing sculptures, or hover any frame to inspect.
+          Welcome to Vinod’s VR Studio. Drag to look, click sculptures, or start the Guided Tour with Vinod’s 3D dotted assistant.
         </p>
+
+        <div class="vr-room-exhibits" id="vr-room-exhibits" aria-label="Exhibits in Current Room"></div>
+
+        <div class="vr-tour-controls">
+          <button type="button" class="vr-tour-btn primary" id="vr-tour-toggle-btn" aria-pressed="false">▶ Guided Tour</button>
+          <button type="button" class="vr-tour-btn" id="vr-tour-next-btn" hidden>Next Stop →</button>
+          <button type="button" class="vr-tour-btn" id="vr-qa-toggle-btn" aria-expanded="false">💬 Ask Vinod</button>
+          <button type="button" class="vr-tour-btn" id="vr-voice-toggle-btn" aria-pressed="false" title="Optional voice narration">🔊 Voice: OFF</button>
+        </div>
+
+        <div class="vr-qa-panel" id="vr-qa-panel" hidden>
+          <div class="vr-qa-chips" id="vr-qa-chips"></div>
+          <form class="vr-qa-form" id="vr-qa-form">
+            <input
+              type="text"
+              id="vr-qa-input"
+              placeholder="Ask about STGI A11y, AI builds, CAD/VR, education..."
+              aria-label="Ask Vinod's virtual assistant a question"
+              autocomplete="off"
+            />
+            <button type="submit" class="vr-tour-btn primary">Ask</button>
+          </form>
+        </div>
       </div>
 
       <div class="vr-radar-cluster">
@@ -465,12 +500,14 @@
             <button type="button" class="vr-radar-node" data-room="aboutme" title="04 About Me">04</button>
           </div>
           <div class="vr-walk-buttons">
+            <button type="button" class="vr-step-btn" id="vr-turn-left-btn" aria-label="Look left">↺</button>
             <button type="button" class="vr-step-btn" id="vr-step-fwd-btn" aria-label="Walk forward down corridor">↑ Walk</button>
             <button type="button" class="vr-step-btn" id="vr-step-back-btn" aria-label="Step back in corridor">↓ Back</button>
+            <button type="button" class="vr-step-btn" id="vr-turn-right-btn" aria-label="Look right">↻</button>
           </div>
         </div>
         <div class="vr-controls-hint" aria-hidden="true">
-          <span>Drag to Look · Click Sculptures or Exhibits · W/A/S/D or Wheel</span>
+          <span>Drag to Look · Click Sculptures or Cards · W/A/S/D or Scroll</span>
         </div>
       </div>
     </div>

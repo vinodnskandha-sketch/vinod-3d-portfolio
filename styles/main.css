@@ -2944,12 +2944,144 @@ body.inspector-open .flow-host-guide {
 }
 
 .vr-room-card {
-  max-width: 480px;
-  padding: 12px 16px;
+  max-width: 500px;
+  padding: 13px 16px;
   border-radius: 16px;
-  background: rgba(11, 13, 16, 0.76);
+  background: rgba(11, 13, 16, 0.82);
   backdrop-filter: blur(14px);
-  border: 1px solid rgba(56, 189, 248, 0.28);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  pointer-events: auto;
+}
+
+.vr-room-exhibits {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-top: 9px;
+}
+
+.vr-exhibit-chip,
+.vr-tour-btn,
+.vr-qa-chip {
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(20, 27, 38, 0.86);
+  color: #e2e8f0;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+}
+
+.vr-exhibit-chip:hover,
+.vr-tour-btn:hover,
+.vr-qa-chip:hover {
+  border-color: var(--cyan);
+  background: rgba(56, 189, 248, 0.16);
+  color: #ffffff;
+}
+
+.vr-tour-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.vr-tour-btn.primary,
+.vr-tour-btn[aria-pressed="true"] {
+  border-color: var(--cyan);
+  background: rgba(56, 189, 248, 0.22);
+  color: #ffffff;
+}
+
+.vr-qa-panel {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(148, 163, 184, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vr-qa-panel[hidden] {
+  display: none;
+}
+
+.vr-qa-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.vr-qa-form {
+  display: flex;
+  gap: 6px;
+}
+
+.vr-qa-form input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid rgba(148, 163, 184, 0.26);
+  background: rgba(6, 9, 14, 0.88);
+  color: #F3F5F7;
+  border-radius: 999px;
+  padding: 6px 11px;
+  font-family: var(--font-body);
+  font-size: 0.74rem;
+}
+
+.dotted-avatar-showcase {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 20px;
+  align-items: center;
+  padding: 18px 20px;
+  margin-bottom: 22px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  background: rgba(11, 13, 16, 0.82);
+}
+
+.dotted-canvas-wrap {
+  width: 220px;
+  height: 220px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: #0B0D10;
+}
+
+#dotted-portrait-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: pointer;
+}
+
+.dotted-avatar-copy h3 {
+  margin: 4px 0 8px;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+}
+
+.dotted-avatar-copy p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 720px) {
+  .dotted-avatar-showcase {
+    grid-template-columns: 1fr;
+  }
+  .dotted-canvas-wrap {
+    margin-inline: auto;
+  }
 }
 
 .vr-room-eyebrow {

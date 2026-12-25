@@ -435,21 +435,21 @@ def main() -> None:
             "id": "orchard",
             "index": "04",
             "actRoman": "Act IV",
-            "actShort": "IV Rooted Systems",
-            "shortTitle": "Rooted Systems",
+            "actShort": "IV Grounded Systems",
+            "shortTitle": "Grounded Systems",
             "title": "Former Rabbit to Rooted Systems",
-            "kicker": "Mechanical Roots · 4-Acre Nimmakayalahalli Orchard",
+            "kicker": "Mechanical Roots · M.Des (IIITDMJ) · Managing a Farm",
             "hostPose": "./assets/flow-host/host_act4.jpg",
-            "hostCaption": "From fast mechanical/CATIA iterations to patient 4-acre Nimmakayalahalli orchard & water stewardship.",
+            "hostCaption": "From rapid mechanical & CATIA iterations to patient systems craft honed through managing a farm.",
             "summary": (
                 "CATIA V5 mechanical engineering and IIITDMJ Master's in Design discipline grounded by "
-                "patient stewardship of a 4-acre orchard in Nimmakayalahalli — 65 mango trees on tuned drip & fertigation."
+                "long-term stewardship and patient systems thinking from managing a farm."
             ),
             "voiceOverSummary": (
-                "Act 4: Former Rabbit to Rooted Systems. Warm sandstone particle terrain symbolizing CATIA V5 "
-                "mechanical design roots and 65 mango trees under drip and fertigation discipline in Nimmakayalahalli."
+                "Act 4: Former Rabbit to Rooted Systems. Warm sandstone contours symbolizing CATIA V5 "
+                "mechanical engineering, M.Des craft at IIITDMJ, and patient systems discipline from managing a farm."
             ),
-            "tags": ["B.E. Mechanical + M.Des", "CATIA V5 & Spatial CAD", "65 Mango Trees · 4 Acres", "Drip & Fertigation"],
+            "tags": ["B.E. Mechanical + M.Des", "CATIA V5 & Spatial CAD", "Managing a Farm", "Grounded Systems"],
             "accent": "#D97757",
         },
     ]

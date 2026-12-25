@@ -1,20 +1,89 @@
 import * as THREE from 'three';
+import { createDottedCharacterBot } from './dottedPortrait.js';
+
+export const TOUR_STOPS = [
+  {
+    id: 'tour-atrium',
+    roomId: 'atrium',
+    camPos: [0, 1.7, 5.2],
+    yaw: 0,
+    gesture: 'welcome',
+    title: 'Atrium · Meet Vinod’s 3D Dotted Twin',
+    speech: 'Hi! I’m Vinod’s interactive 3D dotted assistant built from his profile photo. Ready for a quick walkthrough of his UX, AI, and spatial engineering journey?'
+  },
+  {
+    id: 'tour-stgi',
+    roomId: 'enterprise',
+    camPos: [-1.4, 1.7, -9.2],
+    yaw: 0.42,
+    gesture: 'pointLeft',
+    title: 'STGI · Release-Scale Accessibility',
+    speech: 'At STGI, Vinod leads accessibility & enablement—conducting WCAG 2.1 AA, Section 508, and VoiceOver audits for USDA, DOD, Perkins, and ProsperUS Borrower.'
+  },
+  {
+    id: 'tour-banking',
+    roomId: 'enterprise',
+    camPos: [1.4, 1.7, -9.2],
+    yaw: -0.42,
+    gesture: 'pointRight',
+    title: 'ADP & Temenos · Enterprise UX',
+    speech: 'Previously at ADP and Temenos, he designed high-stakes HR tax compliance, wage garnishment workflows, and Customer 360 Admin Console banking modules.'
+  },
+  {
+    id: 'tour-pipeline',
+    roomId: 'pipeline',
+    camPos: [0, 1.7, -23.8],
+    yaw: 0,
+    gesture: 'walk',
+    title: 'Local-First AI & App Pipeline',
+    speech: 'Here in Corridor II are seven active local-first builds—including PQC Alert, LeanPrompt, Unplug Me, iPad Class Studio, zerodha-ai-lab, and VeilGuard.'
+  },
+  {
+    id: 'tour-vr-cad',
+    roomId: 'spatial',
+    camPos: [-1.1, 1.7, -40.5],
+    yaw: 0.35,
+    gesture: 'pointLeft',
+    title: 'KPIT EV & Unity VR Spatial Lab',
+    speech: 'Vinod started in Mechanical Engineering and Industrial Design—ranking Top 5 of 157 in KPIT’s EV Bus contest with 41 CAD models and Unity VR scenes.'
+  },
+  {
+    id: 'tour-media',
+    roomId: 'spatial',
+    camPos: [0.8, 1.7, -44.2],
+    yaw: -0.35,
+    gesture: 'pointRight',
+    title: 'AI Video, Audio & Figma Make',
+    speech: 'He builds automated Python + YouTube pipelines for Chemistry Simplified and Global Shift Daily, Premiere/Clueso guides, and EN/KN Suno AI soundtracks.'
+  },
+  {
+    id: 'tour-roots',
+    roomId: 'aboutme',
+    camPos: [0, 1.7, -55.8],
+    yaw: 0,
+    gesture: 'celebrate',
+    title: 'About Me · Education & Grounded Roots',
+    speech: 'Holding an M.Des from IIITDMJ and B.E. Mechanical from VTU, Vinod balances fast AI design iteration with patient systems discipline from managing a farm.'
+  }
+];
 
 export const VR_ROOMS = [
   {
     id: 'atrium',
     num: '00',
+    shortNav: 'Atrium',
     title: 'Home Atrium',
     subtitle: 'Arrival Rotunda · Holographic Host',
     camPos: [0, 1.7, 5.2],
     lookYaw: 0,
     zRange: [-6, 12],
     accent: '#38BDF8',
-    hostCaption: 'Welcome to Vinod’s VR Studio. Drag to look, click glowing sculptures, or hover any frame to inspect.'
+    hostCaption: 'Welcome to Vinod’s VR Studio. Drag to look, click glowing sculptures, or use the quick room navigator.'
   },
   {
     id: 'enterprise',
     num: '01',
+    shortNav: 'Enterprise UX',
     title: 'Corridor I · Enterprise UX',
     subtitle: 'STGI A11y · ADP · Temenos',
     camPos: [0, 1.7, -9.2],
@@ -26,17 +95,19 @@ export const VR_ROOMS = [
   {
     id: 'pipeline',
     num: '02',
+    shortNav: 'AI & Apps',
     title: 'Corridor II · AI & Apps',
     subtitle: '2 Extensions · 5 Pipeline Apps',
     camPos: [0, 1.7, -25.2],
     lookYaw: 0,
     zRange: [-36, -20],
     accent: '#7DD3FC',
-    hostCaption: 'Corridor II houses your local-first extensions & apps. Click any illuminated panel to fly closer and inspect.'
+    hostCaption: 'Corridor II houses your local-first extensions & apps. Click any card or quick chip to glide closer.'
   },
   {
     id: 'spatial',
     num: '03',
+    shortNav: 'VR & Media',
     title: 'Corridor III · VR, CAD & Media',
     subtitle: 'Unity VR · GrabCAD · Video & Suno AI',
     camPos: [0, 1.7, -41.2],
@@ -48,65 +119,133 @@ export const VR_ROOMS = [
   {
     id: 'aboutme',
     num: '04',
-    title: 'Pavilion IV · About Me & Orchard',
-    subtitle: 'M.Des IIITDMJ · Mechanical · 4-Acre Orchard',
+    shortNav: 'About Me',
+    title: 'Pavilion IV · About Me & Roots',
+    subtitle: 'M.Des IIITDMJ · Mechanical · Managing a Farm',
     camPos: [0, 1.7, -55.8],
     lookYaw: 0,
     zRange: [-75, -52],
     accent: '#D97757',
-    hostCaption: 'At the horizon pavilion: Mechanical & M.Des roots grounded by 65 mango trees in Nimmakayalahalli.'
+    hostCaption: 'Mechanical & M.Des engineering discipline balanced by patient perspective from managing a farm.'
   }
 ];
 
+const VR_SKY_VERTEX_SHADER = `
+  attribute float aSize;
+  attribute vec3 aColor;
+  attribute float aSeed;
+
+  uniform float uTime;
+  uniform float uWalkSpeed;
+  uniform float uYaw;
+  uniform float uCamZ;
+  uniform vec3 uCursorWorld;
+  uniform float uCursorActive;
+  uniform float uReducedMotion;
+  uniform float uPixelRatio;
+
+  varying vec3 vColor;
+  varying float vAlpha;
+
+  void main() {
+    vColor = aColor;
+    vec3 pos = position;
+
+    // Animatic drift + velocity streaming as user navigates the corridor
+    if (uReducedMotion < 0.5) {
+      float waveY = sin(uTime * 0.65 + aSeed * 12.56 + pos.z * 0.14) * 0.35;
+      float waveX = cos(uTime * 0.45 + aSeed * 9.42 + uYaw * 1.8) * 0.28;
+      pos.y += waveY;
+      pos.x += waveX;
+
+      // Relative endless Z stream wrap when walking fast
+      float speedOffset = (uWalkSpeed * 3.2) * sin(aSeed * 6.283);
+      pos.z += speedOffset;
+    }
+
+    // Cursor hover wave across the outer cosmic backdrop
+    float cursorBoost = 0.0;
+    if (uCursorActive > 0.5 && uReducedMotion < 0.5) {
+      float dist = distance(pos, uCursorWorld);
+      if (dist < 11.0 && dist > 0.05) {
+        float f = pow(1.0 - dist / 11.0, 2.0);
+        vec3 dir = normalize(pos - uCursorWorld);
+        pos += dir * f * 1.45;
+        cursorBoost = f;
+      }
+    }
+
+    vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
+    float speedGlow = min(1.0, abs(uWalkSpeed) * 2.2);
+    vAlpha = clamp(0.45 + speedGlow * 0.35 + cursorBoost * 0.45, 0.25, 1.0);
+    gl_PointSize = clamp((aSize + speedGlow * 1.6 + cursorBoost * 2.8) * uPixelRatio * (28.0 / max(4.0, -mvPos.z)), 1.5, 22.0);
+    gl_Position = projectionMatrix * mvPos;
+  }
+`;
+
+const VR_SKY_FRAGMENT_SHADER = `
+  varying vec3 vColor;
+  varying float vAlpha;
+
+  void main() {
+    vec2 uv = gl_PointCoord - vec2(0.5);
+    float d = length(uv);
+    if (d > 0.5) discard;
+    float glow = pow(smoothstep(0.5, 0.04, d), 1.6);
+    gl_FragColor = vec4(vColor, glow * vAlpha);
+  }
+`;
+
 function makePlaqueTexture({ eyebrow, title, body, badge = 'CLICK TO INSPECT', accent = '#38BDF8' }) {
+  // 1024 x 640 (exact 1.6:1 aspect ratio matching 2.72 x 1.70 planes)
   const canvas = document.createElement('canvas');
-  canvas.width = 768;
-  canvas.height = 460;
+  canvas.width = 1024;
+  canvas.height = 640;
   const ctx = canvas.getContext('2d');
 
-  const grad = ctx.createLinearGradient(0, 0, 768, 460);
-  grad.addColorStop(0, '#111824');
+  const grad = ctx.createLinearGradient(0, 0, 1024, 640);
+  grad.addColorStop(0, '#121a28');
   grad.addColorStop(1, '#090b10');
   ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 768, 460);
+  ctx.fillRect(0, 0, 1024, 640);
 
   ctx.strokeStyle = accent;
-  ctx.lineWidth = 4;
-  ctx.strokeRect(10, 10, 748, 440);
+  ctx.lineWidth = 5;
+  ctx.strokeRect(14, 14, 996, 612);
 
   ctx.fillStyle = accent;
-  ctx.font = '600 21px "JetBrains Mono", monospace';
-  ctx.fillText(eyebrow.toUpperCase(), 42, 62);
+  ctx.font = '700 26px "JetBrains Mono", monospace';
+  ctx.fillText(eyebrow.toUpperCase(), 56, 84);
 
   ctx.fillStyle = '#F3F5F7';
-  ctx.font = '700 40px "Space Grotesk", sans-serif';
+  ctx.font = '700 50px "Space Grotesk", sans-serif';
   const words = title.split(' ');
   let line = '';
-  let y = 122;
+  let y = 160;
   for (const w of words) {
     const test = line ? `${line} ${w}` : w;
-    if (ctx.measureText(test).width > 680) {
-      ctx.fillText(line, 42, y);
+    if (ctx.measureText(test).width > 900) {
+      ctx.fillText(line, 56, y);
       line = w;
-      y += 48;
+      y += 60;
     } else {
       line = test;
     }
   }
-  if (line) ctx.fillText(line, 42, y);
+  if (line) ctx.fillText(line, 56, y);
 
-  ctx.fillStyle = '#B8C4D9';
-  ctx.font = '400 24px "Plus Jakarta Sans", sans-serif';
-  let bodyY = y + 54;
+  ctx.fillStyle = '#CBD5E1';
+  ctx.font = '400 30px "Plus Jakarta Sans", sans-serif';
+  let bodyY = y + 70;
   const bWords = body.split(' ');
   let bLine = '';
   let linesDrawn = 0;
   for (const bw of bWords) {
     const test = bLine ? `${bLine} ${bw}` : bw;
-    if (ctx.measureText(test).width > 680) {
+    if (ctx.measureText(test).width > 900) {
       if (linesDrawn < 4) {
-        ctx.fillText(bLine, 42, bodyY);
-        bodyY += 34;
+        ctx.fillText(bLine, 56, bodyY);
+        bodyY += 44;
         linesDrawn++;
       }
       bLine = bw;
@@ -114,16 +253,89 @@ function makePlaqueTexture({ eyebrow, title, body, badge = 'CLICK TO INSPECT', a
       bLine = test;
     }
   }
-  if (bLine && linesDrawn < 4) ctx.fillText(bLine, 42, bodyY);
+  if (bLine && linesDrawn < 4) ctx.fillText(bLine, 56, bodyY);
 
   ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
-  ctx.fillRect(42, 378, 300, 44);
+  ctx.fillRect(56, 526, 390, 58);
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(56, 526, 390, 58);
+  ctx.fillStyle = '#F3F5F7';
+  ctx.font = '700 22px "JetBrains Mono", monospace';
+  ctx.fillText(badge, 80, 563);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+function makeCaptionStripTexture({ eyebrow, title, body, accent = '#38BDF8' }) {
+  // Dedicated 1024 x 320 (exact 3.2:1 aspect ratio matching width x (width/3.2) under-card plaques -> ZERO squashing)
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 320;
+  const ctx = canvas.getContext('2d');
+
+  const grad = ctx.createLinearGradient(0, 0, 1024, 320);
+  grad.addColorStop(0, '#101622');
+  grad.addColorStop(1, '#090c12');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 1024, 320);
+
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 4;
+  ctx.strokeRect(8, 8, 1008, 304);
+
+  // Eyebrow
+  ctx.fillStyle = accent;
+  ctx.font = '700 23px "JetBrains Mono", monospace';
+  ctx.fillText(eyebrow.toUpperCase().slice(0, 52), 40, 58);
+
+  // Large legible single-line Title
+  ctx.fillStyle = '#F3F5F7';
+  ctx.font = '700 44px "Space Grotesk", sans-serif';
+  let displayTitle = title;
+  while (ctx.measureText(displayTitle).width > 940 && displayTitle.length > 8) {
+    displayTitle = displayTitle.slice(0, -2) + '…';
+  }
+  ctx.fillText(displayTitle, 40, 124);
+
+  // Two clean generous body lines max
+  ctx.fillStyle = '#CBD5E1';
+  ctx.font = '400 27px "Plus Jakarta Sans", sans-serif';
+  const words = (body || '').split(' ');
+  let line1 = '';
+  let line2 = '';
+  let onSecond = false;
+  for (const w of words) {
+    if (!onSecond) {
+      const test = line1 ? `${line1} ${w}` : w;
+      if (ctx.measureText(test).width > 940) {
+        onSecond = true;
+        line2 = w;
+      } else {
+        line1 = test;
+      }
+    } else {
+      const test2 = `${line2} ${w}`;
+      if (ctx.measureText(test2).width <= 840) {
+        line2 = test2;
+      }
+    }
+  }
+  if (line1) ctx.fillText(line1, 40, 186);
+  if (line2) ctx.fillText(line2 + (words.length > 14 ? '…' : ''), 40, 226);
+
+  // Action pill aligned bottom-left
+  ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+  ctx.fillRect(40, 252, 270, 44);
   ctx.strokeStyle = accent;
   ctx.lineWidth = 1.5;
-  ctx.strokeRect(42, 378, 300, 44);
+  ctx.strokeRect(40, 252, 270, 44);
   ctx.fillStyle = '#F3F5F7';
-  ctx.font = '600 18px "JetBrains Mono", monospace';
-  ctx.fillText(badge, 60, 406);
+  ctx.font = '700 20px "JetBrains Mono", monospace';
+  ctx.fillText('CLICK TO INSPECT →', 60, 281);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -144,6 +356,7 @@ export class VRCorridorStage {
     this.activeRoomId = 'atrium';
 
     this.camPos = new THREE.Vector3(0, 1.7, 5.2);
+    this.prevCamZ = 5.2;
     this.targetCamPos = new THREE.Vector3(0, 1.7, 5.2);
     this.yaw = 0;
     this.targetYaw = 0;
@@ -153,7 +366,6 @@ export class VRCorridorStage {
     this.walkPhase = 0;
 
     this.keys = new Set();
-    this.stepVelocity = 0;
     this.isDragging = false;
     this.dragDist = 0;
     this.lastPointer = { x: 0, y: 0 };
@@ -161,14 +373,22 @@ export class VRCorridorStage {
     this.exhibitEntries = [];
     this.interactiveMeshes = [];
     this.hoveredEntry = null;
-    this.sculptureHandlers = [];
     this.animatedObjects = [];
-    this.ambientMotes = null;
+    this.parallaxRings = [];
+    this.skyMaterial = null;
     this.uxMatrixSlabs = [];
     this.uxMatrixExploded = false;
 
+    this.assistantBot = null;
+    this.botTargetPos = new THREE.Vector3(1.55, 1.68, 1.85);
+    this.tourActive = false;
+    this.tourIndex = 0;
+    this.tourTimer = 0;
+
     this.raycaster = new THREE.Raycaster();
     this.pointerNDC = new THREE.Vector2();
+    this.skyPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 12);
+    this.cursorWorld = new THREE.Vector3(0, 3, -12);
     this.textureLoader = new THREE.TextureLoader();
 
     try {
@@ -189,10 +409,10 @@ export class VRCorridorStage {
     const h = this.canvas.clientHeight || window.innerHeight;
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color('#07090d');
-    this.scene.fog = new THREE.FogExp2('#07090d', 0.026);
+    this.scene.background = new THREE.Color('#06080c');
+    this.scene.fog = new THREE.FogExp2('#06080c', 0.022);
 
-    this.camera = new THREE.PerspectiveCamera(58, w / Math.max(1, h), 0.1, 150);
+    this.camera = new THREE.PerspectiveCamera(58, w / Math.max(1, h), 0.1, 160);
     this.camera.position.copy(this.camPos);
 
     this.renderer = new THREE.WebGLRenderer({
@@ -203,8 +423,7 @@ export class VRCorridorStage {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.setSize(w, h, false);
 
-    // Balanced gallery lighting + dedicated corridor accent pools
-    const hemi = new THREE.HemisphereLight('#cdeafe', '#0d1320', 0.9);
+    const hemi = new THREE.HemisphereLight('#cdeafe', '#0d1320', 0.95);
     this.scene.add(hemi);
 
     const keyLight = new THREE.DirectionalLight('#f8fafc', 0.95);
@@ -226,7 +445,6 @@ export class VRCorridorStage {
   }
 
   buildArchitecture() {
-    // Obsidian reflective gallery walkway
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(16, 86),
       new THREE.MeshStandardMaterial({
@@ -243,7 +461,6 @@ export class VRCorridorStage {
     grid.position.set(0, 0.01, -28);
     this.scene.add(grid);
 
-    // Dual glowing aisle guide rails
     [-1.45, 1.45].forEach((x) => {
       const strip = new THREE.Mesh(
         new THREE.BoxGeometry(0.035, 0.012, 74),
@@ -253,7 +470,6 @@ export class VRCorridorStage {
       this.scene.add(strip);
     });
 
-    // Architectural portal arches spanning Atrium to Pavilion IV
     const archPositions = [
       { z: 1.5, color: '#38BDF8' },
       { z: -6, color: '#38BDF8' },
@@ -288,7 +504,6 @@ export class VRCorridorStage {
       beam.position.set(0, 4.5, z);
       this.scene.add(beam);
 
-      // Overhead light bar underside
       const topStrip = new THREE.Mesh(
         new THREE.BoxGeometry(7.2, 0.03, 0.04),
         new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.45 })
@@ -297,35 +512,81 @@ export class VRCorridorStage {
       this.scene.add(topStrip);
     });
 
-    // Ambient volumetric corridor motes (drifting particles down the hall)
-    const moteCount = 1100;
-    const motePos = new Float32Array(moteCount * 3);
-    const moteCol = new Float32Array(moteCount * 3);
+    // Animatic Parallax Wireframe Rings Surrounding Outer Corridor Space
+    const ringZones = [
+      { z: -10, radius: 13.5, color: '#38BDF8', tilt: 0.18 },
+      { z: -26, radius: 14.5, color: '#7DD3FC', tilt: -0.22 },
+      { z: -42, radius: 15.0, color: '#F59E0B', tilt: 0.24 },
+      { z: -58, radius: 16.0, color: '#D97757', tilt: -0.16 }
+    ];
+    ringZones.forEach((rz, idx) => {
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(rz.radius, 0.04, 12, 128),
+        new THREE.MeshBasicMaterial({ color: rz.color, transparent: true, opacity: 0.22 })
+      );
+      ring.position.set(0, 2.2, rz.z);
+      ring.rotation.x = rz.tilt;
+      ring.rotation.y = idx * 0.4;
+      this.scene.add(ring);
+      this.parallaxRings.push({ mesh: ring, baseTilt: rz.tilt, dir: idx % 2 === 0 ? 1 : -1 });
+    });
+
+    // Animatic Navigation-Reactive Sky & Background Shader Particles (2,600 motes)
+    const count = 2600;
+    const pos = new Float32Array(count * 3);
+    const col = new Float32Array(count * 3);
+    const size = new Float32Array(count);
+    const seed = new Float32Array(count);
+
     const cCyan = new THREE.Color('#38BDF8');
+    const cSky = new THREE.Color('#7DD3FC');
     const cAmber = new THREE.Color('#F59E0B');
     const cTerra = new THREE.Color('#D97757');
     const cIce = new THREE.Color('#F3F5F7');
 
-    for (let i = 0; i < moteCount; i++) {
-      const z = 8 - Math.random() * 76;
-      motePos[i * 3] = (Math.random() - 0.5) * 18;
-      motePos[i * 3 + 1] = 0.25 + Math.random() * 7.5;
-      motePos[i * 3 + 2] = z;
+    for (let i = 0; i < count; i++) {
+      const z = 14 - Math.random() * 94;
+      // Wide flanking star field + overhead dome outside main corridor floor
+      const angle = Math.random() * Math.PI * 2;
+      const dist = 5.2 + Math.pow(Math.random(), 0.7) * 22;
+      pos[i * 3] = Math.cos(angle) * dist;
+      pos[i * 3 + 1] = Math.max(-2.5, Math.sin(angle) * dist * 0.58 + 3.2);
+      pos[i * 3 + 2] = z;
 
-      const c = z < -50 ? cTerra : z < -35 ? cAmber : i % 3 === 0 ? cIce : cCyan;
-      moteCol[i * 3] = c.r;
-      moteCol[i * 3 + 1] = c.g;
-      moteCol[i * 3 + 2] = c.b;
+      const paletteCol = z < -50 ? cTerra : z < -35 ? cAmber : z < -18 ? cSky : i % 4 === 0 ? cIce : cCyan;
+      col[i * 3] = paletteCol.r;
+      col[i * 3 + 1] = paletteCol.g;
+      col[i * 3 + 2] = paletteCol.b;
+      size[i] = 1.6 + Math.random() * 3.2;
+      seed[i] = Math.random();
     }
 
-    const moteGeo = new THREE.BufferGeometry();
-    moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
-    moteGeo.setAttribute('color', new THREE.BufferAttribute(moteCol, 3));
-    this.ambientMotes = new THREE.Points(
-      moteGeo,
-      new THREE.PointsMaterial({ size: 0.085, vertexColors: true, transparent: true, opacity: 0.72 })
-    );
-    this.scene.add(this.ambientMotes);
+    const skyGeo = new THREE.BufferGeometry();
+    skyGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    skyGeo.setAttribute('aColor', new THREE.BufferAttribute(col, 3));
+    skyGeo.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+    skyGeo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
+
+    this.skyMaterial = new THREE.ShaderMaterial({
+      vertexShader: VR_SKY_VERTEX_SHADER,
+      fragmentShader: VR_SKY_FRAGMENT_SHADER,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      uniforms: {
+        uTime: { value: 0 },
+        uWalkSpeed: { value: 0 },
+        uYaw: { value: 0 },
+        uCamZ: { value: 5.2 },
+        uCursorWorld: { value: this.cursorWorld },
+        uCursorActive: { value: 0 },
+        uReducedMotion: { value: this.reducedMotion ? 1.0 : 0.0 },
+        uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) }
+      }
+    });
+
+    const skyPoints = new THREE.Points(skyGeo, this.skyMaterial);
+    this.scene.add(skyPoints);
   }
 
   makePedestal(x, z, color = '#38BDF8') {
@@ -347,32 +608,25 @@ export class VRCorridorStage {
   }
 
   buildSculptures() {
-    // 00 ATRIUM: Holographic Google Flow Host + Gyroscope Accessibility Shield
-    const hostTex = this.textureLoader.load('./assets/flow-host/host_act1.jpg');
-    hostTex.colorSpace = THREE.SRGBColorSpace;
-    const guideStand = new THREE.Group();
-    guideStand.position.set(1.65, 1.55, 1.8);
-    guideStand.rotation.y = -0.35;
-
-    const avatarPlane = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.18, 1.18),
-      new THREE.MeshBasicMaterial({ map: hostTex, transparent: true, opacity: 0.95 })
-    );
-    avatarPlane.userData = {
-      label: 'Flow Character Guide · Click to visit About Me Pavilion',
-      action: { type: 'room', roomId: 'aboutme' }
+    // 00 ATRIUM / MOBILE ESCORT: Interactive 3D Dotted LinkedIn DP Virtual Assistant Character
+    this.assistantBot = createDottedCharacterBot('./assets/images/vinod_portrait.jpg', {
+      gridW: 52,
+      gridH: 64,
+      scale: 0.96
+    });
+    this.assistantBot.group.position.copy(this.botTargetPos);
+    this.assistantBot.hitProxy.userData = {
+      label: 'Vinod 3D Dotted Virtual Assistant · Click to greet or start walkthrough',
+      onToggleSculpture: () => {
+        const moods = ['welcome', 'pointRight', 'celebrate', 'pointLeft'];
+        const pick = moods[Math.floor(Math.random() * moods.length)];
+        this.assistantBot.setGesture(pick, 1.0);
+        this.callbacks.onAssistantClick?.();
+      }
     };
-    this.interactiveMeshes.push(avatarPlane);
-    guideStand.add(avatarPlane);
-
-    const gyroOuter = new THREE.Mesh(
-      new THREE.TorusGeometry(0.84, 0.02, 12, 64),
-      new THREE.MeshBasicMaterial({ color: '#38BDF8', transparent: true, opacity: 0.78 })
-    );
-    guideStand.add(gyroOuter);
-    this.scene.add(guideStand);
-    this.makePedestal(1.65, 1.8, '#38BDF8');
-    this.animatedObjects.push({ mesh: guideStand, baseY: 1.55, phase: 0, spin: 0.18 });
+    this.interactiveMeshes.push(this.assistantBot.hitProxy);
+    this.scene.add(this.assistantBot.group);
+    this.makePedestal(1.55, 1.85, '#38BDF8');
 
     // 01 CORRIDOR I CENTERPIECE: Interactive Explodable Glass UX Matrix Slabs (z = -14.2)
     this.makePedestal(0, -14.2, '#38BDF8');
@@ -385,7 +639,7 @@ export class VRCorridorStage {
           color: i % 2 === 0 ? '#38BDF8' : '#818CF8',
           emissive: i % 2 === 0 ? '#0c4a6e' : '#312e81',
           transparent: true,
-          opacity: 0.76,
+          opacity: 0.78,
           roughness: 0.2
         })
       );
@@ -466,42 +720,54 @@ export class VRCorridorStage {
     this.scene.add(crystal);
     this.animatedObjects.push({ mesh: crystal, baseY: 1.55, phase: 1.2, spin: 0.65 });
 
-    // 04 PAVILION IV CENTERPIECE: 65-Tree Nimmakayalahalli Orchard Topographic Disc (z = -58.8)
-    const orchardBase = new THREE.Group();
-    orchardBase.position.set(0, 0.95, -58.8);
-    const disc = new THREE.Mesh(
-      new THREE.CylinderGeometry(1.15, 1.25, 0.1, 36),
-      new THREE.MeshStandardMaterial({ color: '#452418', roughness: 0.7 })
+    // 04 PAVILION IV CENTERPIECE: Precision Mechanical CAD & Topographic Gyro (z = -58.8)
+    const rootSculpture = new THREE.Group();
+    rootSculpture.position.set(0, 1.25, -58.8);
+    const outerRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.82, 0.032, 16, 64),
+      new THREE.MeshStandardMaterial({ color: '#D97757', emissive: '#7c2d12', roughness: 0.3 })
     );
-    orchardBase.add(disc);
-    const leafMat = new THREE.MeshBasicMaterial({ color: '#4ADE80' });
-    const sandMat = new THREE.MeshBasicMaterial({ color: '#E6B17A' });
-    for (let i = 0; i < 65; i++) {
-      const row = Math.floor(i / 8);
-      const col = i % 8;
-      const canopy = new THREE.Mesh(new THREE.SphereGeometry(0.048, 8, 8), i % 3 === 0 ? sandMat : leafMat);
-      canopy.position.set((col - 3.5) * 0.2, 0.12 + Math.sin(col + row) * 0.025, (row - 4) * 0.19);
-      orchardBase.add(canopy);
-    }
-    disc.userData = {
-      label: '4-Acre Nimmakayalahalli Orchard · 65 Mango Trees & Drip Lattice',
+    const innerRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.54, 0.025, 14, 48),
+      new THREE.MeshStandardMaterial({ color: '#E6B17A', emissive: '#78350f', roughness: 0.25 })
+    );
+    innerRing.rotation.x = Math.PI * 0.35;
+    const core = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.24, 1),
+      new THREE.MeshStandardMaterial({ color: '#F3F5F7', wireframe: true })
+    );
+    outerRing.userData = {
+      label: 'Engineering & Grounded Systems Core · Click to rotate',
       onToggleSculpture: () => {
-        orchardBase.rotation.y += 0.9;
-        this.callbacks.onSculpturePulse?.('Inspecting 65-tree Nimmakayalahalli Orchard water-systems relief.');
+        rootSculpture.rotation.y += 1.1;
+        this.callbacks.onSculpturePulse?.('Mechanical CAD & Grounded Systems craft.');
       }
     };
-    this.interactiveMeshes.push(disc);
-    this.scene.add(orchardBase);
+    this.interactiveMeshes.push(outerRing);
+    rootSculpture.add(outerRing, innerRing, core);
+    this.scene.add(rootSculpture);
     this.makePedestal(0, -58.8, '#D97757');
-    this.animatedObjects.push({ mesh: orchardBase, baseY: 0.95, phase: 2.0, spin: 0.22 });
+    this.animatedObjects.push({ mesh: rootSculpture, baseY: 1.25, phase: 2.0, spin: 0.3 });
   }
 
-  addExhibitFrame({ x, y = 1.9, z, rotY = 0, width = 2.6, height = 1.55, texPath, plaque, action, accent = '#38BDF8', label }) {
+  addExhibitFrame({
+    roomId,
+    x,
+    y = 2.02,
+    z,
+    rotY = 0,
+    width = 2.6,
+    height = 1.5,
+    texPath,
+    plaque,
+    action,
+    accent = '#38BDF8',
+    label
+  }) {
     const group = new THREE.Group();
     group.position.set(x, y, z);
     group.rotation.y = rotY;
 
-    // Floor spotlight halo directly beneath exhibit
     const floorSpot = new THREE.Mesh(
       new THREE.RingGeometry(0.45, 0.72, 32),
       new THREE.MeshBasicMaterial({ color: accent, side: THREE.DoubleSide, transparent: true, opacity: 0.22 })
@@ -539,6 +805,7 @@ export class VRCorridorStage {
     screenMesh.position.z = 0.05;
 
     const entry = {
+      roomId,
       group,
       rimMesh,
       floorSpot,
@@ -547,6 +814,7 @@ export class VRCorridorStage {
       rotY,
       hoverProgress: 0,
       isHovered: false,
+      title: plaque?.title || label || 'Exhibit',
       label: label || plaque?.title || 'Inspect Exhibit',
       action
     };
@@ -555,19 +823,21 @@ export class VRCorridorStage {
     this.interactiveMeshes.push(screenMesh);
     group.add(screenMesh);
 
+    // Un-squashed 3.2:1 proportional gallery caption strip cleanly below image frames
     if (texPath && plaque?.title) {
-      const labelTex = makePlaqueTexture({
+      const stripW = width * 0.98;
+      const stripH = stripW / 3.2; // exact 3.2:1 ratio matching 1024x320 canvas!
+      const labelTex = makeCaptionStripTexture({
         eyebrow: plaque.eyebrow || 'EXHIBIT',
         title: plaque.title,
         body: plaque.body || '',
-        badge: plaque.badge || 'CLICK TO INSPECT →',
         accent
       });
       const captionBoard = new THREE.Mesh(
-        new THREE.PlaneGeometry(width * 0.92, 0.56),
+        new THREE.PlaneGeometry(stripW, stripH),
         new THREE.MeshBasicMaterial({ map: labelTex })
       );
-      captionBoard.position.set(0, -(height / 2 + 0.36), 0.04);
+      captionBoard.position.set(0, -(height / 2 + stripH / 2 + 0.14), 0.045);
       captionBoard.userData = { entry, action, label: entry.label };
       this.interactiveMeshes.push(captionBoard);
       group.add(captionBoard);
@@ -581,31 +851,33 @@ export class VRCorridorStage {
   buildExhibits() {
     // 00 WELCOME ATRIUM
     this.addExhibitFrame({
+      roomId: 'atrium',
       x: -2.05,
-      y: 1.65,
+      y: 1.75,
       z: 1.9,
       rotY: 0.36,
-      width: 2.35,
-      height: 1.45,
+      width: 2.56,
+      height: 1.6,
       plaque: {
         eyebrow: '00 · WELCOME ATRIUM',
         title: 'Vinod N — Spatial Studio',
-        body: 'Walk through 4 curated corridors: Enterprise A11y, Local-First AI Pipeline, VR/CAD Media, and Rooted Systems.',
+        body: 'Walk through 4 curated corridors: Enterprise A11y, Local-First AI Pipeline, VR/CAD Media, and Grounded Roots.',
         badge: 'JUMP TO ABOUT ME →'
       },
       action: { type: 'room', roomId: 'aboutme' },
       accent: '#38BDF8',
-      label: 'Welcome Atrium · Jump to About Me Pavilion'
+      label: 'Welcome Atrium · Jump to About Me'
     });
 
     // 01 CORRIDOR I · ENTERPRISE UX & ACCESSIBILITY
     this.addExhibitFrame({
+      roomId: 'enterprise',
       x: -3.25,
-      y: 1.85,
+      y: 1.95,
       z: -11.2,
       rotY: 0.62,
-      width: 2.7,
-      height: 1.62,
+      width: 2.72,
+      height: 1.7,
       plaque: {
         eyebrow: 'CORRIDOR 01 · STGI SENIOR UX',
         title: 'Federal Lending & WCAG AA Audits',
@@ -614,16 +886,17 @@ export class VRCorridorStage {
       },
       action: { type: 'project', id: 'stgi-lending-accessibility' },
       accent: '#38BDF8',
-      label: 'STGI Federal Lending & WCAG AA Audits'
+      label: 'Federal Lending & WCAG AA'
     });
 
     this.addExhibitFrame({
+      roomId: 'enterprise',
       x: 3.25,
-      y: 1.85,
+      y: 1.95,
       z: -11.2,
       rotY: -0.62,
-      width: 2.7,
-      height: 1.62,
+      width: 2.72,
+      height: 1.7,
       plaque: {
         eyebrow: 'CORRIDOR 01 · ADP & TEMENOS',
         title: 'Tax Compliance & Admin Console 360',
@@ -632,7 +905,7 @@ export class VRCorridorStage {
       },
       action: { type: 'project', id: 'temenos-customer360' },
       accent: '#818CF8',
-      label: 'ADP Compliance & Temenos Customer 360'
+      label: 'ADP & Temenos Console'
     });
 
     // 02 CORRIDOR II · AI & APP PIPELINE CONSTELLATION
@@ -649,12 +922,13 @@ export class VRCorridorStage {
       const slot = pipeSlots[idx];
       const tex = item.thumbnail && item.thumbnail.endsWith('.jpg') ? item.thumbnail : null;
       this.addExhibitFrame({
+        roomId: 'pipeline',
         x: slot.x,
-        y: 1.85,
+        y: 2.05,
         z: slot.z,
         rotY: slot.rotY,
-        width: 2.45,
-        height: 1.38,
+        width: tex ? 2.52 : 2.72,
+        height: tex ? 1.42 : 1.7,
         texPath: tex,
         plaque: {
           eyebrow: `${item.group.toUpperCase()} · ${item.status}`,
@@ -664,14 +938,15 @@ export class VRCorridorStage {
         },
         action: { type: 'pipeline', id: item.id },
         accent: item.accent || '#7DD3FC',
-        label: `${item.name} — ${item.status}`
+        label: item.shortLabel || item.name
       });
     });
 
     // 03 CORRIDOR III · SPATIAL VR, GRABCAD & AI MEDIA LAB
     this.addExhibitFrame({
+      roomId: 'spatial',
       x: -3.25,
-      y: 1.9,
+      y: 2.05,
       z: -42.5,
       rotY: 0.58,
       width: 2.6,
@@ -679,18 +954,19 @@ export class VRCorridorStage {
       texPath: './assets/images/kpit_rath_bus.jpg',
       plaque: {
         eyebrow: 'TOP 5 / 157 TEAMS · KPIT EV',
-        title: 'Rath Electric Transit Concept',
-        body: 'Aerodynamic EV front fascia sculpted in SolidWorks & Rhino with KeyShot visualization.',
+        title: 'Rath Electric Transit',
+        body: 'Aerodynamic EV fascia in SolidWorks, Rhino & KeyShot.',
         badge: 'OPEN 3D CASE STUDY →'
       },
       action: { type: 'project', id: 'kpit-electric-bus' },
       accent: '#F59E0B',
-      label: 'KPIT Rath EV Bus 3D Case Study'
+      label: 'KPIT Rath EV Bus'
     });
 
     this.addExhibitFrame({
+      roomId: 'spatial',
       x: 3.25,
-      y: 1.9,
+      y: 2.05,
       z: -42.5,
       rotY: -0.58,
       width: 2.6,
@@ -698,18 +974,19 @@ export class VRCorridorStage {
       texPath: './assets/images/ux_ar_glass.jpg',
       plaque: {
         eyebrow: 'SPATIAL XR & UNITY VR',
-        title: 'Unity VR & AR HUD Interfaces',
-        body: 'Immersive camera ergonomics, spatial menus, and gaze-assisted heads-up navigation.',
+        title: 'Unity VR & AR HUD',
+        body: 'Immersive camera ergonomics & gaze navigation.',
         badge: 'OPEN VR ARCHITECTURE →'
       },
       action: { type: 'project', id: 'unity-vr-environment' },
       accent: '#38BDF8',
-      label: 'Unity VR & AR HUD Spatial Architecture'
+      label: 'Unity VR & AR HUD'
     });
 
     this.addExhibitFrame({
+      roomId: 'spatial',
       x: -3.25,
-      y: 1.9,
+      y: 2.05,
       z: -47.0,
       rotY: 0.52,
       width: 2.6,
@@ -717,18 +994,19 @@ export class VRCorridorStage {
       texPath: './assets/pipeline/yt_pipeline.jpg',
       plaque: {
         eyebrow: 'AI VIDEO & AUDIO LAB',
-        title: 'YouTube Auto + Suno EN/KN',
-        body: 'Automated pipelines driving Chemistry Simplified, Global Shift Daily & bilingual audio.',
+        title: 'YouTube Auto + Suno AI',
+        body: 'Chemistry Simplified, Global Shift Daily & EN/KN audio.',
         badge: 'INSPECT PIPELINE →'
       },
       action: { type: 'pipeline', id: 'python-youtube-api' },
       accent: '#F59E0B',
-      label: 'Python + YouTube API & Suno EN/KN Pipeline'
+      label: 'YouTube Auto & Suno'
     });
 
     this.addExhibitFrame({
+      roomId: 'spatial',
       x: 3.25,
-      y: 1.9,
+      y: 2.05,
       z: -47.0,
       rotY: -0.52,
       width: 2.6,
@@ -736,52 +1014,60 @@ export class VRCorridorStage {
       texPath: './assets/images/cad_smart_luggage.jpg',
       plaque: {
         eyebrow: '41 GRABCAD MODELS · 5,976+ DOWNLOADS',
-        title: 'Industrial CAD & Prototyping',
-        body: 'Ergonomic product shells, watch housings, and modular travel mechanics.',
+        title: 'Industrial CAD Shells',
+        body: 'Ergonomic product shells, watch housings & modular builds.',
         badge: 'OPEN CAD BREAKDOWN →'
       },
       action: { type: 'project', id: 'smart-luggage-cad' },
       accent: '#F59E0B',
-      label: 'GrabCAD Industrial CAD Breakdown'
+      label: 'Industrial CAD Lab'
     });
 
-    // 04 PAVILION IV · ABOUT ME & 4-ACRE ORCHARD HORIZON
+    // 04 PAVILION IV · ABOUT ME & FARM STEWARDSHIP (PRIVATE VILLAGE DETAILS OMITTED)
     this.addExhibitFrame({
-      x: -2.0,
-      y: 1.85,
+      roomId: 'aboutme',
+      x: -2.05,
+      y: 2.05,
       z: -60.8,
       rotY: 0.24,
-      width: 2.1,
-      height: 2.1,
+      width: 2.15,
+      height: 2.15,
       texPath: './assets/images/vinod_portrait.jpg',
       plaque: {
         eyebrow: 'ABOUT VINOD N NAGABHUSHANA',
-        title: 'M.Des (IIITDMJ) · B.E. Mech (VTU)',
-        body: 'UX since 2008. Bridging software systems with calm, durable physical craft.',
+        title: 'M.Des · B.E. Mechanical',
+        body: 'UX since 2008. Bridging digital AI systems with durable physical craft.',
         badge: 'VIEW TIMELINE & RESUME →'
       },
       action: { type: 'layer', layer: 'journey' },
       accent: '#D97757',
-      label: 'About Vinod N · Open Career Timeline'
+      label: 'Career Timeline & Bio'
     });
 
     this.addExhibitFrame({
-      x: 2.0,
-      y: 1.85,
+      roomId: 'aboutme',
+      x: 2.05,
+      y: 1.95,
       z: -60.8,
       rotY: -0.24,
-      width: 2.75,
-      height: 1.75,
+      width: 2.72,
+      height: 1.7,
       plaque: {
-        eyebrow: 'PAVILION 04 · ROOTED SYSTEMS',
-        title: '4-Acre Nimmakayalahalli Orchard',
-        body: '65 mango trees managed through tuned drip lines, patient water cycles, and mechanical engineering discipline.',
+        eyebrow: 'PAVILION 04 · GROUNDED ROOTS',
+        title: 'Engineering & Managing a Farm',
+        body: 'Mechanical engineering & IIITDMJ design precision grounded by patient stewardship managing a farm.',
         badge: 'EXIT TO REGULAR PORTFOLIO →'
       },
       action: { type: 'exit' },
       accent: '#E6B17A',
-      label: '4-Acre Orchard Story · Return to Regular View'
+      label: 'Managing a Farm · Return'
     });
+  }
+
+  getRoomExhibits(roomId) {
+    return this.exhibitEntries
+      .filter((e) => e.roomId === roomId)
+      .map((e, idx) => ({ index: idx, label: e.label, entry: e }));
   }
 
   jumpToRoom(roomId) {
@@ -803,7 +1089,7 @@ export class VRCorridorStage {
   focusExhibitEntry(entry) {
     if (!entry) return;
     const normal = new THREE.Vector3(0, 0, 1).applyAxisAngle(new THREE.Vector3(0, 1, 0), entry.rotY);
-    const standPoint = entry.basePos.clone().addScaledVector(normal, 2.85);
+    const standPoint = entry.basePos.clone().addScaledVector(normal, 2.75);
     this.targetCamPos.set(standPoint.x, 1.7, standPoint.z);
     this.clampPosition(this.targetCamPos);
     this.targetYaw = entry.rotY;
@@ -811,18 +1097,69 @@ export class VRCorridorStage {
     this.isAutoGliding = true;
   }
 
+  focusExhibitByIndex(roomId, index) {
+    const matches = this.exhibitEntries.filter((e) => e.roomId === roomId);
+    const entry = matches[index];
+    if (!entry) return;
+    this.pauseTour();
+    this.focusExhibitEntry(entry);
+    if (entry.action && entry.action.type !== 'room' && entry.action.type !== 'exit') {
+      this.callbacks.onExhibitSelect?.(entry.action);
+    }
+  }
+
+  startTour(startIdx = 0) {
+    this.tourActive = true;
+    this.jumpToTourStop(startIdx);
+  }
+
+  pauseTour() {
+    if (!this.tourActive) return;
+    this.tourActive = false;
+    this.callbacks.onTourStateChange?.({ active: false, index: this.tourIndex });
+  }
+
+  nextTourStop() {
+    const next = (this.tourIndex + 1) % TOUR_STOPS.length;
+    this.jumpToTourStop(next);
+  }
+
+  jumpToTourStop(index) {
+    const stop = TOUR_STOPS[index];
+    if (!stop) return;
+    this.tourIndex = index;
+    this.tourTimer = 0;
+    this.targetCamPos.set(...stop.camPos);
+    this.targetYaw = stop.yaw;
+    this.targetPitch = -0.02;
+    this.isAutoGliding = true;
+    this.assistantBot?.setGesture(stop.gesture || 'welcome', 1.0);
+    this.emitRoomChange(stop.roomId, true);
+    this.callbacks.onTourStateChange?.({ active: this.tourActive, index, stop });
+  }
+
+  pulseAssistant(gesture = 'welcome') {
+    this.assistantBot?.setGesture(gesture, 1.0);
+  }
   nudgeStep(deltaZ = -3.0) {
+    this.pauseTour();
     this.isAutoGliding = false;
     const forward = new THREE.Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
     this.targetCamPos.addScaledVector(forward, -deltaZ);
     this.clampPosition(this.targetCamPos);
   }
 
+  nudgeTurn(deltaYaw = 0.28) {
+    this.pauseTour();
+    this.isAutoGliding = false;
+    this.targetYaw += deltaYaw;
+  }
+
   emitRoomChange(roomId, announce = true) {
     this.activeRoomId = roomId;
     const room = VR_ROOMS.find((r) => r.id === roomId);
     if (room && announce) {
-      this.callbacks.onRoomChange?.(room);
+      this.callbacks.onRoomChange?.(room, this.getRoomExhibits(roomId));
     }
   }
 
@@ -831,9 +1168,12 @@ export class VRCorridorStage {
       if (!this.renderer || !this.camera) return;
       const w = this.canvas.clientWidth || window.innerWidth;
       const h = this.canvas.clientHeight || window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       this.camera.aspect = w / Math.max(1, h);
       this.camera.updateProjectionMatrix();
+      this.renderer.setPixelRatio(dpr);
       this.renderer.setSize(w, h, false);
+      if (this.skyMaterial) this.skyMaterial.uniforms.uPixelRatio.value = dpr;
     };
     window.addEventListener('resize', this.onResize);
 
@@ -841,6 +1181,7 @@ export class VRCorridorStage {
       if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
       const k = e.key.toLowerCase();
       if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) {
+        this.pauseTour();
         this.keys.add(k);
         this.isAutoGliding = false;
       } else if (e.key === 'Escape') {
@@ -864,6 +1205,26 @@ export class VRCorridorStage {
       this.pointerNDC.x = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
       this.pointerNDC.y = -((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1;
 
+      if (this.camera && this.skyMaterial) {
+        this.skyPlane.constant = -(this.camPos.z - 16);
+        this.raycaster.setFromCamera(this.pointerNDC, this.camera);
+        if (this.raycaster.ray.intersectPlane(this.skyPlane, this.cursorWorld)) {
+          this.skyMaterial.uniforms.uCursorActive.value = 1.0;
+        }
+      }
+
+      // Pass local cursor ray to 3D Dotted Character hologram so face dots ripple on hover!
+      if (this.assistantBot && this.camera) {
+        this.raycaster.setFromCamera(this.pointerNDC, this.camera);
+        const botPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -this.assistantBot.group.position.z);
+        const pHit = new THREE.Vector3();
+        if (this.raycaster.ray.intersectPlane(botPlane, pHit)) {
+          this.assistantBot.group.worldToLocal(pHit);
+          this.assistantBot.material.uniforms.uPointerLocal.value.copy(pHit);
+          this.assistantBot.material.uniforms.uPointerActive.value = 1.0;
+        }
+      }
+
       if (this.isDragging) {
         const dx = e.clientX - this.lastPointer.x;
         const dy = e.clientY - this.lastPointer.y;
@@ -874,6 +1235,9 @@ export class VRCorridorStage {
       } else {
         this.updateHover(e.clientX, e.clientY);
       }
+    };
+    this.onPointerLeave = () => {
+      if (this.skyMaterial) this.skyMaterial.uniforms.uCursorActive.value = 0.0;
     };
     this.onPointerUp = () => {
       if (this.isDragging && this.dragDist < 6) {
@@ -889,6 +1253,7 @@ export class VRCorridorStage {
     };
 
     this.canvas.addEventListener('pointerdown', this.onPointerDown);
+    this.canvas.addEventListener('pointerleave', this.onPointerLeave);
     window.addEventListener('pointermove', this.onPointerMove);
     window.addEventListener('pointerup', this.onPointerUp);
     this.canvas.addEventListener('wheel', this.onWheel, { passive: true });
@@ -974,11 +1339,13 @@ export class VRCorridorStage {
     this.yaw += (this.targetYaw - this.yaw) * (this.reducedMotion ? 1 : 0.16);
     this.pitch += (this.targetPitch - this.pitch) * (this.reducedMotion ? 1 : 0.16);
 
+    const walkDelta = this.camPos.z - this.prevCamZ;
+    this.prevCamZ = this.camPos.z;
+
     if (this.isAutoGliding && this.camPos.distanceTo(this.targetCamPos) < 0.08) {
       this.isAutoGliding = false;
     }
 
-    // Subtle step bob when walking without reduced motion
     if (moving && !this.reducedMotion) {
       this.walkPhase += 0.18;
     }
@@ -989,17 +1356,29 @@ export class VRCorridorStage {
     this.camera.rotation.y = this.yaw;
     this.camera.rotation.x = this.pitch;
 
-    // Live radar position callback
     this.callbacks.onPositionUpdate?.({ x: this.camPos.x, z: this.camPos.z, yaw: this.yaw });
 
-    // Corridor room boundary detection
     const currentRoom = VR_ROOMS.find((r) => this.camPos.z >= r.zRange[0] && this.camPos.z < r.zRange[1]);
     if (currentRoom && currentRoom.id !== this.activeRoomId && !this.isAutoGliding) {
       this.emitRoomChange(currentRoom.id, true);
     }
 
-    // Spring hover levitation + proximity glow on every exhibit monolith
     const t = performance.now() * 0.001;
+
+    // Update animatic cosmic background shader uniforms
+    if (this.skyMaterial) {
+      this.skyMaterial.uniforms.uTime.value = t;
+      this.skyMaterial.uniforms.uWalkSpeed.value = walkDelta * 4.5;
+      this.skyMaterial.uniforms.uYaw.value = this.yaw;
+      this.skyMaterial.uniforms.uCamZ.value = this.camPos.z;
+    }
+
+    // Parallax orbital corridor sky rings respond dynamically to navigation depth & yaw
+    for (const r of this.parallaxRings) {
+      r.mesh.rotation.z = (this.camPos.z * 0.04 + this.yaw * 0.5) * r.dir;
+      r.mesh.rotation.y = Math.sin(t * 0.25) * 0.15 * r.dir;
+    }
+
     for (const entry of this.exhibitEntries) {
       const dist = this.camPos.distanceTo(entry.basePos);
       const near = dist < 5.5 ? 1 - dist / 5.5 : 0;
@@ -1017,7 +1396,6 @@ export class VRCorridorStage {
       }
     }
 
-    // UX Matrix Slab explode animation
     for (const slab of this.uxMatrixSlabs) {
       const targetZ = this.uxMatrixExploded ? (slab.userData.idx - 1.5) * 0.34 : slab.userData.baseZ;
       slab.position.z += (targetZ - slab.position.z) * (this.reducedMotion ? 1 : 0.12);
@@ -1028,8 +1406,29 @@ export class VRCorridorStage {
         obj.mesh.position.y = obj.baseY + Math.sin(t * 1.4 + obj.phase) * 0.055;
         if (obj.spin) obj.mesh.rotation.y += obj.spin * 0.01;
       }
-      if (this.ambientMotes) {
-        this.ambientMotes.position.y = Math.sin(t * 0.4) * 0.15;
+    }
+
+    // Update 3D Dotted Character Bot position (escorts beside camera down corridors) & gestures
+    if (this.assistantBot) {
+      if (this.camPos.z > 0.2) {
+        this.botTargetPos.set(1.55, 1.65, 1.85);
+      } else {
+        this.botTargetPos.set(1.9, 1.38, Math.max(-58.2, this.camPos.z - 3.9));
+      }
+      this.assistantBot.group.position.lerp(this.botTargetPos, this.reducedMotion ? 1 : 0.065);
+      const lookAtAngle = Math.atan2(
+        this.camPos.x - this.assistantBot.group.position.x,
+        this.camPos.z - this.assistantBot.group.position.z
+      );
+      this.assistantBot.group.rotation.y += (lookAtAngle - this.assistantBot.group.rotation.y) * 0.08;
+      this.assistantBot.update(t, 0.016);
+    }
+
+    // Auto-advance Guided Walkthrough timer (~6s per stop)
+    if (this.tourActive && !this.isAutoGliding) {
+      this.tourTimer += 0.016;
+      if (this.tourTimer > 6.2) {
+        this.nextTourStop();
       }
     }
 
@@ -1044,6 +1443,7 @@ export class VRCorridorStage {
     window.removeEventListener('pointermove', this.onPointerMove);
     window.removeEventListener('pointerup', this.onPointerUp);
     this.canvas?.removeEventListener('pointerdown', this.onPointerDown);
+    this.canvas?.removeEventListener('pointerleave', this.onPointerLeave);
     this.canvas?.removeEventListener('wheel', this.onWheel);
     this.renderer?.dispose();
   }

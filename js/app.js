@@ -12,6 +12,8 @@ import { InspectorDrawer } from './inspectorDrawer.js';
 import { FlowHostGuide } from './flowHostGuide.js';
 import { StoryScrubber } from './storyScrubber.js';
 import { VRCorridorStage, VR_ROOMS } from './vrCorridorStage.js';
+import { VRAssistantBot } from './vrAssistantBot.js';
+import { DottedPortraitViewer } from './dottedPortrait.js';
 import { CADLabViewer } from './cadViewer.js';
 import { analytics } from './analytics.js';
 
@@ -25,6 +27,7 @@ let inspectorDrawerInstance = null;
 let flowHostInstance = null;
 let storyScrubberInstance = null;
 let vrCorridorInstance = null;
+let dottedViewerInstance = null;
 let pipelineDataCache = null;
 let activeCaseStudyOpen = null;
 const THEME_KEY = 'vinod_portfolio_theme';
@@ -503,6 +506,12 @@ function initInnerLayers() {
         tab.setAttribute('aria-selected', 'true');
         if (panels[target]) {
           panels[target].hidden = false;
+          if (target === 'highlights' && !dottedViewerInstance) {
+            requestAnimationFrame(() => {
+              const dpCanvas = $('#dotted-portrait-canvas');
+              if (dpCanvas) dottedViewerInstance = new DottedPortraitViewer(dpCanvas);
+            });
+          }
           if (target === 'cad') {
             requestAnimationFrame(() => {
               initCADLab();
@@ -751,12 +760,82 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
 
   const labelEl = toggleBtn.querySelector('.vr-switch-label');
   const allBuilds = [...(pipeline?.extensions || []), ...(pipeline?.apps || []), ...(pipeline?.videoLab || [])];
+  const assistantBot = new VRAssistantBot({ profile: PROFILE, projects: PROJECTS, pipeline });
+  const exhibitsEl = $('#vr-room-exhibits');
+  const tourToggleBtn = $('#vr-tour-toggle-btn');
+  const tourNextBtn = $('#vr-tour-next-btn');
+  const qaToggleBtn = $('#vr-qa-toggle-btn');
+  const qaPanel = $('#vr-qa-panel');
+  const qaChips = $('#vr-qa-chips');
+  const qaForm = $('#vr-qa-form');
+  const qaInput = $('#vr-qa-input');
+  const voiceToggleBtn = $('#vr-voice-toggle-btn');
+
+  if (qaChips) {
+    qaChips.innerHTML = assistantBot
+      .getQuickPrompts()
+      .map((p) => `<button type="button" class="vr-qa-chip" data-query="${p.label}">${p.label}</button>`)
+      .join('');
+  }
+
+  const handleBotQuestion = (text) => {
+    const res = assistantBot.answer(text);
+    if (vrCorridorInstance) {
+      vrCorridorInstance.pauseTour();
+      if (res.roomId) vrCorridorInstance.jumpToRoom(res.roomId);
+      vrCorridorInstance.pulseAssistant(res.gesture);
+    }
+    const hostEl = $('#vr-host-caption');
+    if (hostEl) hostEl.textContent = res.reply;
+    announceScene(res.reply);
+    assistantBot.speak(res.reply);
+  };
+
+  qaChips?.addEventListener('click', (e) => {
+    const chip = e.target.closest('.vr-qa-chip');
+    if (chip) handleBotQuestion(chip.dataset.query);
+  });
+
+  qaForm?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const val = qaInput?.value?.trim();
+    if (!val) return;
+    handleBotQuestion(val);
+    qaInput.value = '';
+  });
+
+  qaToggleBtn?.addEventListener('click', () => {
+    if (!qaPanel) return;
+    const open = qaPanel.hidden;
+    qaPanel.hidden = !open;
+    qaToggleBtn.setAttribute('aria-expanded', String(open));
+  });
+
+  voiceToggleBtn?.addEventListener('click', () => {
+    const next = voiceToggleBtn.getAttribute('aria-pressed') !== 'true';
+    voiceToggleBtn.setAttribute('aria-pressed', String(next));
+    voiceToggleBtn.textContent = `🔊 Voice: ${next ? 'ON' : 'OFF'}`;
+    assistantBot.setVoiceEnabled(next);
+  });
+
+  tourToggleBtn?.addEventListener('click', () => {
+    if (!vrCorridorInstance) return;
+    if (vrCorridorInstance.tourActive) {
+      vrCorridorInstance.pauseTour();
+    } else {
+      vrCorridorInstance.startTour(0);
+    }
+  });
+
+  tourNextBtn?.addEventListener('click', () => {
+    vrCorridorInstance?.nextTourStop();
+  });
 
   if (nav) {
     nav.innerHTML = VR_ROOMS.map(
       (r, idx) => `
       <button type="button" class="vr-room-pill${idx === 0 ? ' active' : ''}" data-room="${r.id}">
-        ${r.num} ${r.title.replace(/^Corridor [IV]+ · |^Pavilion [IV]+ · /, '')}
+        ${r.num} ${r.shortNav || r.title}
       </button>
     `
     ).join('');
@@ -764,29 +843,50 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
     nav.addEventListener('click', (e) => {
       const btn = e.target.closest('.vr-room-pill');
       if (!btn || !vrCorridorInstance) return;
+      vrCorridorInstance.pauseTour();
       vrCorridorInstance.jumpToRoom(btn.dataset.room);
     });
   }
 
-  const updateRoomHUD = (room) => {
+  const updateRoomHUD = (room, exhibits = []) => {
     const numEl = $('#vr-room-num');
     const titleEl = $('#vr-room-title');
     const hostEl = $('#vr-host-caption');
     if (numEl) numEl.textContent = `ROOM ${room.num} · ${room.subtitle.toUpperCase()}`;
     if (titleEl) titleEl.textContent = room.title;
-    if (hostEl) hostEl.textContent = room.hostCaption;
+    if (hostEl && !vrCorridorInstance?.tourActive) hostEl.textContent = room.hostCaption;
     $$('.vr-room-pill, .vr-radar-node').forEach((p) => p.classList.toggle('active', p.dataset.room === room.id));
+
+    if (exhibitsEl) {
+      exhibitsEl.innerHTML = exhibits.length
+        ? exhibits
+            .map(
+              (ex) =>
+                `<button type="button" class="vr-exhibit-chip" data-room="${room.id}" data-ex-idx="${ex.index}">${ex.label}</button>`
+            )
+            .join('')
+        : '';
+    }
     announceScene(`${room.title}. ${room.hostCaption}`);
   };
+
+  exhibitsEl?.addEventListener('click', (e) => {
+    const chip = e.target.closest('.vr-exhibit-chip');
+    if (!chip || !vrCorridorInstance) return;
+    vrCorridorInstance.focusExhibitByIndex(chip.dataset.room, Number(chip.dataset.exIdx));
+  });
 
   $('#vr-radar')?.addEventListener('click', (e) => {
     const node = e.target.closest('.vr-radar-node');
     if (node && vrCorridorInstance) {
+      vrCorridorInstance.pauseTour();
       vrCorridorInstance.jumpToRoom(node.dataset.room);
       return;
     }
     if (e.target.closest('#vr-step-fwd-btn')) vrCorridorInstance?.nudgeStep(-4.2);
     if (e.target.closest('#vr-step-back-btn')) vrCorridorInstance?.nudgeStep(4.2);
+    if (e.target.closest('#vr-turn-left-btn')) vrCorridorInstance?.nudgeTurn(0.32);
+    if (e.target.closest('#vr-turn-right-btn')) vrCorridorInstance?.nudgeTurn(-0.32);
   });
 
   const hoverLabelEl = $('#vr-hover-label');
@@ -795,10 +895,16 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
   const exitVR = () => {
     if (overlay.hidden) return;
     overlay.hidden = true;
+    assistantBot.stopSpeech();
     if (hoverLabelEl) hoverLabelEl.hidden = true;
     document.body.style.overflow = '';
     toggleBtn.setAttribute('aria-pressed', 'false');
     if (labelEl) labelEl.textContent = 'VR Room: OFF';
+    if (tourToggleBtn) {
+      tourToggleBtn.setAttribute('aria-pressed', 'false');
+      tourToggleBtn.textContent = '▶ Guided Tour';
+    }
+    if (tourNextBtn) tourNextBtn.hidden = true;
     vrCorridorInstance?.dispose();
     vrCorridorInstance = null;
     announceScene('Exited VR Corridor Mode back to portfolio view.');
@@ -814,7 +920,28 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
       canvas,
       { projects: PROJECTS, pipeline, profile: PROFILE },
       {
-        onRoomChange: (room) => updateRoomHUD(room),
+        onRoomChange: (room, exhibits) => updateRoomHUD(room, exhibits),
+        onAssistantClick: () => {
+          if (qaPanel) qaPanel.hidden = false;
+          qaToggleBtn?.setAttribute('aria-expanded', 'true');
+          const res = assistantBot.answer('about');
+          const hostEl = $('#vr-host-caption');
+          if (hostEl) hostEl.textContent = res.reply;
+          assistantBot.speak(res.reply);
+        },
+        onTourStateChange: ({ active, stop }) => {
+          if (tourToggleBtn) {
+            tourToggleBtn.setAttribute('aria-pressed', String(active));
+            tourToggleBtn.textContent = active ? '⏸ Pause Tour' : '▶ Guided Tour';
+          }
+          if (tourNextBtn) tourNextBtn.hidden = !active;
+          if (stop) {
+            const hostEl = $('#vr-host-caption');
+            if (hostEl) hostEl.textContent = `${stop.title} — ${stop.speech}`;
+            announceScene(`${stop.title}. ${stop.speech}`);
+            assistantBot.speak(stop.speech);
+          }
+        },
         onSculpturePulse: (msg) => {
           const hostEl = $('#vr-host-caption');
           if (hostEl) hostEl.textContent = msg;

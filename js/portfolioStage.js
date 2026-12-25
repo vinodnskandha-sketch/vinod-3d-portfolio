@@ -410,44 +410,38 @@ export class PortfolioStage {
       }
     }
 
-    // Act IV — Former Rabbit to Rooted Systems (Terracotta Contours + 65 Mango Trees + Drip Grid)
+    // Act IV — Former Rabbit to Rooted Systems (Terracotta & Sandstone Topographic Precision Grid)
     {
       const b = this.chapterBuffers.orchard;
-      const treeTotal = 65;
       for (let i = 0; i < N; i++) {
         const u = seededRandom(i * 3.7 + 31);
         const v = seededRandom(i * 8.1 + 43);
         const w = seededRandom(i * 5.3 + 19);
         let x, y, z, col, sz, al;
 
-        if (i < N * 0.48) {
-          const treeIdx = i % treeTotal;
-          const row = Math.floor(treeIdx / 8);
-          const colIdx = treeIdx % 8;
-          const tx = (colIdx - 3.5) * 1.18;
-          const tz = (row - 4.0) * 1.05;
-          const groundY = -1.35 + Math.sin(tx * 0.42) * 0.22 + Math.cos(tz * 0.35) * 0.18;
-
-          const phi = Math.acos(2 * u - 1);
-          const theta = v * Math.PI * 2;
-          const canopyR = 0.24 + w * 0.16;
-          x = tx + canopyR * Math.sin(phi) * Math.cos(theta);
-          y = groundY + 0.55 + canopyR * Math.cos(phi) * 0.85;
-          z = tz + canopyR * Math.sin(phi) * Math.sin(theta);
-          col = w > 0.68 ? cLeaf : cSand;
-          sz = 3.2;
-          al = 0.88;
+        if (i < N * 0.42) {
+          // Suspended concentric mechanical engineering / CAD flywheel rings above terrain
+          const ring = i % 3;
+          const angle = u * Math.PI * 2;
+          const rad = 1.4 + ring * 0.85 + (w - 0.5) * 0.14;
+          x = Math.cos(angle) * rad;
+          y = 0.6 + Math.sin(angle * 2) * 0.16 + (ring - 1) * 0.25;
+          z = Math.sin(angle) * rad;
+          col = ring === 1 ? cSand : cLeaf;
+          sz = 3.0;
+          al = 0.86;
         } else {
+          // Warm terracotta & sandstone topographic terrain contours
           const gx = (u - 0.5) * 10.2;
           const gz = (v - 0.5) * 9.4;
-          const contour = -1.4 + Math.sin(gx * 0.42) * 0.24 + Math.cos(gz * 0.35) * 0.2;
+          const contour = -1.35 + Math.sin(gx * 0.45) * 0.28 + Math.cos(gz * 0.38) * 0.24;
           x = gx;
           y = contour;
           z = gz;
-          const onDripLine = Math.abs(gz % 1.05) < 0.09;
-          col = onDripLine ? cCyan : u > 0.5 ? cTerra : cSand;
-          sz = onDripLine ? 2.8 : 2.3;
-          al = onDripLine ? 0.78 : 0.64;
+          const onGrid = Math.abs(gz % 1.1) < 0.08;
+          col = onGrid ? cCyan : u > 0.5 ? cTerra : cSand;
+          sz = onGrid ? 2.7 : 2.3;
+          al = onGrid ? 0.75 : 0.64;
         }
 
         b.pos[i * 3] = x;
