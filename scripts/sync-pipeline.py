@@ -152,6 +152,7 @@ def main() -> None:
             "stack": ["Chrome Manifest V3", "Service Worker", "TLS / PQC Inspector", "Local Popup UI"],
             "privacyPosture": "100% client-side inspection; zero telemetry, zero remote logging.",
             "toggleNote": "ON/OFF Note: Popup Master Toggle pauses inspection per active tab without disabling the extension.",
+            "hostCaption": "PQC Alert watches TLS handshakes locally in MV3 — toggle inspection OFF per tab anytime.",
             "thumbnail": calm["thumbnail"] or "",
             "clusterIndex": 0,
             "accent": "#38BDF8",
@@ -171,6 +172,7 @@ def main() -> None:
             "stack": ["Chrome Manifest V3", "Client Tokenizer", "DOM Composer Hook", "Local Storage"],
             "privacyPosture": "Strictly local-first: zero prompt text leaves the browser or hits third-party servers.",
             "toggleNote": "ON/OFF Note: Inline pill toggle switches compression ON/OFF with 1-click Undo to restore original prompt.",
+            "hostCaption": "LeanPrompt trims LLM prompt bloat in-browser so zero prompt text ever leaves your machine.",
             "thumbnail": calm["thumbnail"] or "",
             "clusterIndex": 1,
             "accent": "#7DD3FC",
@@ -193,6 +195,7 @@ def main() -> None:
             "stack": ["Capacitor", "Vite", "Android 16 (API 36)", "Web Audio API", "Procedural SVG"],
             "privacyPosture": "Ad-free and tracker-free; offline focus timers with minimal Android permissions (Vibrate, Network State).",
             "toggleNote": "ON/OFF Note: Audio breathing chime and haptic pulse are independently toggleable inside Focus Mode.",
+            "hostCaption": "Unplug Me helps users step away from feeds with Web Audio breath cues — ad-free on Android 16.",
             "thumbnail": unplug_thumb,
             "clusterIndex": 2,
             "accent": "#38BDF8",
@@ -213,6 +216,7 @@ def main() -> None:
             "stack": ["SwiftUI", "CoreMediaIO USB", "AVFoundation", "Python", "YouTube Data API v3"],
             "privacyPosture": "Private-Draft upload workflow with local OAuth token boundary; zero viewer analytics stored.",
             "toggleNote": "ON/OFF Note: Hardware camera PiP and auto intro/outro stitching toggle per recording profile.",
+            "hostCaption": "iPad Class Studio turns Excalidraw & iPad lectures into Private-Draft YouTube lessons.",
             "thumbnail": yt_thumb,
             "clusterIndex": 3,
             "accent": "#F59E0B",
@@ -232,6 +236,7 @@ def main() -> None:
             "stack": ["Python", "GaussianHMM", "Triple-Barrier Labeling", "Calibrated LightGBM", "HTML Cockpit (:8501)"],
             "privacyPosture": "100% local workstation execution with hard capital-floor kill-switch and redacted credential boundaries.",
             "toggleNote": "ON/OFF Note: Dry-Run Paper Gate stays ON by default; live execution stays gated behind manual confirmation.",
+            "hostCaption": "zerodha-ai-lab gates trades with 2-state GaussianHMM and calibrated LightGBM — paper safety ON.",
             "thumbnail": "./assets/images/cover_analytics_cms.svg",
             "clusterIndex": 4,
             "accent": "#34D399",
@@ -251,6 +256,7 @@ def main() -> None:
             "stack": ["Kotlin", "Jetpack Compose", "PackageManager Audit", "On-Device Storage"],
             "privacyPosture": "100% on-device inspection; zero package lists leave the phone, zero ads or third-party SDKs.",
             "toggleNote": "ON/OFF Note: High-risk permission filter toggles locally between Camera/Mic, Location, and Background listeners.",
+            "hostCaption": "VeilGuard audits installed Android app permissions strictly on-device with zero network uploads.",
             "thumbnail": veilguard_thumb,
             "clusterIndex": 5,
             "accent": "#818CF8",
@@ -270,6 +276,7 @@ def main() -> None:
             "stack": ["TypeScript", "Capacitor", "Deterministic Grid Solver", "Offline PWA"],
             "privacyPosture": "Zero ads, zero behavioral telemetry, deterministic local daily seed.",
             "toggleNote": "ON/OFF Note: Daily streak memory and subtle haptics can be switched ON/OFF in Settings.",
+            "hostCaption": "Zip brings clean offline grid logic with optional haptics and zero ad SDKs.",
             "thumbnail": zip_thumb or playfirst_thumb,
             "clusterIndex": 6,
             "accent": "#FBBF24",
@@ -292,6 +299,7 @@ def main() -> None:
             "stack": ["Python", "YouTube Data API v3", "FFmpeg", "Whisper / TTS", "launchd"],
             "privacyPosture": "Runs locally on MacBook workstation; uploads strictly as Private Drafts for human editorial review.",
             "toggleNote": "ON/OFF Note: Dry-run render toggle outputs local MP4 + subtitles without touching YouTube quotas.",
+            "hostCaption": "Python + YouTube Data API v3 daemons orchestrating Chemistry Simplified & Global Shift Daily.",
             "thumbnail": yt_thumb,
             "clusterIndex": 7,
             "accent": "#38BDF8",
@@ -311,6 +319,7 @@ def main() -> None:
             "stack": ["Premiere Pro", "After Effects", "Clueso", "FFmpeg LUTs", "Captions / A11y"],
             "privacyPosture": "Clean redacted demo sandboxes with zero customer PII in recorded walkthrough frames.",
             "toggleNote": "ON/OFF Note: Dual caption tracks & audio-described transcript layer toggled per release bundle.",
+            "hostCaption": "100+ release enablement walkthroughs combining motion graphics with ADA-compliant captions.",
             "thumbnail": "./assets/images/cover_adp_compliance.svg",
             "clusterIndex": 8,
             "accent": "#F59E0B",
@@ -330,6 +339,7 @@ def main() -> None:
             "stack": ["Figma Make", "Peak Design System", "WCAG 2.1 AA Tokens", "React / Web Standards"],
             "privacyPosture": "Synthetic placeholder fixtures only; client design systems stay cleanly isolated.",
             "toggleNote": "ON/OFF Note: Token contrast guard validates AA >= 4.5:1 luminance before component export.",
+            "hostCaption": "Figma Make accelerates tokenized component prototyping locked to Peak Design System contrast.",
             "thumbnail": "./assets/images/cover_a11y_lending.svg",
             "clusterIndex": 9,
             "accent": "#60A5FA",
@@ -349,6 +359,7 @@ def main() -> None:
             "stack": ["Suno AI", "EN / KN Phonetic Prompts", "FFmpeg Audio Ducking", "Procedural Visuals"],
             "privacyPosture": "Local audio mastering & FFmpeg mixing; zero external listener tracking.",
             "toggleNote": "ON/OFF Note: Voiceover ducking envelope (-14 dB) toggles cleanly over background stems.",
+            "hostCaption": "Bilingual English & Kannada generative stems mixed locally over serene visual shorts.",
             "thumbnail": gita_thumb or mandir_thumb,
             "clusterIndex": 10,
             "accent": "#FB923C",
@@ -360,14 +371,19 @@ def main() -> None:
         {
             "id": "systems",
             "index": "01",
-            "title": "Systems & Accessibility Core",
+            "actRoman": "Act I",
+            "actShort": "I Signal & Shield",
+            "shortTitle": "Signal & Shield",
+            "title": "Signal & Shield (UX + A11y)",
             "kicker": "STGI Senior UX Specialist · UX since 2008",
+            "hostPose": "./assets/flow-host/host_act1.jpg",
+            "hostCaption": "Drag across the scanline particle grid to probe WCAG 2.1 AA contrast & VoiceOver focus rings.",
             "summary": (
                 "WCAG 2.1 AA, Section 508, and ADA audits tested with Apple VoiceOver in Chrome across "
                 "USDA, DOD, Perkins, and ProsperUS Borrower — anchored by the Peak Design System and Figma Make."
             ),
             "voiceOverSummary": (
-                "Chapter 1: Systems and Accessibility Core. Featuring STGI Senior UX work, WCAG 2.1 AA and Section 508 "
+                "Act 1: Signal and Shield. Featuring STGI Senior UX work, WCAG 2.1 AA and Section 508 "
                 "audits with Apple VoiceOver in Chrome across USDA, DOD, Perkins, and ProsperUS Borrower."
             ),
             "tags": ["WCAG 2.1 AA / Section 508", "Apple VoiceOver + Chrome", "USDA · DOD · Perkins · ProsperUS", "Peak Design System"],
@@ -376,14 +392,19 @@ def main() -> None:
         {
             "id": "pipeline",
             "index": "02",
-            "title": "Extensions & App Pipeline",
+            "actRoman": "Act II",
+            "actShort": "II Constellation (2+5)",
+            "shortTitle": "Build Constellation",
+            "title": "The Build Constellation (2 Extensions + 5 Apps)",
             "kicker": "2 Chrome Extensions · 5 Pipeline Apps",
+            "hostPose": "./assets/flow-host/host_act2.jpg",
+            "hostCaption": "Seven local-first builds orbiting cleanly — click any pill above to dolly in and inspect.",
             "summary": (
                 "Synced directly from local Antigravity workspace builds: PQC Alert, LeanPrompt, Unplug Me, "
                 "iPad Class Studio, zerodha-ai-lab, VeilGuard, and Zip Daily Puzzle."
             ),
             "voiceOverSummary": (
-                "Chapter 2: Extensions and App Pipeline. Seven interactive particle clusters mapped to PQC Alert, "
+                "Act 2: The Build Constellation. Seven interactive particle nodes mapped to PQC Alert, "
                 "LeanPrompt, Unplug Me, iPad Class Studio, zerodha-ai-lab, VeilGuard, and Zip Daily Puzzle."
             ),
             "tags": ["PQC Alert (Live MV3)", "LeanPrompt", "Unplug Me (Closed Test)", "zerodha-ai-lab"],
@@ -392,14 +413,19 @@ def main() -> None:
         {
             "id": "videolab",
             "index": "03",
-            "title": "AI Video & Audio Lab",
+            "actRoman": "Act III",
+            "actShort": "III Frame & Frequency",
+            "shortTitle": "Frame & Frequency",
+            "title": "Frame & Frequency (AI Video + Sound)",
             "kicker": "Automated Channels · Motion & Music",
+            "hostPose": "./assets/flow-host/host_act3.jpg",
+            "hostCaption": "Scroll scrubs the 3D waveform & frame-stack ribbon powering automated YouTube & EN/KN Suno sound.",
             "summary": (
                 "Waveform & frame-stack architecture powering Chemistry Simplified, Global Shift Daily, "
                 "Python + YouTube Data API v3, Premiere/AE/Clueso, Figma Make, and Suno AI (EN/KN)."
             ),
             "voiceOverSummary": (
-                "Chapter 3: AI Video and Audio Lab. Particle waveforms representing Chemistry Simplified, "
+                "Act 3: Frame and Frequency. Particle waveforms representing Chemistry Simplified, "
                 "Global Shift Daily, Python and YouTube Data API automation, Premiere, After Effects, Clueso, and Suno AI."
             ),
             "tags": ["Chemistry Simplified", "Global Shift Daily", "FFmpeg / AE / Clueso", "Suno AI (EN/KN)"],
@@ -408,14 +434,19 @@ def main() -> None:
         {
             "id": "orchard",
             "index": "04",
-            "title": "Grounded Engineering & Orchard",
+            "actRoman": "Act IV",
+            "actShort": "IV Rooted Systems",
+            "shortTitle": "Rooted Systems",
+            "title": "Former Rabbit to Rooted Systems",
             "kicker": "Mechanical Roots · 4-Acre Nimmakayalahalli Orchard",
+            "hostPose": "./assets/flow-host/host_act4.jpg",
+            "hostCaption": "From fast mechanical/CATIA iterations to patient 4-acre Nimmakayalahalli orchard & water stewardship.",
             "summary": (
                 "CATIA V5 mechanical engineering and IIITDMJ Master's in Design discipline grounded by "
                 "patient stewardship of a 4-acre orchard in Nimmakayalahalli — 65 mango trees on tuned drip & fertigation."
             ),
             "voiceOverSummary": (
-                "Chapter 4: Grounded Engineering and Orchard. Warm sandstone particle terrain symbolizing CATIA V5 "
+                "Act 4: Former Rabbit to Rooted Systems. Warm sandstone particle terrain symbolizing CATIA V5 "
                 "mechanical design roots and 65 mango trees under drip and fertigation discipline in Nimmakayalahalli."
             ),
             "tags": ["B.E. Mechanical + M.Des", "CATIA V5 & Spatial CAD", "65 Mango Trees · 4 Acres", "Drip & Fertigation"],

@@ -9,6 +9,8 @@ import {
 import { PortfolioStage } from './portfolioStage.js';
 import { BuildTelemetryBar } from './buildTelemetryBar.js';
 import { InspectorDrawer } from './inspectorDrawer.js';
+import { FlowHostGuide } from './flowHostGuide.js';
+import { StoryScrubber } from './storyScrubber.js';
 import { CADLabViewer } from './cadViewer.js';
 import { analytics } from './analytics.js';
 
@@ -19,6 +21,8 @@ let cadViewerInstance = null;
 let heroStudioInstance = null;
 let telemetryBarInstance = null;
 let inspectorDrawerInstance = null;
+let flowHostInstance = null;
+let storyScrubberInstance = null;
 let pipelineDataCache = null;
 let activeCaseStudyOpen = null;
 const THEME_KEY = 'vinod_portfolio_theme';
@@ -53,19 +57,15 @@ function updateSceneHUD(chapterMeta, focusedItem = null) {
       : chapterMeta.summary;
   }
   if (modeTitleEl) {
-    modeTitleEl.textContent = `${chapterMeta.index} · ${chapterMeta.title}`;
+    modeTitleEl.textContent = `${chapterMeta.actRoman || chapterMeta.index} · ${chapterMeta.title}`;
   }
   if (modeDescEl) {
     modeDescEl.textContent = focusedItem
-      ? `Focused 3D Cluster: ${focusedItem.name} · Drag canvas to orbit`
-      : 'Click any telemetry pill above to focus 3D cluster · Drag to orbit';
+      ? `Camera locked on ${focusedItem.name} · Drag canvas to orbit`
+      : 'Move cursor to repel particles · Click any pill above to fly camera';
   }
 
-  $$('.chapter-btn').forEach((btn) => {
-    const active = btn.dataset.chapter === chapterMeta.id;
-    btn.classList.toggle('active', active);
-    btn.setAttribute('aria-selected', String(active));
-  });
+  storyScrubberInstance?.setActiveChapter(chapterMeta.id);
 
   $$('.chapter-card').forEach((card) => {
     card.classList.toggle('active', card.dataset.chapter === chapterMeta.id);
@@ -115,7 +115,7 @@ function initChapterDeck(pipeline) {
         style="--chapter-accent:${ch.accent || '#38BDF8'}"
       >
         <div>
-          <span class="chapter-index">CHAPTER ${ch.index} · ${ch.kicker}</span>
+          <span class="chapter-index">${(ch.actRoman || `ACT ${ch.index}`).toUpperCase()} · ${ch.kicker}</span>
           <h3>${ch.title}</h3>
           <p>${ch.summary}</p>
         </div>
@@ -134,6 +134,7 @@ function initChapterDeck(pipeline) {
     const meta = chapters.find((c) => c.id === chapterId);
     telemetryBarInstance?.setActive(null);
     heroStudioInstance?.setChapter(chapterId);
+    flowHostInstance?.setChapter(chapterId);
     if (meta) updateSceneHUD(meta, null);
     window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   });
@@ -527,13 +528,44 @@ function initHeroStudio(pipeline) {
   const canvas = $('#hero-canvas');
   const barRoot = $('#telemetry-bar');
   const drawerEl = $('#inspector-drawer');
+  const hostEl = $('#flow-host-guide');
+  const scrubberEl = $('#story-scrubber');
 
   const chapters = pipeline?.chapters || [];
   const getChapterMeta = (id) => chapters.find((c) => c.id === id) || chapters[0];
 
+  flowHostInstance = new FlowHostGuide(hostEl, pipeline, {
+    onToggle: (enabled) => {
+      announceScene(`Flow Host Guide switched ${enabled ? 'ON' : 'OFF'}.`);
+    }
+  });
+
+  storyScrubberInstance = new StoryScrubber(scrubberEl, pipeline, {
+    onSelectAct: (ch) => {
+      telemetryBarInstance?.setActive(null);
+      heroStudioInstance?.setChapter(ch.id);
+      flowHostInstance?.setChapter(ch.id);
+      updateSceneHUD(ch, null);
+      analytics.recordEvent('story_act_switch', { act: ch.id });
+    },
+    onToggleAmbientMotion: (enabled) => {
+      heroStudioInstance?.setAmbientMotion(enabled);
+      announceScene(`Ambient Motion ${enabled ? 'ON' : 'OFF'}.`);
+    },
+    onResetFlight: () => {
+      telemetryBarInstance?.setActive(null);
+      heroStudioInstance?.resetView();
+      const activeCh = getChapterMeta(heroStudioInstance?.activeChapter || 'systems');
+      flowHostInstance?.setChapter(activeCh.id);
+      updateSceneHUD(activeCh, null);
+      analytics.recordEvent('studio_camera_reset', { act: activeCh.id });
+    }
+  });
+
   inspectorDrawerInstance = new InspectorDrawer(drawerEl, {
     onFocusCluster: (item) => {
       heroStudioInstance?.focusBuild(item);
+      flowHostInstance?.setBuild(item);
       const chapterId = item.group === 'extensions' || item.group === 'apps' ? 'pipeline' : item.chapter || 'videolab';
       updateSceneHUD(getChapterMeta(chapterId), item);
     },
@@ -545,6 +577,7 @@ function initHeroStudio(pipeline) {
   telemetryBarInstance = new BuildTelemetryBar(barRoot, pipeline, {
     onSelectBuild: (item, triggerEl) => {
       heroStudioInstance?.focusBuild(item);
+      flowHostInstance?.setBuild(item);
       const chapterId = item.group === 'extensions' || item.group === 'apps' ? 'pipeline' : item.chapter || 'videolab';
       updateSceneHUD(getChapterMeta(chapterId), item);
       inspectorDrawerInstance?.open(item, triggerEl);
@@ -561,6 +594,10 @@ function initHeroStudio(pipeline) {
         const badge = $('#hud-fps');
         if (badge) badge.textContent = `${fps} FPS`;
       },
+      onMotionPolicyChange: (reduced) => {
+        flowHostInstance?.setReducedMotion(reduced);
+        if (reduced) storyScrubberInstance?.setAmbientMotion(false, false);
+      },
       onFallback: () => {
         renderFallbackGrid(pipeline);
       }
@@ -569,33 +606,24 @@ function initHeroStudio(pipeline) {
     heroStudioInstance.setTheme(document.documentElement.dataset.theme || 'dark');
     const firstChapter = getChapterMeta('systems');
     if (firstChapter) updateSceneHUD(firstChapter, null);
+
+    // Subtle scroll-linked timeline scrubbing for Act III waveform ribbon
+    let scrollTicking = false;
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (scrollTicking) return;
+        scrollTicking = true;
+        requestAnimationFrame(() => {
+          const maxScroll = Math.max(1, window.innerHeight * 1.4);
+          const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+          heroStudioInstance?.scrubTimeline(progress);
+          scrollTicking = false;
+        });
+      },
+      { passive: true }
+    );
   }
-
-  $$('.chapter-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const chId = btn.dataset.chapter;
-      telemetryBarInstance?.setActive(null);
-      heroStudioInstance?.setChapter(chId);
-      updateSceneHUD(getChapterMeta(chId), null);
-      analytics.recordEvent('studio_chapter_switch', { chapter: chId });
-    });
-  });
-
-  const spinBtn = $('#toggle-spin-btn');
-  spinBtn?.addEventListener('click', () => {
-    const next = spinBtn.getAttribute('aria-pressed') !== 'true';
-    spinBtn.setAttribute('aria-pressed', String(next));
-    spinBtn.textContent = next ? 'Pause' : 'Resume';
-    heroStudioInstance?.setAutoOrbit(next);
-  });
-
-  $('#reset-cam-btn')?.addEventListener('click', () => {
-    telemetryBarInstance?.setActive(null);
-    heroStudioInstance?.resetView();
-    const activeCh = $('.chapter-btn.active')?.dataset.chapter || 'systems';
-    updateSceneHUD(getChapterMeta(activeCh), null);
-    analytics.recordEvent('studio_camera_reset', { chapter: activeCh });
-  });
 }
 
 function hexToRgb(hex) {

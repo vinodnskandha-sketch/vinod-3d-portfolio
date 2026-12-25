@@ -139,13 +139,13 @@
 
         <div class="hero-overlay">
           <div class="hero-grid">
-            <div class="hero-copy hero-copy-clean">
+            <div class="hero-copy hero-copy-clean hero-kinetic-enter">
               <div class="status-pill">
                 <span class="pulse-dot" aria-hidden="true"></span>
                 <span id="hero-chapter-kicker">STGI Senior UX Specialist · UX since 2008</span>
               </div>
 
-              <h1 class="hero-title" id="hero-chapter-title">
+              <h1 class="hero-title hero-kinetic-headline" id="hero-chapter-title">
                 Designing <span class="gradient-text">AI-Native</span>, Accessible &amp;
                 <span class="gradient-text-warm">Spatial</span> Systems.
               </h1>
@@ -155,61 +155,47 @@
               </p>
 
               <div class="hero-cta-row">
-                <a href="#chapters" class="btn btn-primary">Explore 4 Chapters</a>
+                <a href="#chapters" class="btn btn-primary">Explore 4-Act Story</a>
                 <a href="#works" class="btn btn-ghost">Selected Work</a>
               </div>
 
               <div class="hero-metrics" id="hero-metrics" aria-label="Key Career Metrics"></div>
             </div>
 
-            <div class="hero-stage-spacer" aria-hidden="true">
-              <div class="stage-live-badge">
-                <span class="pulse-dot" aria-hidden="true"></span>
-                <span id="hud-mode-title">01 · Systems &amp; Accessibility Core</span>
-                <span class="stage-badge-sep">·</span>
-                <span id="hud-fps">60 FPS</span>
+            <div class="hero-stage-spacer">
+              <div class="stage-hud-top" aria-hidden="true">
+                <div class="stage-live-badge">
+                  <span class="pulse-dot" aria-hidden="true"></span>
+                  <span id="hud-mode-title">Act I · Signal &amp; Shield (UX + A11y)</span>
+                  <span class="stage-badge-sep">·</span>
+                  <span id="hud-fps">60 FPS</span>
+                </div>
+                <p class="stage-hint" id="hud-mode-desc">
+                  Move cursor across grid to repel particles · Click any pill above to fly camera
+                </p>
               </div>
-              <p class="stage-hint" id="hud-mode-desc">
-                Click any telemetry pill above to focus 3D cluster · Drag to orbit
-              </p>
+
+              <!-- Google Flow Character Host Guide -->
+              <aside class="flow-host-guide" id="flow-host-guide" aria-label="Google Flow Story Host Guide"></aside>
             </div>
           </div>
 
-          <!-- 4-Chapter WebGL Morph Switcher -->
-          <aside class="minimal-studio-bar" aria-label="3D Particle Scene Chapter Controls">
-            <div class="minimal-mode-group" role="tablist" aria-label="Portfolio 3D Chapters">
-              <button type="button" class="mode-btn chapter-btn active" data-chapter="systems" role="tab" aria-selected="true">
-                01 Systems &amp; A11y
-              </button>
-              <button type="button" class="mode-btn chapter-btn" data-chapter="pipeline" role="tab" aria-selected="false">
-                02 Pipeline (2+5)
-              </button>
-              <button type="button" class="mode-btn chapter-btn" data-chapter="videolab" role="tab" aria-selected="false">
-                03 AI Video Lab
-              </button>
-              <button type="button" class="mode-btn chapter-btn" data-chapter="orchard" role="tab" aria-selected="false">
-                04 Orchard &amp; CAD
-              </button>
-            </div>
-            <div class="minimal-bar-actions">
-              <button type="button" class="hud-mini-btn" id="toggle-spin-btn" aria-pressed="true">Pause</button>
-              <button type="button" class="hud-mini-btn" id="reset-cam-btn">Reset 3D</button>
-            </div>
-          </aside>
+          <!-- 4-Act Story Scrubber & Ambient Motion Controls -->
+          <aside class="minimal-studio-bar" id="story-scrubber" aria-label="4-Act Interactive Story Scrubber"></aside>
         </div>
       </div>
     </section>
 
-    <!-- 00 · 4-CHAPTER SCENE CHOREOGRAPHY & WORKSPACE PIPELINE -->
+    <!-- 00 · INTERACTIVE 4-ACT STORY & WORKSPACE PIPELINE -->
     <section class="section chapter-deck-section" id="chapters" aria-labelledby="chapters-heading">
       <div class="container">
         <div class="section-header">
-          <span class="section-eyebrow">LOCAL-FIRST ARCHITECTURE · 4 WEBGL CHAPTERS</span>
+          <span class="section-eyebrow">LOCAL-FIRST STORYTELLING · 4 INTERACTIVE ACTS</span>
           <h2 id="chapters-heading" class="section-title">
-            Synced Workspace Builds &amp; <span class="gradient-text">Spatial Chapters</span>
+            Synced Workspace Builds &amp; <span class="gradient-text">4-Act Spatial Story</span>
           </h2>
           <p class="section-lead">
-            Select a chapter to morph the WebGL particle field above, or inspect any synced Chrome extension, Android app, quant lab, or automated media pipeline directly.
+            Step through all four acts—or click any telemetry pill above to fly the camera to its 3D particle node and inspect specs without leaving the canvas.
           </p>
         </div>
         <div class="chapters-grid" id="chapters-grid"></div>

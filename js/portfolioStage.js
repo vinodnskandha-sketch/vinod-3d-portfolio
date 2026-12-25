@@ -2,13 +2,13 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/OrbitControls.js';
 
 const CHAPTER_CAMERA = {
-  systems: { pos: [0.3, 1.35, 9.4], target: [-0.8, 0.1, 0] },
-  pipeline: { pos: [0.6, 2.2, 10.6], target: [0.2, 0.0, 0] },
-  videolab: { pos: [1.1, 1.65, 9.8], target: [0.0, 0.15, 0] },
-  orchard: { pos: [0.4, 3.6, 10.8], target: [0.0, -0.55, 0] }
+  systems: { pos: [0.25, 1.35, 9.2], target: [-0.7, 0.05, 0] },
+  pipeline: { pos: [0.55, 2.25, 10.5], target: [0.2, 0.0, 0] },
+  videolab: { pos: [1.05, 1.65, 9.6], target: [0.0, 0.15, 0] },
+  orchard: { pos: [0.35, 3.6, 10.6], target: [0.0, -0.5, 0] }
 };
 
-// Spatial positions for clusters 0..10 in Chapter 2 (Pipeline) & linked views
+// Spatial positions for clusters 0..10 in Act II (The Build Constellation)
 const CLUSTER_CENTERS = [
   [-4.1, 1.85, 0.8],   // 0: PQC Alert (Ext 1)
   [-2.5, 2.35, -0.9],  // 1: LeanPrompt (Ext 2)
@@ -32,23 +32,46 @@ const PARTICLE_VERTEX_SHADER = `
   uniform float uPixelRatio;
   uniform float uTime;
   uniform float uReducedMotion;
+  uniform float uAmbientMotion;
+  uniform float uScrubPhase;
+  uniform vec3 uPointerWorld;
+  uniform float uPointerActive;
+  uniform float uRepelRadius;
+  uniform float uRepelStrength;
 
   varying vec3 vColor;
   varying float vAlpha;
+  varying float vHoverGlow;
 
   void main() {
     vColor = aColor;
     vAlpha = aAlpha;
+    vHoverGlow = 0.0;
 
     vec3 pos = position;
-    if (uReducedMotion < 0.5) {
-      float wave = sin(uTime * 0.75 + aSeed * 6.28318) * 0.045;
+    float allowDrift = (1.0 - uReducedMotion) * uAmbientMotion;
+
+    if (allowDrift > 0.5) {
+      float wave = sin(uTime * 0.78 + aSeed * 6.28318 + uScrubPhase * 3.14) * 0.05;
       pos.y += wave;
-      pos.x += cos(uTime * 0.55 + aSeed * 6.28318) * 0.03;
+      pos.x += cos(uTime * 0.55 + aSeed * 6.28318) * 0.032;
+    }
+
+    // Pointer-driven particle repulsion & contrast-probe highlight
+    if (uPointerActive > 0.5 && uReducedMotion < 0.5) {
+      vec3 diff = pos - uPointerWorld;
+      float d = length(diff);
+      if (d < uRepelRadius && d > 0.001) {
+        float force = pow(1.0 - (d / uRepelRadius), 2.0);
+        vec3 dir = normalize(diff);
+        pos += dir * force * uRepelStrength;
+        pos.z += force * (uRepelStrength * 0.65);
+        vHoverGlow = force;
+      }
     }
 
     vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
-    gl_PointSize = clamp(aSize * uPixelRatio * (18.0 / max(2.2, -mvPosition.z)), 1.5, 42.0);
+    gl_PointSize = clamp((aSize + vHoverGlow * 2.4) * uPixelRatio * (18.0 / max(2.2, -mvPosition.z)), 1.5, 44.0);
     gl_Position = projectionMatrix * mvPosition;
   }
 `;
@@ -56,6 +79,7 @@ const PARTICLE_VERTEX_SHADER = `
 const PARTICLE_FRAGMENT_SHADER = `
   varying vec3 vColor;
   varying float vAlpha;
+  varying float vHoverGlow;
 
   void main() {
     vec2 uv = gl_PointCoord - vec2(0.5);
@@ -64,7 +88,8 @@ const PARTICLE_FRAGMENT_SHADER = `
 
     float core = smoothstep(0.5, 0.05, dist);
     float halo = pow(core, 1.7);
-    gl_FragColor = vec4(vColor, halo * vAlpha);
+    vec3 highlightCol = mix(vColor, vec3(0.22, 0.74, 0.97), clamp(vHoverGlow * 0.85, 0.0, 0.85));
+    gl_FragColor = vec4(highlightCol, halo * min(1.0, vAlpha + vHoverGlow * 0.35));
   }
 `;
 
@@ -82,14 +107,19 @@ export class PortfolioStage {
     this.theme = 'dark';
     this.activeChapter = 'systems';
     this.focusedItem = null;
-    this.autoOrbit = true;
     this.morphProgress = 1;
     this.frameCount = 0;
     this.lastFpsCheck = performance.now();
 
     this.motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
     this.reducedMotion = Boolean(this.motionQuery?.matches);
+    this.ambientMotion = !this.reducedMotion;
+
     this.pointer = new THREE.Vector2(0, 0);
+    this.raycaster = new THREE.Raycaster();
+    this.hitPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+    this.pointerWorld = new THREE.Vector3(999, 999, 0);
+    this.pointerActive = 0;
 
     if (!this.checkWebGL()) {
       this.callbacks.onFallback?.('WebGL is unavailable in this browser context.');
@@ -146,15 +176,15 @@ export class PortfolioStage {
     this.controls.enableZoom = false;
     this.controls.minPolarAngle = Math.PI * 0.22;
     this.controls.maxPolarAngle = Math.PI * 0.72;
-    this.controls.autoRotate = !this.reducedMotion && this.autoOrbit;
-    this.controls.autoRotateSpeed = 0.48;
+    this.controls.autoRotate = !this.reducedMotion && this.ambientMotion;
+    this.controls.autoRotateSpeed = 0.45;
     this.controls.target.set(...CHAPTER_CAMERA.systems.target);
 
     this.desiredCameraPos = new THREE.Vector3(...CHAPTER_CAMERA.systems.pos);
     this.desiredTargetPos = new THREE.Vector3(...CHAPTER_CAMERA.systems.target);
     this.cameraLerping = false;
 
-    this.particleCount = width < 720 ? 1850 : 3200;
+    this.particleCount = width < 720 ? 1900 : 3400;
     this.geometry = new THREE.BufferGeometry();
 
     this.positions = new Float32Array(this.particleCount * 3);
@@ -194,17 +224,22 @@ export class PortfolioStage {
       uniforms: {
         uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
         uTime: { value: 0 },
-        uReducedMotion: { value: this.reducedMotion ? 1.0 : 0.0 }
+        uReducedMotion: { value: this.reducedMotion ? 1.0 : 0.0 },
+        uAmbientMotion: { value: this.ambientMotion ? 1.0 : 0.0 },
+        uScrubPhase: { value: 0.0 },
+        uPointerWorld: { value: new THREE.Vector3(999, 999, 0) },
+        uPointerActive: { value: 0.0 },
+        uRepelRadius: { value: 1.7 },
+        uRepelStrength: { value: 0.65 }
       }
     });
 
     this.points = new THREE.Points(this.geometry, this.material);
     this.scene.add(this.points);
 
-    // Subtle geometric spatial grid helper (opacity adjusted cleanly by theme)
     this.haloRing = new THREE.Mesh(
       new THREE.TorusGeometry(3.45, 0.009, 12, 128),
-      new THREE.MeshBasicMaterial({ color: '#38BDF8', transparent: true, opacity: 0.22 })
+      new THREE.MeshBasicMaterial({ color: '#38BDF8', transparent: true, opacity: 0.24 })
     );
     this.haloRing.rotation.x = Math.PI * 0.42;
     this.scene.add(this.haloRing);
@@ -227,7 +262,7 @@ export class PortfolioStage {
     const cLeaf = new THREE.Color('#4ADE80');
     const cSlate = new THREE.Color('#7DD3FC');
 
-    // 1. Systems & Accessibility Core (geodesic sphere + Peak Design matrix rings)
+    // Act I — Signal & Shield (Scanline grid + Contrast/Focus Geodesic Shield)
     {
       const b = this.chapterBuffers.systems;
       for (let i = 0; i < N; i++) {
@@ -238,38 +273,39 @@ export class PortfolioStage {
         let sz = 2.6;
         let al = 0.85;
 
-        if (i < N * 0.52) {
-          // Precision geodesic accessible sphere + inner focal shell
-          const phi = Math.acos(1 - 2 * ((i + 0.5) / (N * 0.52)));
+        if (i < N * 0.46) {
+          // Precision geodesic accessible core & protective focus ring
+          const phi = Math.acos(1 - 2 * ((i + 0.5) / (N * 0.46)));
           const theta = Math.PI * (1 + Math.sqrt(5)) * i;
-          const r = i % 5 === 0 ? 1.15 : 2.35;
-          x = r * Math.sin(phi) * Math.cos(theta) + 1.1;
-          y = r * Math.cos(phi) * 0.92;
+          const r = i % 4 === 0 ? 1.12 : 2.15;
+          x = r * Math.sin(phi) * Math.cos(theta) + 1.15;
+          y = r * Math.cos(phi) * 0.94;
           z = r * Math.sin(phi) * Math.sin(theta);
-          col = i % 5 === 0 ? cCyan : cIce;
-          sz = i % 7 === 0 ? 4.2 : 2.5;
-          al = i % 5 === 0 ? 0.95 : 0.78;
-        } else if (i < N * 0.8) {
-          // Orthogonal Peak Design System token planes
-          const gridIdx = i - Math.floor(N * 0.52);
-          const colIdx = gridIdx % 20;
-          const rowIdx = Math.floor(gridIdx / 20) % 14;
-          x = (colIdx - 9.5) * 0.48 + 0.4;
-          y = (rowIdx - 6.5) * 0.36;
-          z = -2.1 + Math.sin(colIdx * 0.4) * 0.35;
-          col = gridIdx % 4 === 0 ? cCyan : cSlate;
-          sz = 2.2;
-          al = 0.52;
+          col = i % 4 === 0 ? cCyan : cIce;
+          sz = i % 7 === 0 ? 4.3 : 2.55;
+          al = i % 4 === 0 ? 0.96 : 0.78;
+        } else if (i < N * 0.84) {
+          // Crisp horizontal scanline probe grid (hover/drag tests contrast & focus rings)
+          const idx = i - Math.floor(N * 0.46);
+          const scanRows = 18;
+          const row = idx % scanRows;
+          const along = seededRandom(idx * 2.13);
+          x = (along - 0.5) * 9.8 + 0.45;
+          y = (row / (scanRows - 1) - 0.5) * 4.8;
+          z = -1.6 + Math.sin(x * 0.55) * 0.25;
+          col = row % 3 === 0 ? cCyan : cSlate;
+          sz = row % 3 === 0 ? 2.6 : 1.95;
+          al = 0.58;
         } else {
-          // Concentric VoiceOver focus ring halo
+          // Dual WCAG focus rings
           const angle = u * Math.PI * 2;
-          const radius = 3.2 + (v - 0.5) * 0.25;
-          x = Math.cos(angle) * radius + 1.1;
-          y = Math.sin(angle) * 0.65;
+          const radius = 3.15 + (v - 0.5) * 0.22;
+          x = Math.cos(angle) * radius + 1.15;
+          y = Math.sin(angle) * 0.62;
           z = Math.sin(angle) * radius;
-          col = u > 0.7 ? cAmber : cCyan;
-          sz = 3.4;
-          al = 0.88;
+          col = u > 0.75 ? cAmber : cCyan;
+          sz = 3.5;
+          al = 0.9;
         }
 
         b.pos[i * 3] = x;
@@ -283,7 +319,7 @@ export class PortfolioStage {
       }
     }
 
-    // 2. Extensions & App Pipeline (11 distinct mapped 3D clusters + connecting telemetry filaments)
+    // Act II — The Build Constellation (2 Extensions + 5 Apps + 4 Lab Nodes)
     {
       const b = this.chapterBuffers.pipeline;
       const clusterCount = CLUSTER_CENTERS.length;
@@ -309,7 +345,6 @@ export class PortfolioStage {
           sz = w > 0.85 ? 4.4 : 2.9;
           al = 0.88;
         } else {
-          // Delicate telemetry filaments tying clusters together
           this.particleClusters[i] = -1;
           const cid = i % clusterCount;
           const nextCid = (cid + 1) % clusterCount;
@@ -321,7 +356,7 @@ export class PortfolioStage {
           z = THREE.MathUtils.lerp(cA[2], cB[2], t) + (w - 0.5) * 0.14;
           col = cSlate;
           sz = 1.9;
-          al = 0.4;
+          al = 0.42;
         }
 
         b.pos[i * 3] = x;
@@ -335,7 +370,7 @@ export class PortfolioStage {
       }
     }
 
-    // 3. AI Video & Audio Lab (Dual harmonic audio spectrum + stacked frame cards)
+    // Act III — Frame & Frequency (AI Video & Sound Ribbon + Frame Stacks)
     {
       const b = this.chapterBuffers.videolab;
       for (let i = 0; i < N; i++) {
@@ -344,7 +379,6 @@ export class PortfolioStage {
         let x, y, z, col, sz, al;
 
         if (i < N * 0.65) {
-          // Dual waveform ribbons (EN/KN Suno Audio + Voiceover)
           const t = (i / (N * 0.65)) * 10.6 - 5.3;
           const lane = i % 3;
           const amp = 1.25 * Math.exp(-t * t * 0.08);
@@ -355,7 +389,6 @@ export class PortfolioStage {
           sz = 3.1;
           al = 0.9;
         } else {
-          // 4 Stacked Video Frame Planes (YouTube / Excalidraw / Clueso timelines)
           const local = i - Math.floor(N * 0.65);
           const stack = local % 4;
           x = (u - 0.5) * 3.4 + (stack - 1.5) * 1.45;
@@ -377,10 +410,10 @@ export class PortfolioStage {
       }
     }
 
-    // 4. Grounded Engineering & Orchard (65 Mango Trees on 4 Acres + Drip Lattice + Terracotta Contours)
+    // Act IV — Former Rabbit to Rooted Systems (Terracotta Contours + 65 Mango Trees + Drip Grid)
     {
       const b = this.chapterBuffers.orchard;
-      const treeTotal = 65; // Nimmakayalahalli 65 mango trees
+      const treeTotal = 65;
       for (let i = 0; i < N; i++) {
         const u = seededRandom(i * 3.7 + 31);
         const v = seededRandom(i * 8.1 + 43);
@@ -388,7 +421,6 @@ export class PortfolioStage {
         let x, y, z, col, sz, al;
 
         if (i < N * 0.48) {
-          // 65 disciplined mango tree canopies across an 8x8 + 1 grid
           const treeIdx = i % treeTotal;
           const row = Math.floor(treeIdx / 8);
           const colIdx = treeIdx % 8;
@@ -406,14 +438,13 @@ export class PortfolioStage {
           sz = 3.2;
           al = 0.88;
         } else {
-          // Warm terracotta & sandstone topographic contours + drip irrigation lines
           const gx = (u - 0.5) * 10.2;
           const gz = (v - 0.5) * 9.4;
           const contour = -1.4 + Math.sin(gx * 0.42) * 0.24 + Math.cos(gz * 0.35) * 0.2;
           x = gx;
           y = contour;
           z = gz;
-          const onDripLine = Math.abs((gz % 1.05)) < 0.09;
+          const onDripLine = Math.abs(gz % 1.05) < 0.09;
           col = onDripLine ? cCyan : u > 0.5 ? cTerra : cSand;
           sz = onDripLine ? 2.8 : 2.3;
           al = onDripLine ? 0.78 : 0.64;
@@ -444,13 +475,16 @@ export class PortfolioStage {
     this.targetSizes.set(buffer.size);
     this.targetAlphas.set(buffer.alpha);
 
-    // Highlight focused build cluster inside Pipeline or linked chapters
+    if (this.material) {
+      this.material.uniforms.uRepelStrength.value = chapterId === 'systems' ? 0.92 : 0.62;
+    }
+
     if (focusedItem && typeof focusedItem.clusterIndex === 'number' && chapterId === 'pipeline') {
       const targetCluster = focusedItem.clusterIndex;
       const highlight = new THREE.Color(focusedItem.accent || '#38BDF8');
       for (let i = 0; i < this.particleCount; i++) {
         if (this.particleClusters[i] === targetCluster) {
-          this.targetSizes[i] = buffer.size[i] * 1.65;
+          this.targetSizes[i] = buffer.size[i] * 1.68;
           this.targetAlphas[i] = 1.0;
           this.targetColors[i * 3] = highlight.r;
           this.targetColors[i * 3 + 1] = highlight.g;
@@ -461,14 +495,12 @@ export class PortfolioStage {
       }
     }
 
-    // Update halo ring accent & position
     const chapterMeta = (this.pipelineData.chapters || []).find((c) => c.id === chapterId);
     if (this.haloRing) {
       this.haloRing.material.color.set(chapterMeta?.accent || '#38BDF8');
       this.haloRing.visible = chapterId !== 'orchard';
     }
 
-    // Smooth camera focus
     if (focusedItem && typeof focusedItem.clusterIndex === 'number' && chapterId === 'pipeline') {
       const c = CLUSTER_CENTERS[focusedItem.clusterIndex] || [0, 0, 0];
       this.desiredTargetPos.set(c[0] * 0.65, c[1] * 0.55, c[2] * 0.4);
@@ -505,13 +537,14 @@ export class PortfolioStage {
   announceChange(chapterMeta, focusedItem) {
     if (!this.callbacks.onAnnounce) return;
     if (focusedItem) {
-      this.callbacks.onAnnounce(
-        `Focused build: ${focusedItem.name} (${focusedItem.status}). ${focusedItem.privacyPosture}`
-      );
+      const caption = focusedItem.hostCaption || `${focusedItem.name} (${focusedItem.status}). ${focusedItem.privacyPosture}`;
+      this.callbacks.onAnnounce(`Selected build: ${caption}`);
       return;
     }
     if (chapterMeta) {
-      this.callbacks.onAnnounce(chapterMeta.voiceOverSummary || `${chapterMeta.title}. ${chapterMeta.summary}`);
+      this.callbacks.onAnnounce(
+        chapterMeta.voiceOverSummary || `${chapterMeta.title}. ${chapterMeta.hostCaption || chapterMeta.summary}`
+      );
     }
   }
 
@@ -524,6 +557,11 @@ export class PortfolioStage {
     if (!item || !this.chapterBuffers) return;
     const chapter = item.group === 'extensions' || item.group === 'apps' ? 'pipeline' : item.chapter || 'videolab';
     this.applyChapterTargets(chapter, item, false);
+  }
+
+  scrubTimeline(progress01) {
+    if (!this.material) return;
+    this.material.uniforms.uScrubPhase.value = THREE.MathUtils.clamp(progress01, 0, 1);
   }
 
   setTheme(theme) {
@@ -542,10 +580,13 @@ export class PortfolioStage {
     this.renderOnce();
   }
 
-  setAutoOrbit(enabled) {
-    this.autoOrbit = Boolean(enabled);
+  setAmbientMotion(enabled) {
+    this.ambientMotion = Boolean(enabled);
+    if (this.material) {
+      this.material.uniforms.uAmbientMotion.value = !this.reducedMotion && this.ambientMotion ? 1.0 : 0.0;
+    }
     if (this.controls) {
-      this.controls.autoRotate = !this.reducedMotion && this.autoOrbit;
+      this.controls.autoRotate = !this.reducedMotion && this.ambientMotion;
     }
   }
 
@@ -571,11 +612,15 @@ export class PortfolioStage {
 
     this.onMotionChange = (e) => {
       this.reducedMotion = Boolean(e.matches);
-      if (this.material) this.material.uniforms.uReducedMotion.value = this.reducedMotion ? 1.0 : 0.0;
-      if (this.controls) this.controls.autoRotate = !this.reducedMotion && this.autoOrbit;
+      if (this.material) {
+        this.material.uniforms.uReducedMotion.value = this.reducedMotion ? 1.0 : 0.0;
+        this.material.uniforms.uAmbientMotion.value = !this.reducedMotion && this.ambientMotion ? 1.0 : 0.0;
+      }
+      if (this.controls) this.controls.autoRotate = !this.reducedMotion && this.ambientMotion;
       if (this.reducedMotion) {
         this.applyChapterTargets(this.activeChapter, this.focusedItem, true);
       }
+      this.callbacks.onMotionPolicyChange?.(this.reducedMotion);
     };
     this.motionQuery?.addEventListener?.('change', this.onMotionChange);
 
@@ -584,8 +629,23 @@ export class PortfolioStage {
       if (!rect.width || !rect.height) return;
       this.pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       this.pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      this.pointerActive = 1.0;
+
+      if (this.camera && this.material) {
+        this.raycaster.setFromCamera(this.pointer, this.camera);
+        if (this.raycaster.ray.intersectPlane(this.hitPlane, this.pointerWorld)) {
+          this.material.uniforms.uPointerWorld.value.copy(this.pointerWorld);
+          this.material.uniforms.uPointerActive.value = 1.0;
+        }
+      }
     };
+    this.onPointerLeave = () => {
+      this.pointerActive = 0.0;
+      if (this.material) this.material.uniforms.uPointerActive.value = 0.0;
+    };
+
     this.canvas.addEventListener('pointermove', this.onPointerMove);
+    this.canvas.addEventListener('pointerleave', this.onPointerLeave);
     this.canvas.addEventListener('pointerdown', () => {
       this.cameraLerping = false;
     });
@@ -610,12 +670,12 @@ export class PortfolioStage {
       this.lastFpsCheck = now;
     }
 
-    if (!this.reducedMotion && this.material) {
+    if (!this.reducedMotion && this.ambientMotion && this.material) {
       this.material.uniforms.uTime.value = now * 0.001;
     }
 
     if (this.morphProgress < 1) {
-      this.morphProgress = Math.min(1, this.morphProgress + 0.042);
+      this.morphProgress = Math.min(1, this.morphProgress + 0.045);
       const t = 1 - Math.pow(1 - this.morphProgress, 3);
       for (let i = 0; i < this.particleCount * 3; i++) {
         this.positions[i] = THREE.MathUtils.lerp(this.startPositions[i], this.targetPositions[i], t);
@@ -632,14 +692,14 @@ export class PortfolioStage {
     }
 
     if (this.cameraLerping) {
-      this.camera.position.lerp(this.desiredCameraPos, 0.065);
-      this.controls.target.lerp(this.desiredTargetPos, 0.08);
+      this.camera.position.lerp(this.desiredCameraPos, 0.068);
+      this.controls.target.lerp(this.desiredTargetPos, 0.085);
       if (this.camera.position.distanceTo(this.desiredCameraPos) < 0.05) {
         this.cameraLerping = false;
       }
     }
 
-    if (!this.reducedMotion && this.points) {
+    if (!this.reducedMotion && this.ambientMotion && this.points) {
       this.points.rotation.y += (this.pointer.x * 0.08 - this.points.rotation.y) * 0.03;
       this.points.rotation.x += (-this.pointer.y * 0.04 - this.points.rotation.x) * 0.03;
     }
@@ -653,6 +713,7 @@ export class PortfolioStage {
     window.removeEventListener('resize', this.onResize);
     this.motionQuery?.removeEventListener?.('change', this.onMotionChange);
     this.canvas?.removeEventListener('pointermove', this.onPointerMove);
+    this.canvas?.removeEventListener('pointerleave', this.onPointerLeave);
     this.controls?.dispose();
     this.geometry?.dispose();
     this.material?.dispose();
