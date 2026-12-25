@@ -11,6 +11,7 @@ import { BuildTelemetryBar } from './buildTelemetryBar.js';
 import { InspectorDrawer } from './inspectorDrawer.js';
 import { FlowHostGuide } from './flowHostGuide.js';
 import { StoryScrubber } from './storyScrubber.js';
+import { VRCorridorStage, VR_ROOMS } from './vrCorridorStage.js';
 import { CADLabViewer } from './cadViewer.js';
 import { analytics } from './analytics.js';
 
@@ -23,6 +24,7 @@ let telemetryBarInstance = null;
 let inspectorDrawerInstance = null;
 let flowHostInstance = null;
 let storyScrubberInstance = null;
+let vrCorridorInstance = null;
 let pipelineDataCache = null;
 let activeCaseStudyOpen = null;
 const THEME_KEY = 'vinod_portfolio_theme';
@@ -736,6 +738,97 @@ function initHeroStudio(pipeline) {
       { passive: true }
     );
   }
+
+  initVRRoomMode(pipeline, selectAndInspectBuild);
+}
+
+function initVRRoomMode(pipeline, onInspectPipeline) {
+  const toggleBtn = $('#vr-room-toggle-btn');
+  const overlay = $('#vr-room-overlay');
+  const canvas = $('#vr-corridor-canvas');
+  const nav = $('#vr-room-nav');
+  if (!toggleBtn || !overlay || !canvas) return;
+
+  const labelEl = toggleBtn.querySelector('.vr-switch-label');
+  const allBuilds = [...(pipeline?.extensions || []), ...(pipeline?.apps || []), ...(pipeline?.videoLab || [])];
+
+  if (nav) {
+    nav.innerHTML = VR_ROOMS.map(
+      (r, idx) => `
+      <button type="button" class="vr-room-pill${idx === 0 ? ' active' : ''}" data-room="${r.id}">
+        ${r.num} ${r.title.replace(/^Corridor [IV]+ · |^Pavilion [IV]+ · /, '')}
+      </button>
+    `
+    ).join('');
+
+    nav.addEventListener('click', (e) => {
+      const btn = e.target.closest('.vr-room-pill');
+      if (!btn || !vrCorridorInstance) return;
+      vrCorridorInstance.jumpToRoom(btn.dataset.room);
+    });
+  }
+
+  const updateRoomHUD = (room) => {
+    const numEl = $('#vr-room-num');
+    const titleEl = $('#vr-room-title');
+    const hostEl = $('#vr-host-caption');
+    if (numEl) numEl.textContent = `ROOM ${room.num} · ${room.subtitle.toUpperCase()}`;
+    if (titleEl) titleEl.textContent = room.title;
+    if (hostEl) hostEl.textContent = room.hostCaption;
+    $$('.vr-room-pill').forEach((p) => p.classList.toggle('active', p.dataset.room === room.id));
+    announceScene(`${room.title}. ${room.hostCaption}`);
+  };
+
+  const exitVR = () => {
+    if (overlay.hidden) return;
+    overlay.hidden = true;
+    document.body.style.overflow = '';
+    toggleBtn.setAttribute('aria-pressed', 'false');
+    if (labelEl) labelEl.textContent = 'VR Room: OFF';
+    vrCorridorInstance?.dispose();
+    vrCorridorInstance = null;
+    announceScene('Exited VR Corridor Mode back to portfolio view.');
+  };
+
+  const enterVR = () => {
+    overlay.hidden = false;
+    document.body.style.overflow = 'hidden';
+    toggleBtn.setAttribute('aria-pressed', 'true');
+    if (labelEl) labelEl.textContent = 'Exit VR Room';
+
+    vrCorridorInstance = new VRCorridorStage(
+      canvas,
+      { projects: PROJECTS, pipeline, profile: PROFILE },
+      {
+        onRoomChange: (room) => updateRoomHUD(room),
+        onRequestExit: () => {
+          if (!inspectorDrawerInstance?.el?.hidden || !$('#project-modal')?.hidden) return;
+          exitVR();
+        },
+        onExhibitSelect: (action) => {
+          if (action.type === 'project') {
+            openProjectModal(action.id);
+          } else if (action.type === 'pipeline') {
+            const found = allBuilds.find((b) => b.id === action.id);
+            if (found) onInspectPipeline?.(found, null, true);
+          } else if (action.type === 'room') {
+            vrCorridorInstance?.jumpToRoom(action.roomId);
+          } else if (action.type === 'layer') {
+            exitVR();
+            openInnerLayer(action.layer);
+          } else if (action.type === 'exit') {
+            exitVR();
+          }
+        }
+      }
+    );
+    analytics.recordEvent('vr_corridor_enter');
+  };
+
+  toggleBtn.addEventListener('click', () => {
+    if (overlay.hidden) enterVR();
+    else exitVR();
+  });
 }
 
 function hexToRgb(hex) {

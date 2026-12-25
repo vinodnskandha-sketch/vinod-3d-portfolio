@@ -419,6 +419,48 @@
     </div>
   </footer>
 
+  <!-- CORNER VR SPACE SWITCH (KEEPS REGULAR SCROLL PORTFOLIO DEFAULT) -->
+  <button
+    type="button"
+    class="vr-corner-switch"
+    id="vr-room-toggle-btn"
+    aria-pressed="false"
+    aria-label="Enter Interactive 3D VR Corridor Mode"
+    title="Switch into walkable 3D VR Rooms & Corridors"
+  >
+    <span class="vr-switch-dot" aria-hidden="true"></span>
+    <span class="vr-switch-label">VR Room: OFF</span>
+  </button>
+
+  <!-- INTERACTIVE VR CORRIDOR & ROOM EXPERIENCE (ACTIVATED VIA CORNER SWITCH) -->
+  <section
+    class="vr-room-overlay"
+    id="vr-room-overlay"
+    hidden
+    aria-label="Interactive VR Portfolio Corridors"
+  >
+    <canvas id="vr-corridor-canvas" aria-label="Walkable 3D VR Gallery Corridor"></canvas>
+
+    <div class="vr-hud-top">
+      <div class="vr-room-card">
+        <span class="vr-room-eyebrow" id="vr-room-num">ROOM 00 · ARRIVAL ROTUNDA</span>
+        <h2 class="vr-room-title" id="vr-room-title">Home Atrium</h2>
+        <p class="vr-room-host-line" id="vr-host-caption">
+          Welcome to Vinod’s VR Studio. Walk forward with W/Arrow keys, drag to look, or click any gallery exhibit.
+        </p>
+      </div>
+      <div class="vr-controls-hint" aria-hidden="true">
+        <span>Drag to Look</span>
+        <span>·</span>
+        <span>W / A / S / D or Scroll to Walk</span>
+        <span>·</span>
+        <span>Click Frame to Inspect</span>
+      </div>
+    </div>
+
+    <nav class="vr-room-nav" id="vr-room-nav" aria-label="Corridor Room Teleport"></nav>
+  </section>
+
   <!-- QUICK INSPECTOR SIDE PANEL (NON-MODAL, KEEPS 3D STAGE LIVE) -->
   <aside class="inspector-drawer-panel" id="inspector-drawer" hidden role="complementary" aria-labelledby="inspector-drawer-title">
     <div class="inspector-drawer-header">
