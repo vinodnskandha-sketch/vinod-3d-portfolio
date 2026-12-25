@@ -441,20 +441,37 @@
   >
     <canvas id="vr-corridor-canvas" aria-label="Walkable 3D VR Gallery Corridor"></canvas>
 
+    <!-- Floating Cursor Spatial Reticle Tooltip -->
+    <div class="vr-hover-label" id="vr-hover-label" hidden role="status" aria-hidden="true"></div>
+
     <div class="vr-hud-top">
       <div class="vr-room-card">
         <span class="vr-room-eyebrow" id="vr-room-num">ROOM 00 · ARRIVAL ROTUNDA</span>
         <h2 class="vr-room-title" id="vr-room-title">Home Atrium</h2>
         <p class="vr-room-host-line" id="vr-host-caption">
-          Welcome to Vinod’s VR Studio. Walk forward with W/Arrow keys, drag to look, or click any gallery exhibit.
+          Welcome to Vinod’s VR Studio. Drag to look, click glowing sculptures, or hover any frame to inspect.
         </p>
       </div>
-      <div class="vr-controls-hint" aria-hidden="true">
-        <span>Drag to Look</span>
-        <span>·</span>
-        <span>W / A / S / D or Scroll to Walk</span>
-        <span>·</span>
-        <span>Click Frame to Inspect</span>
+
+      <div class="vr-radar-cluster">
+        <div class="vr-radar" id="vr-radar" aria-label="Corridor Spatial Mini-Map">
+          <div class="vr-radar-track">
+            <span class="vr-radar-line" aria-hidden="true"></span>
+            <span class="vr-radar-dot" id="vr-radar-dot" aria-hidden="true"></span>
+            <button type="button" class="vr-radar-node active" data-room="atrium" title="00 Atrium">00</button>
+            <button type="button" class="vr-radar-node" data-room="enterprise" title="01 Enterprise UX">01</button>
+            <button type="button" class="vr-radar-node" data-room="pipeline" title="02 AI & Apps">02</button>
+            <button type="button" class="vr-radar-node" data-room="spatial" title="03 VR, CAD & Media">03</button>
+            <button type="button" class="vr-radar-node" data-room="aboutme" title="04 About Me">04</button>
+          </div>
+          <div class="vr-walk-buttons">
+            <button type="button" class="vr-step-btn" id="vr-step-fwd-btn" aria-label="Walk forward down corridor">↑ Walk</button>
+            <button type="button" class="vr-step-btn" id="vr-step-back-btn" aria-label="Step back in corridor">↓ Back</button>
+          </div>
+        </div>
+        <div class="vr-controls-hint" aria-hidden="true">
+          <span>Drag to Look · Click Sculptures or Exhibits · W/A/S/D or Wheel</span>
+        </div>
       </div>
     </div>
 

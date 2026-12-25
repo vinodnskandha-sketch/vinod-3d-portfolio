@@ -3040,6 +3040,126 @@ body.inspector-open .flow-host-guide {
   color: #ffffff;
 }
 
+.vr-hover-label {
+  position: fixed;
+  z-index: 195;
+  pointer-events: none;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: rgba(11, 13, 16, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #F3F5F7;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
+  transform: translate(14px, -28px);
+}
+
+.vr-hover-label[hidden] {
+  display: none;
+}
+
+.vr-radar-cluster {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.vr-radar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  background: rgba(11, 13, 16, 0.8);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.vr-radar-track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 4px;
+}
+
+.vr-radar-line {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 50%;
+  height: 2px;
+  background: rgba(148, 163, 184, 0.25);
+  transform: translateY(-50%);
+  z-index: 0;
+}
+
+.vr-radar-dot {
+  position: absolute;
+  top: 50%;
+  left: 6%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 10px var(--cyan);
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.vr-radar-node {
+  position: relative;
+  z-index: 1;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: #0d121a;
+  color: #b8c4d9;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+}
+
+.vr-radar-node.active {
+  border-color: var(--cyan);
+  color: #ffffff;
+  background: rgba(56, 189, 248, 0.26);
+}
+
+.vr-walk-buttons {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 6px;
+  border-left: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.vr-step-btn {
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: rgba(255, 255, 255, 0.05);
+  color: #F3F5F7;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  padding: 4px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.vr-step-btn:hover {
+  border-color: var(--cyan);
+  background: rgba(56, 189, 248, 0.16);
+}
+
 @media (max-width: 720px) {
   .vr-room-nav {
     left: 12px;

@@ -775,13 +775,27 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
     if (numEl) numEl.textContent = `ROOM ${room.num} · ${room.subtitle.toUpperCase()}`;
     if (titleEl) titleEl.textContent = room.title;
     if (hostEl) hostEl.textContent = room.hostCaption;
-    $$('.vr-room-pill').forEach((p) => p.classList.toggle('active', p.dataset.room === room.id));
+    $$('.vr-room-pill, .vr-radar-node').forEach((p) => p.classList.toggle('active', p.dataset.room === room.id));
     announceScene(`${room.title}. ${room.hostCaption}`);
   };
+
+  $('#vr-radar')?.addEventListener('click', (e) => {
+    const node = e.target.closest('.vr-radar-node');
+    if (node && vrCorridorInstance) {
+      vrCorridorInstance.jumpToRoom(node.dataset.room);
+      return;
+    }
+    if (e.target.closest('#vr-step-fwd-btn')) vrCorridorInstance?.nudgeStep(-4.2);
+    if (e.target.closest('#vr-step-back-btn')) vrCorridorInstance?.nudgeStep(4.2);
+  });
+
+  const hoverLabelEl = $('#vr-hover-label');
+  const radarDotEl = $('#vr-radar-dot');
 
   const exitVR = () => {
     if (overlay.hidden) return;
     overlay.hidden = true;
+    if (hoverLabelEl) hoverLabelEl.hidden = true;
     document.body.style.overflow = '';
     toggleBtn.setAttribute('aria-pressed', 'false');
     if (labelEl) labelEl.textContent = 'VR Room: OFF';
@@ -801,6 +815,27 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
       { projects: PROJECTS, pipeline, profile: PROFILE },
       {
         onRoomChange: (room) => updateRoomHUD(room),
+        onSculpturePulse: (msg) => {
+          const hostEl = $('#vr-host-caption');
+          if (hostEl) hostEl.textContent = msg;
+          announceScene(msg);
+        },
+        onHoverChange: (info) => {
+          if (!hoverLabelEl) return;
+          if (!info) {
+            hoverLabelEl.hidden = true;
+            return;
+          }
+          hoverLabelEl.textContent = info.label;
+          hoverLabelEl.style.left = `${Math.min(window.innerWidth - 240, Math.max(12, info.x))}px`;
+          hoverLabelEl.style.top = `${Math.max(40, info.y)}px`;
+          hoverLabelEl.hidden = false;
+        },
+        onPositionUpdate: ({ z }) => {
+          if (!radarDotEl) return;
+          const pct = Math.min(94, Math.max(6, ((6.0 - z) / 65.0) * 88 + 6));
+          radarDotEl.style.left = `${pct.toFixed(1)}%`;
+        },
         onRequestExit: () => {
           if (!inspectorDrawerInstance?.el?.hidden || !$('#project-modal')?.hidden) return;
           exitVR();
