@@ -613,12 +613,10 @@ export const CREDENTIALS = {
 };
 
 /**
- * External Cloud Analytics Configuration (Free Static-Site Friendly)
- * Add your ID below after publishing to GitHub Pages to aggregate global visitor stats:
- * - ga4MeasurementId: Google Analytics 4 ID (e.g. "G-XXXXXXXXXX")
- * - goatcounterCode: GoatCounter site code (e.g. "vinodnskandha" for vinodnskandha.goatcounter.com)
+ * Local-First Telemetry Posture (Zero External Trackers)
  */
 export const ANALYTICS_CONFIG = {
-  ga4MeasurementId: "G-B1PT6H97TH",
-  goatcounterCode: ""
+  ga4MeasurementId: "",
+  goatcounterCode: "",
+  localFirstOnly: true
 };

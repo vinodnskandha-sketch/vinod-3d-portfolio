@@ -1,0 +1,11 @@
+{
+  "name": "vinod-3d-portfolio",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Vinod N Dark Particle WebGL Portfolio with Integrated Build Telemetry Bar",
+  "scripts": {
+    "prebuild": "python3 scripts/sync-pipeline.py",
+    "build": "echo 'Static ES Module bundle ready for GitHub Pages (zero external bundler required).'",
+    "sync": "python3 scripts/sync-pipeline.py"
+  }
+}

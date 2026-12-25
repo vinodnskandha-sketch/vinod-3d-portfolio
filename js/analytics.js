@@ -204,29 +204,7 @@ class PortfolioAnalytics {
   }
 
   initExternalTrackers() {
-    const { ga4MeasurementId, goatcounterCode } = ANALYTICS_CONFIG;
-
-    if (ga4MeasurementId) {
-      const s = document.createElement('script');
-      s.async = true;
-      s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ga4MeasurementId)}`;
-      document.head.appendChild(s);
-
-      window.dataLayer = window.dataLayer || [];
-      window.gtag = function gtag() {
-        window.dataLayer.push(arguments);
-      };
-      window.gtag('js', new Date());
-      window.gtag('config', ga4MeasurementId, { anonymize_ip: true });
-    }
-
-    if (goatcounterCode) {
-      const gc = document.createElement('script');
-      gc.async = true;
-      gc.dataset.goatcounter = `https://${encodeURIComponent(goatcounterCode)}.goatcounter.com/count`;
-      gc.src = 'https://gc.zgo.at/count.js';
-      document.head.appendChild(gc);
-    }
+    // Intentionally empty: zero external analytics scripts or network beacons.
   }
 
   recordEvent(name, detail = {}) {
@@ -252,21 +230,6 @@ class PortfolioAnalytics {
     }
 
     this.saveStore();
-
-    if (typeof window.gtag === 'function') {
-      window.gtag('event', name, {
-        ...detail,
-        traffic_source: detail.traffic_source || this.attribution.trafficSource,
-        device_type: detail.device_type || this.deviceInfo.deviceType
-      });
-    }
-    if (window.goatcounter && typeof window.goatcounter.count === 'function') {
-      window.goatcounter.count({
-        path: `event/${name}/${detail.mode || detail.section || detail.id || 'action'}`,
-        title: name,
-        event: true
-      });
-    }
   }
 
   observeSections() {
@@ -309,11 +272,7 @@ class PortfolioAnalytics {
       topProject: topFromMap(this.store.projectCounts),
       topSource: topFromMap(this.store.sourceCounts),
       topDevice: topFromMap(this.store.deviceCounts),
-      externalStatus: ANALYTICS_CONFIG.ga4MeasurementId
-        ? `GA4 Active (${ANALYTICS_CONFIG.ga4MeasurementId})`
-        : ANALYTICS_CONFIG.goatcounterCode
-          ? `GoatCounter Active (${ANALYTICS_CONFIG.goatcounterCode})`
-          : 'Local Journey Logger Active (Add GA4 / GoatCounter ID for cloud aggregation)',
+      externalStatus: 'Local-First: ON (Zero External Analytics / Telemetry)',
       currentSession: this.currentSession,
       allSessionsCount: this.store.sessions.length,
       sectionCounts: this.store.sectionCounts,

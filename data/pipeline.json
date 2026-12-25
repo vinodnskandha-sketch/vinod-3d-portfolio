@@ -1,0 +1,331 @@
+{
+  "generatedAt": "2026-12-25T08:38:02Z",
+  "localFirst": true,
+  "externalTelemetry": false,
+  "extensions": [
+    {
+      "id": "pqc-alert",
+      "group": "extensions",
+      "name": "PQC Alert",
+      "shortLabel": "PQC Alert",
+      "status": "Live \u00b7 Chrome Web Store",
+      "sourceMode": "store-placeholder",
+      "version": "MV3",
+      "summary": "Manifest V3 Chrome extension alerting users on quantum-vulnerable key exchange handshakes in real time.",
+      "stack": [
+        "Chrome Manifest V3",
+        "Service Worker",
+        "TLS / PQC Inspector",
+        "Local Popup UI"
+      ],
+      "privacyPosture": "100% client-side inspection; zero telemetry, zero remote logging.",
+      "toggleNote": "ON/OFF Note: Popup Master Toggle pauses inspection per active tab without disabling the extension.",
+      "thumbnail": "./assets/pipeline/calm_companion.jpg",
+      "clusterIndex": 0,
+      "accent": "#38BDF8",
+      "chapter": "pipeline"
+    },
+    {
+      "id": "leanprompt",
+      "group": "extensions",
+      "name": "LeanPrompt",
+      "shortLabel": "LeanPrompt",
+      "status": "In Progress \u00b7 Local Build",
+      "sourceMode": "store-placeholder",
+      "version": "MV3 Dev",
+      "summary": "Local prompt & token trimmer reducing verbose LLM context noise before submission (paired with Calm Companion v3.2.0 local MV3 patterns).",
+      "stack": [
+        "Chrome Manifest V3",
+        "Client Tokenizer",
+        "DOM Composer Hook",
+        "Local Storage"
+      ],
+      "privacyPosture": "Strictly local-first: zero prompt text leaves the browser or hits third-party servers.",
+      "toggleNote": "ON/OFF Note: Inline pill toggle switches compression ON/OFF with 1-click Undo to restore original prompt.",
+      "thumbnail": "./assets/pipeline/calm_companion.jpg",
+      "clusterIndex": 1,
+      "accent": "#7DD3FC",
+      "chapter": "pipeline"
+    }
+  ],
+  "apps": [
+    {
+      "id": "unplug-me",
+      "group": "apps",
+      "name": "Unplug Me",
+      "shortLabel": "Unplug Me",
+      "status": "Closed Testing \u00b7 Android",
+      "sourceMode": "workspace-verified",
+      "version": "Android 16 (API 36)",
+      "summary": "Minimalist digital detox companion built with Capacitor, procedural SVG focus mandalas, and synthesized Web Audio breathing cues.",
+      "stack": [
+        "Capacitor",
+        "Vite",
+        "Android 16 (API 36)",
+        "Web Audio API",
+        "Procedural SVG"
+      ],
+      "privacyPosture": "Ad-free and tracker-free; offline focus timers with minimal Android permissions (Vibrate, Network State).",
+      "toggleNote": "ON/OFF Note: Audio breathing chime and haptic pulse are independently toggleable inside Focus Mode.",
+      "thumbnail": "./assets/pipeline/unplug_me.jpg",
+      "clusterIndex": 2,
+      "accent": "#38BDF8",
+      "chapter": "pipeline"
+    },
+    {
+      "id": "ipad-class-studio",
+      "group": "apps",
+      "name": "iPad Class Studio",
+      "shortLabel": "iPad Class Studio",
+      "status": "Active \u00b7 macOS Studio",
+      "sourceMode": "workspace-verified",
+      "version": "macOS + YouTube v3",
+      "summary": "Excalidraw & iPad whiteboard-to-video rig with CoreMediaIO USB capture, Luma PiP keying, and automated Private-Draft lecture uploads (Chemistry Simplified stitcher)",
+      "stack": [
+        "SwiftUI",
+        "CoreMediaIO USB",
+        "AVFoundation",
+        "Python",
+        "YouTube Data API v3"
+      ],
+      "privacyPosture": "Private-Draft upload workflow with local OAuth token boundary; zero viewer analytics stored.",
+      "toggleNote": "ON/OFF Note: Hardware camera PiP and auto intro/outro stitching toggle per recording profile.",
+      "thumbnail": "./assets/pipeline/yt_pipeline.jpg",
+      "clusterIndex": 3,
+      "accent": "#F59E0B",
+      "chapter": "pipeline"
+    },
+    {
+      "id": "zerodha-ai-lab",
+      "group": "apps",
+      "name": "zerodha-ai-lab",
+      "shortLabel": "zerodha-ai-lab",
+      "status": "Active \u00b7 Local Quant Lab",
+      "sourceMode": "workspace-verified",
+      "version": "Python 3 \u00b7 Local Cockpit",
+      "summary": "Local systematic equities research lab pairing a 2-state GaussianHMM regime gate, triple-barrier labeling, and calibrated LightGBM scoring.",
+      "stack": [
+        "Python",
+        "GaussianHMM",
+        "Triple-Barrier Labeling",
+        "Calibrated LightGBM",
+        "HTML Cockpit (:8501)"
+      ],
+      "privacyPosture": "100% local workstation execution with hard capital-floor kill-switch and redacted credential boundaries.",
+      "toggleNote": "ON/OFF Note: Dry-Run Paper Gate stays ON by default; live execution stays gated behind manual confirmation.",
+      "thumbnail": "./assets/images/cover_analytics_cms.svg",
+      "clusterIndex": 4,
+      "accent": "#34D399",
+      "chapter": "pipeline"
+    },
+    {
+      "id": "veilguard",
+      "group": "apps",
+      "name": "VeilGuard",
+      "shortLabel": "VeilGuard",
+      "status": "APK Built \u00b7 Android",
+      "sourceMode": "workspace-verified",
+      "version": "Kotlin \u00b7 Material 3",
+      "summary": "On-device Android app-permission auditor inspecting declared PackageManager risks cleanly without cloud uploads.",
+      "stack": [
+        "Kotlin",
+        "Jetpack Compose",
+        "PackageManager Audit",
+        "On-Device Storage"
+      ],
+      "privacyPosture": "100% on-device inspection; zero package lists leave the phone, zero ads or third-party SDKs.",
+      "toggleNote": "ON/OFF Note: High-risk permission filter toggles locally between Camera/Mic, Location, and Background listeners.",
+      "thumbnail": "./assets/pipeline/veilguard.jpg",
+      "clusterIndex": 5,
+      "accent": "#818CF8",
+      "chapter": "pipeline"
+    },
+    {
+      "id": "zip-daily-puzzle",
+      "group": "apps",
+      "name": "Zip \u2014 Daily Puzzle",
+      "shortLabel": "Zip Puzzle",
+      "status": "Play Store Kit \u00b7 Android + PWA",
+      "sourceMode": "workspace-verified",
+      "version": "Android + PWA",
+      "summary": "Ad-free Hamiltonian-path daily logic puzzle alongside PlayFirst and CompatibilityX in the ADFreeDeveloper 5-app portfolio.",
+      "stack": [
+        "TypeScript",
+        "Capacitor",
+        "Deterministic Grid Solver",
+        "Offline PWA"
+      ],
+      "privacyPosture": "Zero ads, zero behavioral telemetry, deterministic local daily seed.",
+      "toggleNote": "ON/OFF Note: Daily streak memory and subtle haptics can be switched ON/OFF in Settings.",
+      "thumbnail": "./assets/pipeline/zip_puzzle.jpg",
+      "clusterIndex": 6,
+      "accent": "#FBBF24",
+      "chapter": "pipeline"
+    }
+  ],
+  "videoLab": [
+    {
+      "id": "python-youtube-api",
+      "group": "videolab",
+      "name": "Python + YouTube API",
+      "shortLabel": "Python + YouTube API",
+      "status": "Production \u00b7 Local Daemons",
+      "sourceMode": "workspace-verified",
+      "version": "Data API v3 + FFmpeg",
+      "summary": "Automated multi-channel pipelines powering Chemistry Simplified, Global Shift Daily, Gita Global, and YT Auto Pipeline.",
+      "stack": [
+        "Python",
+        "YouTube Data API v3",
+        "FFmpeg",
+        "Whisper / TTS",
+        "launchd"
+      ],
+      "privacyPosture": "Runs locally on MacBook workstation; uploads strictly as Private Drafts for human editorial review.",
+      "toggleNote": "ON/OFF Note: Dry-run render toggle outputs local MP4 + subtitles without touching YouTube quotas.",
+      "thumbnail": "./assets/pipeline/yt_pipeline.jpg",
+      "clusterIndex": 7,
+      "accent": "#38BDF8",
+      "chapter": "videolab"
+    },
+    {
+      "id": "premiere-ae-clueso",
+      "group": "videolab",
+      "name": "Premiere / AE / Clueso",
+      "shortLabel": "Premiere / AE / Clueso",
+      "status": "Production \u00b7 Enablement Studio",
+      "sourceMode": "workspace-verified",
+      "version": "100+ Release Assets",
+      "summary": "Release-scale product walkthroughs, motion systems, and interactive guided walkthroughs across banking and federal platforms.",
+      "stack": [
+        "Premiere Pro",
+        "After Effects",
+        "Clueso",
+        "FFmpeg LUTs",
+        "Captions / A11y"
+      ],
+      "privacyPosture": "Clean redacted demo sandboxes with zero customer PII in recorded walkthrough frames.",
+      "toggleNote": "ON/OFF Note: Dual caption tracks & audio-described transcript layer toggled per release bundle.",
+      "thumbnail": "./assets/images/cover_adp_compliance.svg",
+      "clusterIndex": 8,
+      "accent": "#F59E0B",
+      "chapter": "videolab"
+    },
+    {
+      "id": "figma-make",
+      "group": "videolab",
+      "name": "Figma Make",
+      "shortLabel": "Figma Make",
+      "status": "Active \u00b7 Design-to-Code",
+      "sourceMode": "workspace-verified",
+      "version": "Peak Design System",
+      "summary": "Prompt-driven interactive UI generation and tokenized Figma Make workflows bridging UX architecture directly to semantic code.",
+      "stack": [
+        "Figma Make",
+        "Peak Design System",
+        "WCAG 2.1 AA Tokens",
+        "React / Web Standards"
+      ],
+      "privacyPosture": "Synthetic placeholder fixtures only; client design systems stay cleanly isolated.",
+      "toggleNote": "ON/OFF Note: Token contrast guard validates AA >= 4.5:1 luminance before component export.",
+      "thumbnail": "./assets/images/cover_a11y_lending.svg",
+      "clusterIndex": 9,
+      "accent": "#60A5FA",
+      "chapter": "systems"
+    },
+    {
+      "id": "suno-ai-en-kn",
+      "group": "videolab",
+      "name": "Suno AI (EN/KN)",
+      "shortLabel": "Suno AI (EN/KN)",
+      "status": "Experimental \u00b7 Audio Lab",
+      "sourceMode": "workspace-verified",
+      "version": "English + Kannada",
+      "summary": "Bilingual English & Kannada generative stems and tanpura drones layered into meditative shorts and visual storytelling.",
+      "stack": [
+        "Suno AI",
+        "EN / KN Phonetic Prompts",
+        "FFmpeg Audio Ducking",
+        "Procedural Visuals"
+      ],
+      "privacyPosture": "Local audio mastering & FFmpeg mixing; zero external listener tracking.",
+      "toggleNote": "ON/OFF Note: Voiceover ducking envelope (-14 dB) toggles cleanly over background stems.",
+      "thumbnail": "./assets/pipeline/gita_pipeline.jpg",
+      "clusterIndex": 10,
+      "accent": "#FB923C",
+      "chapter": "videolab"
+    }
+  ],
+  "chapters": [
+    {
+      "id": "systems",
+      "index": "01",
+      "title": "Systems & Accessibility Core",
+      "kicker": "STGI Senior UX Specialist \u00b7 UX since 2008",
+      "summary": "WCAG 2.1 AA, Section 508, and ADA audits tested with Apple VoiceOver in Chrome across USDA, DOD, Perkins, and ProsperUS Borrower \u2014 anchored by the Peak Design System and Figma Make.",
+      "voiceOverSummary": "Chapter 1: Systems and Accessibility Core. Featuring STGI Senior UX work, WCAG 2.1 AA and Section 508 audits with Apple VoiceOver in Chrome across USDA, DOD, Perkins, and ProsperUS Borrower.",
+      "tags": [
+        "WCAG 2.1 AA / Section 508",
+        "Apple VoiceOver + Chrome",
+        "USDA \u00b7 DOD \u00b7 Perkins \u00b7 ProsperUS",
+        "Peak Design System"
+      ],
+      "accent": "#38BDF8"
+    },
+    {
+      "id": "pipeline",
+      "index": "02",
+      "title": "Extensions & App Pipeline",
+      "kicker": "2 Chrome Extensions \u00b7 5 Pipeline Apps",
+      "summary": "Synced directly from local Antigravity workspace builds: PQC Alert, LeanPrompt, Unplug Me, iPad Class Studio, zerodha-ai-lab, VeilGuard, and Zip Daily Puzzle.",
+      "voiceOverSummary": "Chapter 2: Extensions and App Pipeline. Seven interactive particle clusters mapped to PQC Alert, LeanPrompt, Unplug Me, iPad Class Studio, zerodha-ai-lab, VeilGuard, and Zip Daily Puzzle.",
+      "tags": [
+        "PQC Alert (Live MV3)",
+        "LeanPrompt",
+        "Unplug Me (Closed Test)",
+        "zerodha-ai-lab"
+      ],
+      "accent": "#7DD3FC"
+    },
+    {
+      "id": "videolab",
+      "index": "03",
+      "title": "AI Video & Audio Lab",
+      "kicker": "Automated Channels \u00b7 Motion & Music",
+      "summary": "Waveform & frame-stack architecture powering Chemistry Simplified, Global Shift Daily, Python + YouTube Data API v3, Premiere/AE/Clueso, Figma Make, and Suno AI (EN/KN).",
+      "voiceOverSummary": "Chapter 3: AI Video and Audio Lab. Particle waveforms representing Chemistry Simplified, Global Shift Daily, Python and YouTube Data API automation, Premiere, After Effects, Clueso, and Suno AI.",
+      "tags": [
+        "Chemistry Simplified",
+        "Global Shift Daily",
+        "FFmpeg / AE / Clueso",
+        "Suno AI (EN/KN)"
+      ],
+      "accent": "#F59E0B"
+    },
+    {
+      "id": "orchard",
+      "index": "04",
+      "title": "Grounded Engineering & Orchard",
+      "kicker": "Mechanical Roots \u00b7 4-Acre Nimmakayalahalli Orchard",
+      "summary": "CATIA V5 mechanical engineering and IIITDMJ Master's in Design discipline grounded by patient stewardship of a 4-acre orchard in Nimmakayalahalli \u2014 65 mango trees on tuned drip & fertigation.",
+      "voiceOverSummary": "Chapter 4: Grounded Engineering and Orchard. Warm sandstone particle terrain symbolizing CATIA V5 mechanical design roots and 65 mango trees under drip and fertigation discipline in Nimmakayalahalli.",
+      "tags": [
+        "B.E. Mechanical + M.Des",
+        "CATIA V5 & Spatial CAD",
+        "65 Mango Trees \u00b7 4 Acres",
+        "Drip & Fertigation"
+      ],
+      "accent": "#D97757"
+    }
+  ],
+  "workspaceNotes": {
+    "calmCompanion": {
+      "name": "Calm Companion",
+      "version": "3.2.0",
+      "present": true,
+      "thumbnail": "./assets/pipeline/calm_companion.jpg"
+    },
+    "playFirstThumbnail": "./assets/pipeline/playfirst.jpg",
+    "compatibilityXThumbnail": "./assets/pipeline/compatibilityx.jpg",
+    "mandirOsThumbnail": "./assets/pipeline/mandir_os.jpg"
+  }
+}

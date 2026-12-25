@@ -6,7 +6,9 @@ import {
   SKILLS_MATRIX,
   CREDENTIALS
 } from '../data/portfolio.js';
-import { HeroStudio3D } from './scene3d.js';
+import { PortfolioStage } from './portfolioStage.js';
+import { BuildTelemetryBar } from './buildTelemetryBar.js';
+import { InspectorDrawer } from './inspectorDrawer.js';
 import { CADLabViewer } from './cadViewer.js';
 import { analytics } from './analytics.js';
 
@@ -15,8 +17,127 @@ const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
 let cadViewerInstance = null;
 let heroStudioInstance = null;
+let telemetryBarInstance = null;
+let inspectorDrawerInstance = null;
+let pipelineDataCache = null;
 let activeCaseStudyOpen = null;
 const THEME_KEY = 'vinod_portfolio_theme';
+
+async function loadPipelineData() {
+  try {
+    const res = await fetch('./data/pipeline.json', { cache: 'no-cache' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  } catch {
+    return {
+      localFirst: true,
+      extensions: [],
+      apps: [],
+      videoLab: [],
+      chapters: []
+    };
+  }
+}
+
+function updateSceneHUD(chapterMeta, focusedItem = null) {
+  if (!chapterMeta) return;
+  const kickerEl = $('#hero-chapter-kicker');
+  const summaryEl = $('#hero-chapter-summary');
+  const modeTitleEl = $('#hud-mode-title');
+  const modeDescEl = $('#hud-mode-desc');
+
+  if (kickerEl) kickerEl.textContent = chapterMeta.kicker;
+  if (summaryEl) {
+    summaryEl.textContent = focusedItem
+      ? `${focusedItem.name} (${focusedItem.status}) — ${focusedItem.summary}`
+      : chapterMeta.summary;
+  }
+  if (modeTitleEl) {
+    modeTitleEl.textContent = `${chapterMeta.index} · ${chapterMeta.title}`;
+  }
+  if (modeDescEl) {
+    modeDescEl.textContent = focusedItem
+      ? `Focused 3D Cluster: ${focusedItem.name} · Drag canvas to orbit`
+      : 'Click any telemetry pill above to focus 3D cluster · Drag to orbit';
+  }
+
+  $$('.chapter-btn').forEach((btn) => {
+    const active = btn.dataset.chapter === chapterMeta.id;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-selected', String(active));
+  });
+
+  $$('.chapter-card').forEach((card) => {
+    card.classList.toggle('active', card.dataset.chapter === chapterMeta.id);
+  });
+}
+
+function announceScene(text) {
+  const region = $('#scene-live-region');
+  if (!region || !text) return;
+  region.textContent = '';
+  requestAnimationFrame(() => {
+    region.textContent = text;
+  });
+}
+
+function renderFallbackGrid(pipeline) {
+  const grid = $('#webgl-fallback-grid');
+  if (!grid) return;
+  const chapters = pipeline?.chapters || [];
+  grid.innerHTML = chapters
+    .map(
+      (ch) => `
+      <article class="fallback-card" style="border-top: 2px solid ${ch.accent || '#38BDF8'}">
+        <span class="chapter-index">${ch.index} · ${ch.kicker}</span>
+        <h3>${ch.title}</h3>
+        <p>${ch.summary}</p>
+      </article>
+    `
+    )
+    .join('');
+  grid.hidden = false;
+  const canvas = $('#hero-canvas');
+  if (canvas) canvas.hidden = true;
+}
+
+function initChapterDeck(pipeline) {
+  const grid = $('#chapters-grid');
+  if (!grid) return;
+  const chapters = pipeline?.chapters || [];
+  grid.innerHTML = chapters
+    .map(
+      (ch, idx) => `
+      <button
+        type="button"
+        class="chapter-card${idx === 0 ? ' active' : ''}"
+        data-chapter="${ch.id}"
+        style="--chapter-accent:${ch.accent || '#38BDF8'}"
+      >
+        <div>
+          <span class="chapter-index">CHAPTER ${ch.index} · ${ch.kicker}</span>
+          <h3>${ch.title}</h3>
+          <p>${ch.summary}</p>
+        </div>
+        <div class="tag-row">
+          ${(ch.tags || []).slice(0, 3).map((t) => `<span class="tag">${t}</span>`).join('')}
+        </div>
+      </button>
+    `
+    )
+    .join('');
+
+  grid.addEventListener('click', (e) => {
+    const card = e.target.closest('.chapter-card');
+    if (!card) return;
+    const chapterId = card.dataset.chapter;
+    const meta = chapters.find((c) => c.id === chapterId);
+    telemetryBarInstance?.setActive(null);
+    heroStudioInstance?.setChapter(chapterId);
+    if (meta) updateSceneHUD(meta, null);
+    window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+}
 
 function initHeroMetrics() {
   const container = $('#hero-metrics');
@@ -401,35 +522,62 @@ function initModalEvents() {
   });
 }
 
-function initHeroStudio() {
+function initHeroStudio(pipeline) {
+  pipelineDataCache = pipeline;
   const canvas = $('#hero-canvas');
-  if (!canvas) return;
+  const barRoot = $('#telemetry-bar');
+  const drawerEl = $('#inspector-drawer');
 
-  heroStudioInstance = new HeroStudio3D(canvas, {
-    onModeChange: (meta, modeKey) => {
-      const titleEl = $('#hud-mode-title');
-      const descEl = $('#hud-mode-desc');
-      if (titleEl) titleEl.textContent = meta.title;
-      if (descEl) descEl.textContent = 'Drag 3D scene to orbit · Switch modes below';
-      $$('.mode-btn').forEach((btn) => {
-        const active = btn.dataset.mode === modeKey;
-        btn.classList.toggle('active', active);
-        btn.setAttribute('aria-selected', String(active));
-      });
+  const chapters = pipeline?.chapters || [];
+  const getChapterMeta = (id) => chapters.find((c) => c.id === id) || chapters[0];
+
+  inspectorDrawerInstance = new InspectorDrawer(drawerEl, {
+    onFocusCluster: (item) => {
+      heroStudioInstance?.focusBuild(item);
+      const chapterId = item.group === 'extensions' || item.group === 'apps' ? 'pipeline' : item.chapter || 'videolab';
+      updateSceneHUD(getChapterMeta(chapterId), item);
     },
-    onFps: (fps) => {
-      const badge = $('#hud-fps');
-      if (badge) badge.textContent = `${fps} FPS`;
+    onClose: () => {
+      telemetryBarInstance?.setActive(null);
     }
   });
 
-  const studio = heroStudioInstance;
-  studio.setTheme(document.documentElement.dataset.theme || 'dark');
+  telemetryBarInstance = new BuildTelemetryBar(barRoot, pipeline, {
+    onSelectBuild: (item, triggerEl) => {
+      heroStudioInstance?.focusBuild(item);
+      const chapterId = item.group === 'extensions' || item.group === 'apps' ? 'pipeline' : item.chapter || 'videolab';
+      updateSceneHUD(getChapterMeta(chapterId), item);
+      inspectorDrawerInstance?.open(item, triggerEl);
+      analytics.recordEvent('telemetry_pill_inspect', { id: item.id, name: item.name });
+    }
+  });
 
-  $$('.mode-btn').forEach((btn) => {
+  initChapterDeck(pipeline);
+
+  if (canvas) {
+    heroStudioInstance = new PortfolioStage(canvas, pipeline, {
+      onAnnounce: (msg) => announceScene(msg),
+      onFps: (fps) => {
+        const badge = $('#hud-fps');
+        if (badge) badge.textContent = `${fps} FPS`;
+      },
+      onFallback: () => {
+        renderFallbackGrid(pipeline);
+      }
+    });
+
+    heroStudioInstance.setTheme(document.documentElement.dataset.theme || 'dark');
+    const firstChapter = getChapterMeta('systems');
+    if (firstChapter) updateSceneHUD(firstChapter, null);
+  }
+
+  $$('.chapter-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
-      studio.setMode(btn.dataset.mode);
-      analytics.recordEvent('studio_mode_switch', { mode: btn.dataset.mode });
+      const chId = btn.dataset.chapter;
+      telemetryBarInstance?.setActive(null);
+      heroStudioInstance?.setChapter(chId);
+      updateSceneHUD(getChapterMeta(chId), null);
+      analytics.recordEvent('studio_chapter_switch', { chapter: chId });
     });
   });
 
@@ -438,12 +586,15 @@ function initHeroStudio() {
     const next = spinBtn.getAttribute('aria-pressed') !== 'true';
     spinBtn.setAttribute('aria-pressed', String(next));
     spinBtn.textContent = next ? 'Pause' : 'Resume';
-    studio.setAutoSpin(next);
+    heroStudioInstance?.setAutoOrbit(next);
   });
 
   $('#reset-cam-btn')?.addEventListener('click', () => {
-    studio.resetCamera();
-    analytics.recordEvent('studio_camera_reset', { mode: studio.mode });
+    telemetryBarInstance?.setActive(null);
+    heroStudioInstance?.resetView();
+    const activeCh = $('.chapter-btn.active')?.dataset.chapter || 'systems';
+    updateSceneHUD(getChapterMeta(activeCh), null);
+    analytics.recordEvent('studio_camera_reset', { chapter: activeCh });
   });
 }
 
@@ -650,13 +801,14 @@ function initInteractions() {
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   initHeroMetrics();
   initLatestImpact();
   initProjects('featured');
   initTimelineAndSidebar();
   initInnerLayers();
-  initHeroStudio();
+  const pipeline = await loadPipelineData();
+  initHeroStudio(pipeline);
   initThemeSwitcher();
   initScrollSpy();
   initAccessibilityLab();

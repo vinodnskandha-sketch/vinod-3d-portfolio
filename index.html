@@ -20,7 +20,7 @@
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles/main.css?v=20261207" />
+  <link rel="stylesheet" href="./styles/main.css?v=20261225" />
   <script type="importmap">
     {
       "imports": {
@@ -123,70 +123,96 @@
   </header>
 
   <main id="main-content">
-    <!-- CALM, AI-READY INTERACTIVE 3D HERO -->
-    <section class="hero-section" id="hero" aria-label="Interactive AI and 3D Design Studio">
-      <canvas id="hero-canvas" aria-label="Interactive 3D AI sculpture — drag to orbit"></canvas>
+    <!-- INTEGRATED BUILD TELEMETRY BAR (<= 56px DESKTOP, COLLAPSIBLE MOBILE) + DARK PARTICLE WEBGL HERO -->
+    <section class="hero-section" id="hero" aria-label="Interactive Dark Particle WebGL Studio">
+      <nav class="telemetry-bar" id="telemetry-bar" aria-label="Integrated Build Telemetry Filter Bar"></nav>
 
-      <div class="hero-overlay">
-        <div class="hero-grid">
-          <div class="hero-copy hero-copy-clean">
-            <div class="status-pill">
-              <span class="pulse-dot" aria-hidden="true"></span>
-              <span>AI-Ready Senior UX Designer · Accessibility &amp; Enablement Lead</span>
+      <div class="hero-stage-container" id="hero-stage-container">
+        <canvas id="hero-canvas" aria-label="Interactive 3D particle morph stage — drag to orbit"></canvas>
+        <div class="film-grain-overlay" aria-hidden="true"></div>
+
+        <!-- Screen-Reader Live Scene Summary (Apple VoiceOver / ARIA) -->
+        <div id="scene-live-region" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+        <!-- Graceful Non-WebGL Fallback Card Grid -->
+        <div class="webgl-fallback-grid" id="webgl-fallback-grid" hidden aria-label="Interactive Portfolio Chapters (Non-WebGL Fallback)"></div>
+
+        <div class="hero-overlay">
+          <div class="hero-grid">
+            <div class="hero-copy hero-copy-clean">
+              <div class="status-pill">
+                <span class="pulse-dot" aria-hidden="true"></span>
+                <span id="hero-chapter-kicker">STGI Senior UX Specialist · UX since 2008</span>
+              </div>
+
+              <h1 class="hero-title" id="hero-chapter-title">
+                Designing <span class="gradient-text">AI-Native</span>, Accessible &amp;
+                <span class="gradient-text-warm">Spatial</span> Systems.
+              </h1>
+
+              <p class="hero-subtitle" id="hero-chapter-summary">
+                <strong>Vinod N Nagabhushana</strong> — WCAG 2.1 AA / Section 508 / ADA audits via Apple VoiceOver in Chrome (USDA, DOD, Perkins, ProsperUS), Peak Design System, and local-first builds.
+              </p>
+
+              <div class="hero-cta-row">
+                <a href="#chapters" class="btn btn-primary">Explore 4 Chapters</a>
+                <a href="#works" class="btn btn-ghost">Selected Work</a>
+              </div>
+
+              <div class="hero-metrics" id="hero-metrics" aria-label="Key Career Metrics"></div>
             </div>
 
-            <h1 class="hero-title">
-              Designing <span class="gradient-text">AI-Native</span>, Accessible &amp;
-              <span class="gradient-text-warm">Spatial</span> Products.
-            </h1>
-
-            <p class="hero-subtitle">
-              <strong>Vinod N Nagabhushana</strong> — 8+ yrs Enterprise UX, release-scale WCAG AA leadership,
-              AI-assisted enablement systems, and interactive 3D/VR prototyping.
-            </p>
-
-            <div class="hero-cta-row">
-              <a href="#works" class="btn btn-primary">Explore Selected Work</a>
-              <a href="#studio-layers" class="btn btn-ghost">Open 3D, Timeline &amp; Labs</a>
+            <div class="hero-stage-spacer" aria-hidden="true">
+              <div class="stage-live-badge">
+                <span class="pulse-dot" aria-hidden="true"></span>
+                <span id="hud-mode-title">01 · Systems &amp; Accessibility Core</span>
+                <span class="stage-badge-sep">·</span>
+                <span id="hud-fps">60 FPS</span>
+              </div>
+              <p class="stage-hint" id="hud-mode-desc">
+                Click any telemetry pill above to focus 3D cluster · Drag to orbit
+              </p>
             </div>
-
-            <div class="hero-metrics" id="hero-metrics" aria-label="Key Career Metrics"></div>
           </div>
 
-          <div class="hero-stage-spacer" aria-hidden="true">
-            <div class="stage-live-badge">
-              <span class="pulse-dot" aria-hidden="true"></span>
-              <span id="hud-mode-title">Agentic AI Core</span>
-              <span class="stage-badge-sep">·</span>
-              <span id="hud-fps">60 FPS</span>
+          <!-- 4-Chapter WebGL Morph Switcher -->
+          <aside class="minimal-studio-bar" aria-label="3D Particle Scene Chapter Controls">
+            <div class="minimal-mode-group" role="tablist" aria-label="Portfolio 3D Chapters">
+              <button type="button" class="mode-btn chapter-btn active" data-chapter="systems" role="tab" aria-selected="true">
+                01 Systems &amp; A11y
+              </button>
+              <button type="button" class="mode-btn chapter-btn" data-chapter="pipeline" role="tab" aria-selected="false">
+                02 Pipeline (2+5)
+              </button>
+              <button type="button" class="mode-btn chapter-btn" data-chapter="videolab" role="tab" aria-selected="false">
+                03 AI Video Lab
+              </button>
+              <button type="button" class="mode-btn chapter-btn" data-chapter="orchard" role="tab" aria-selected="false">
+                04 Orchard &amp; CAD
+              </button>
             </div>
-            <p class="stage-hint" id="hud-mode-desc">
-              Drag 3D scene to orbit · Switch modes below
-            </p>
-          </div>
+            <div class="minimal-bar-actions">
+              <button type="button" class="hud-mini-btn" id="toggle-spin-btn" aria-pressed="true">Pause</button>
+              <button type="button" class="hud-mini-btn" id="reset-cam-btn">Reset 3D</button>
+            </div>
+          </aside>
         </div>
+      </div>
+    </section>
 
-        <!-- Minimal Floating 3D Mode Bar -->
-        <aside class="minimal-studio-bar" aria-label="3D Scene Mode Switcher">
-          <div class="minimal-mode-group" role="tablist" aria-label="3D Creative Mode">
-            <button type="button" class="mode-btn active" data-mode="ai" role="tab" aria-selected="true">
-              Agentic AI
-            </button>
-            <button type="button" class="mode-btn" data-mode="ux" role="tab" aria-selected="false">
-              UX Systems
-            </button>
-            <button type="button" class="mode-btn" data-mode="spatial" role="tab" aria-selected="false">
-              Spatial Field
-            </button>
-            <button type="button" class="mode-btn" data-mode="cad" role="tab" aria-selected="false">
-              3D CAD
-            </button>
-          </div>
-          <div class="minimal-bar-actions">
-            <button type="button" class="hud-mini-btn" id="toggle-spin-btn" aria-pressed="true">Pause</button>
-            <button type="button" class="hud-mini-btn" id="reset-cam-btn">Reset 3D</button>
-          </div>
-        </aside>
+    <!-- 00 · 4-CHAPTER SCENE CHOREOGRAPHY & WORKSPACE PIPELINE -->
+    <section class="section chapter-deck-section" id="chapters" aria-labelledby="chapters-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">LOCAL-FIRST ARCHITECTURE · 4 WEBGL CHAPTERS</span>
+          <h2 id="chapters-heading" class="section-title">
+            Synced Workspace Builds &amp; <span class="gradient-text">Spatial Chapters</span>
+          </h2>
+          <p class="section-lead">
+            Select a chapter to morph the WebGL particle field above, or inspect any synced Chrome extension, Android app, quant lab, or automated media pipeline directly.
+          </p>
+        </div>
+        <div class="chapters-grid" id="chapters-grid"></div>
       </div>
     </section>
 
@@ -434,6 +460,20 @@
     </div>
   </footer>
 
+  <!-- QUICK INSPECTOR SLIDE-OVER DRAWER (NON-RESETTING OVERLAY) -->
+  <div class="inspector-drawer-backdrop" id="inspector-drawer" hidden role="dialog" aria-modal="true" aria-labelledby="inspector-drawer-title">
+    <aside class="inspector-drawer-panel">
+      <div class="inspector-drawer-header">
+        <span class="local-first-badge">
+          <span class="local-dot" aria-hidden="true"></span>
+          Local-First Inspector
+        </span>
+        <button type="button" class="inspector-close-btn" id="inspector-close-btn" aria-label="Close telemetry inspector">✕</button>
+      </div>
+      <div class="inspector-drawer-body" id="inspector-drawer-body"></div>
+    </aside>
+  </div>
+
   <!-- RICH PROJECT BREAKDOWN MODAL -->
   <div class="modal-backdrop" id="project-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-dialog">
@@ -442,6 +482,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=20261207"></script>
+  <script type="module" src="./js/app.js?v=20261225"></script>
 </body>
 </html>
