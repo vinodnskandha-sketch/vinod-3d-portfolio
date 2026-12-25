@@ -2999,6 +2999,27 @@ body.inspector-open .flow-host-guide {
   color: #ffffff;
 }
 
+#vr-sound-pause-btn.is-paused {
+  border-color: var(--amber);
+  background: rgba(245, 158, 11, 0.22);
+  color: #fef3c7;
+}
+
+.vr-script-progress {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  color: var(--cyan);
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  background: rgba(56, 189, 248, 0.1);
+}
+
+.vr-script-progress[hidden] {
+  display: none;
+}
+
 .vr-qa-panel {
   margin-top: 10px;
   padding-top: 10px;

@@ -11,7 +11,7 @@ import { BuildTelemetryBar } from './buildTelemetryBar.js';
 import { InspectorDrawer } from './inspectorDrawer.js';
 import { FlowHostGuide } from './flowHostGuide.js';
 import { StoryScrubber } from './storyScrubber.js';
-import { VRCorridorStage, VR_ROOMS } from './vrCorridorStage.js';
+import { VRCorridorStage, VR_ROOMS, TOUR_STOPS } from './vrCorridorStage.js';
 import { VRAssistantBot } from './vrAssistantBot.js';
 import { DottedPortraitViewer } from './dottedPortrait.js';
 import { CADLabViewer } from './cadViewer.js';
@@ -760,16 +760,36 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
 
   const labelEl = toggleBtn.querySelector('.vr-switch-label');
   const allBuilds = [...(pipeline?.extensions || []), ...(pipeline?.apps || []), ...(pipeline?.videoLab || [])];
-  const assistantBot = new VRAssistantBot({ profile: PROFILE, projects: PROJECTS, pipeline });
-  const exhibitsEl = $('#vr-room-exhibits');
   const tourToggleBtn = $('#vr-tour-toggle-btn');
   const tourNextBtn = $('#vr-tour-next-btn');
+  const scriptProgressEl = $('#vr-script-progress');
+  const soundPauseBtn = $('#vr-sound-pause-btn');
   const qaToggleBtn = $('#vr-qa-toggle-btn');
   const qaPanel = $('#vr-qa-panel');
   const qaChips = $('#vr-qa-chips');
   const qaForm = $('#vr-qa-form');
   const qaInput = $('#vr-qa-input');
   const voiceToggleBtn = $('#vr-voice-toggle-btn');
+  const exhibitsEl = $('#vr-room-exhibits');
+
+  const syncSoundButtons = ({ enabled, paused }) => {
+    if (voiceToggleBtn) {
+      voiceToggleBtn.setAttribute('aria-pressed', String(enabled));
+      voiceToggleBtn.textContent = `🔊 Sound: ${enabled ? 'ON' : 'OFF'}`;
+    }
+    if (soundPauseBtn) {
+      soundPauseBtn.setAttribute('aria-pressed', String(paused));
+      soundPauseBtn.classList.toggle('is-paused', paused);
+      soundPauseBtn.textContent = paused ? '▶ Resume Sound' : '⏸ Pause Sound';
+    }
+  };
+
+  const assistantBot = new VRAssistantBot({
+    profile: PROFILE,
+    projects: PROJECTS,
+    pipeline,
+    callbacks: { onSoundStateChange: syncSoundButtons }
+  });
 
   if (qaChips) {
     qaChips.innerHTML = assistantBot
@@ -813,9 +833,12 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
 
   voiceToggleBtn?.addEventListener('click', () => {
     const next = voiceToggleBtn.getAttribute('aria-pressed') !== 'true';
-    voiceToggleBtn.setAttribute('aria-pressed', String(next));
-    voiceToggleBtn.textContent = `🔊 Voice: ${next ? 'ON' : 'OFF'}`;
     assistantBot.setVoiceEnabled(next);
+  });
+
+  soundPauseBtn?.addEventListener('click', () => {
+    const paused = assistantBot.togglePauseSound();
+    announceScene(paused ? 'Walkthrough voice sound paused.' : 'Walkthrough voice sound resumed.');
   });
 
   tourToggleBtn?.addEventListener('click', () => {
@@ -905,6 +928,7 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
       tourToggleBtn.textContent = '▶ Guided Tour';
     }
     if (tourNextBtn) tourNextBtn.hidden = true;
+    if (scriptProgressEl) scriptProgressEl.hidden = true;
     vrCorridorInstance?.dispose();
     vrCorridorInstance = null;
     announceScene('Exited VR Corridor Mode back to portfolio view.');
@@ -929,12 +953,18 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
           if (hostEl) hostEl.textContent = res.reply;
           assistantBot.speak(res.reply);
         },
-        onTourStateChange: ({ active, stop }) => {
+        onTourStateChange: ({ active, index, stop }) => {
           if (tourToggleBtn) {
             tourToggleBtn.setAttribute('aria-pressed', String(active));
             tourToggleBtn.textContent = active ? '⏸ Pause Tour' : '▶ Guided Tour';
           }
           if (tourNextBtn) tourNextBtn.hidden = !active;
+          if (scriptProgressEl) {
+            scriptProgressEl.hidden = !active;
+            if (active && typeof index === 'number') {
+              scriptProgressEl.textContent = `Beat ${index + 1} / ${TOUR_STOPS.length}`;
+            }
+          }
           if (stop) {
             const hostEl = $('#vr-host-caption');
             if (hostEl) hostEl.textContent = `${stop.title} — ${stop.speech}`;

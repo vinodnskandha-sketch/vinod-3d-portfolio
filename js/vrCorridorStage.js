@@ -8,8 +8,8 @@ export const TOUR_STOPS = [
     camPos: [0, 1.7, 5.2],
     yaw: 0,
     gesture: 'welcome',
-    title: 'Atrium · Meet Vinod’s 3D Dotted Twin',
-    speech: 'Hi! I’m Vinod’s interactive 3D dotted assistant built from his profile photo. Ready for a quick walkthrough of his UX, AI, and spatial engineering journey?'
+    title: 'Script 1/7 · Welcome to Vinod’s 3D World',
+    speech: 'Welcome inside Vinod’s interactive 3D studio. This holographic dotted guide is projected from his Google Flow character frame. Let’s walk through his UX systems, local-first AI tools, and spatial engineering journey.'
   },
   {
     id: 'tour-stgi',
@@ -608,15 +608,15 @@ export class VRCorridorStage {
   }
 
   buildSculptures() {
-    // 00 ATRIUM / MOBILE ESCORT: Interactive 3D Dotted LinkedIn DP Virtual Assistant Character
-    this.assistantBot = createDottedCharacterBot('./assets/images/vinod_portrait.jpg', {
-      gridW: 52,
-      gridH: 64,
-      scale: 0.96
+    // 00 ATRIUM / MOBILE ESCORT: Google Flow Realistic 3D Dotted Body Cluster
+    this.assistantBot = createDottedCharacterBot('./assets/flow-host/host_act3.jpg', {
+      gridW: 66,
+      gridH: 78,
+      scale: 1.18
     });
     this.assistantBot.group.position.copy(this.botTargetPos);
     this.assistantBot.hitProxy.userData = {
-      label: 'Vinod 3D Dotted Virtual Assistant · Click to greet or start walkthrough',
+      label: 'Google Flow 3D Dotted Character · Click to greet or start walkthrough',
       onToggleSculpture: () => {
         const moods = ['welcome', 'pointRight', 'celebrate', 'pointLeft'];
         const pick = moods[Math.floor(Math.random() * moods.length)];

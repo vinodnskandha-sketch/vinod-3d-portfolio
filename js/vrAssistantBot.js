@@ -1,7 +1,6 @@
 /**
- * Local-First Internal Virtual Assistant & Q&A Navigator for Vinod's 3D VR Studio.
- * Answers questions directly from verified portfolio & synced pipeline metadata
- * without any external LLM or analytics calls.
+ * Local-First Internal Virtual Assistant, Walkthrough Voice Script & Sound Controller.
+ * Provides narrated walkthrough stops plus instant offline Q&A without external APIs.
  */
 
 const QUICK_PROMPTS = [
@@ -18,33 +17,115 @@ export class VRAssistantBot {
     this.projects = projects || [];
     this.pipeline = pipeline || {};
     this.callbacks = callbacks;
-    this.voiceEnabled = false;
+    this.voiceEnabled = true; // Active automatically when user starts Guided Tour or asks a question
+    this.soundPaused = false;
+    this.isSpeaking = false;
+    this.lastSpokenText = '';
   }
 
   setVoiceEnabled(enabled) {
     this.voiceEnabled = Boolean(enabled);
-    if (!this.voiceEnabled && typeof window.speechSynthesis !== 'undefined') {
-      window.speechSynthesis.cancel();
+    if (!this.voiceEnabled) {
+      this.stopSpeech();
+    } else if (this.soundPaused) {
+      this.resumeSound();
+    }
+    this.callbacks.onSoundStateChange?.({
+      enabled: this.voiceEnabled,
+      paused: this.soundPaused,
+      speaking: this.isSpeaking
+    });
+  }
+
+  pauseSound() {
+    this.soundPaused = true;
+    if (typeof window.speechSynthesis !== 'undefined') {
+      try {
+        window.speechSynthesis.pause();
+        window.speechSynthesis.cancel();
+      } catch {
+        // ignore
+      }
+    }
+    this.isSpeaking = false;
+    this.callbacks.onSoundStateChange?.({
+      enabled: this.voiceEnabled,
+      paused: this.soundPaused,
+      speaking: false
+    });
+  }
+
+  resumeSound() {
+    this.soundPaused = false;
+    this.callbacks.onSoundStateChange?.({
+      enabled: this.voiceEnabled,
+      paused: false,
+      speaking: this.isSpeaking
+    });
+    if (this.voiceEnabled && this.lastSpokenText) {
+      this.speak(this.lastSpokenText);
     }
   }
 
+  togglePauseSound() {
+    if (this.soundPaused) {
+      this.resumeSound();
+    } else {
+      this.pauseSound();
+    }
+    return this.soundPaused;
+  }
+
   speak(text) {
-    if (!this.voiceEnabled || typeof window.speechSynthesis === 'undefined' || !text) return;
+    if (!text) return;
+    this.lastSpokenText = text;
+    if (!this.voiceEnabled || this.soundPaused || typeof window.speechSynthesis === 'undefined') {
+      return;
+    }
     try {
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
-      utter.rate = 1.02;
+      utter.rate = 1.0;
       utter.pitch = 1.0;
+      utter.onstart = () => {
+        this.isSpeaking = true;
+        this.callbacks.onSoundStateChange?.({
+          enabled: this.voiceEnabled,
+          paused: this.soundPaused,
+          speaking: true
+        });
+      };
+      utter.onend = () => {
+        this.isSpeaking = false;
+        this.callbacks.onSoundStateChange?.({
+          enabled: this.voiceEnabled,
+          paused: this.soundPaused,
+          speaking: false
+        });
+      };
+      utter.onerror = () => {
+        this.isSpeaking = false;
+      };
       window.speechSynthesis.speak(utter);
     } catch {
-      // ignore speech synthesis restrictions
+      // ignore speech synthesis sandbox errors
     }
   }
 
   stopSpeech() {
+    this.isSpeaking = false;
     if (typeof window.speechSynthesis !== 'undefined') {
-      window.speechSynthesis.cancel();
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // ignore
+      }
     }
+    this.callbacks.onSoundStateChange?.({
+      enabled: this.voiceEnabled,
+      paused: this.soundPaused,
+      speaking: false
+    });
   }
 
   getQuickPrompts() {
