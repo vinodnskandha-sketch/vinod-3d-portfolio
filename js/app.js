@@ -11,9 +11,9 @@ import { BuildTelemetryBar } from './buildTelemetryBar.js';
 import { InspectorDrawer } from './inspectorDrawer.js';
 import { FlowHostGuide } from './flowHostGuide.js';
 import { StoryScrubber } from './storyScrubber.js';
-import { VRCorridorStage, VR_ROOMS, TOUR_STOPS } from './vrCorridorStage.js?v=20261226c';
-import { VRAssistantBot } from './vrAssistantBot.js?v=20261226c';
-import { DottedPortraitViewer } from './dottedPortrait.js?v=20261226c';
+import { VRCorridorStage, VR_ROOMS, TOUR_STOPS } from './vrCorridorStage.js?v=20261226e';
+import { VRAssistantBot } from './vrAssistantBot.js?v=20261226e';
+import { DottedPortraitViewer } from './dottedPortrait.js?v=20261226e';
 import { CADLabViewer } from './cadViewer.js';
 import { analytics } from './analytics.js';
 
@@ -819,7 +819,7 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
     if (hostEl) hostEl.textContent = res.reply;
     announceScene(res.reply);
     assistantBot.playChime(600);
-    assistantBot.speak(res.reply, { tone: res.tone || 'warm' });
+    assistantBot.speak(res.reply, { tone: res.tone || 'warm', clipId: res.clipId || null });
   };
 
   qaChips?.addEventListener('click', (e) => {
@@ -973,7 +973,7 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
           const res = assistantBot.answer('about');
           const hostEl = $('#vr-host-caption');
           if (hostEl) hostEl.textContent = res.reply;
-          assistantBot.speak(res.reply);
+          assistantBot.speak(res.reply, { tone: res.tone || 'warm', clipId: res.clipId || null });
         },
         isVoiceBlocking: () => assistantBot.voiceEnabled && (assistantBot.isSpeaking || assistantBot.soundPaused),
         onTourStateChange: ({ active, index, stop, completed }) => {
@@ -996,10 +996,11 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
             assistantBot.playChime(stop.chime || 528);
             assistantBot.speak(stop.speech, {
               tone: stop.tone || 'warm',
+              clipId: stop.id,
               onDone: () => {
                 setTimeout(() => {
                   vrCorridorInstance?.advanceTourFromAudio();
-                }, 900);
+                }, 750);
               }
             });
           } else if (completed) {

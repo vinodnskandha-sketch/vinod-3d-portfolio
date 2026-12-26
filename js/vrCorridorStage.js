@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createDottedCharacterBot } from './dottedPortrait.js?v=20261226c';
+import { createDottedCharacterBot } from './dottedPortrait.js?v=20261226e';
 
 export const TOUR_STOPS = [
   {
@@ -665,10 +665,10 @@ export class VRCorridorStage {
   }
 
   buildSculptures() {
-    // 00 ATRIUM / MOBILE ESCORT: Google Flow Organic 3D Dotted Holographic Character
-    this.assistantBot = createDottedCharacterBot('./assets/flow-host/host_act3.jpg', {
-      gridW: 96,
-      gridH: 116,
+    // 00 ATRIUM / MOBILE ESCORT: Photorealistic Unified 3D Dotted Studio Character
+    this.assistantBot = createDottedCharacterBot('./assets/flow-host/vinod_real_studio.jpg', {
+      gridW: 148,
+      gridH: 176,
       scale: 1.24
     });
     this.assistantBot.group.position.copy(this.botTargetPos);

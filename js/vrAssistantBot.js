@@ -38,18 +38,14 @@ const PREFERRED_MALE_VOICES = [
   'Tom (Enhanced)',
   'Lee (Enhanced)',
   'Malcolm (Enhanced)',
-  'Microsoft David',
-  'Eddy (English (US))',
-  'Eddy (English (UK))',
-  'Reed (English (US))',
-  'Reed (English (UK))'
+  'Microsoft David'
 ];
 
 const NOVELTY_VOICE_RE =
   /novelty|albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|flo|fred|good news|grandma|grandpa|hysterical|jester|junior|organ|ralph|rocko|sandy|shelley|superstar|trinoids|whisper|wobble|zarvox/i;
 
 const MALE_VOICE_RE =
-  /^(daniel|rishi|aman|arthur|aaron|alex|oliver|evan|nathan|tom|lee|malcolm|gordon|guy|andrew|brian|ryan|christopher|eric|steffan|david|mark|george|james|eddy|reed)\b|english\s*male|\bmale\b/i;
+  /^(daniel|rishi|aman|arthur|aaron|alex|oliver|evan|nathan|tom|lee|malcolm|gordon|guy|andrew|brian|ryan|christopher|eric|steffan|david|mark|george|james)\b|english\s*male|\bmale\b/i;
 
 const FEMALE_VOICE_RE =
   /^(samantha|zoe|ava|serena|allison|karen|kathy|moira|tara|tessa|victoria|kate|fiona|veena)\b|female/i;
@@ -72,8 +68,12 @@ export class VRAssistantBot {
     this.soundPaused = false;
     this.isSpeaking = false;
     this.lastSpokenText = '';
+    this.lastClipId = null;
     this.lastTone = 'warm';
     this.selectedVoice = null;
+    this.activeEngine = 'Studio Male · Andrew';
+    this.currentAudio = null;
+    this.audioOnDone = null;
     this.activeUtterance = null;
     this.speakTimer = null;
     this.clauseTimer = null;
@@ -156,7 +156,7 @@ export class VRAssistantBot {
       enabled: this.voiceEnabled,
       paused: this.soundPaused,
       speaking: this.isSpeaking,
-      voiceName: this.selectedVoice?.name || (typeof window.speechSynthesis !== 'undefined' ? 'System Voice' : 'Unavailable')
+      voiceName: this.activeEngine || this.selectedVoice?.name || 'Studio Male · Andrew'
     });
   }
 
@@ -214,8 +214,8 @@ export class VRAssistantBot {
       this.stopSpeech();
     } else {
       this.unlockAudio();
-      if (!this.soundPaused && this.lastSpokenText) {
-        this.speak(this.lastSpokenText, { tone: this.lastTone });
+      if (!this.soundPaused && (this.lastClipId || this.lastSpokenText)) {
+        this.speak(this.lastSpokenText, { tone: this.lastTone, clipId: this.lastClipId });
       }
     }
     this.emitState();
@@ -223,16 +223,33 @@ export class VRAssistantBot {
 
   pauseSound() {
     this.soundPaused = true;
-    this.stopSpeech();
+    if (this.currentAudio && !this.currentAudio.paused) {
+      this.currentAudio.pause();
+      this.isSpeaking = false;
+    } else {
+      this.stopSpeech();
+    }
     this.emitState();
   }
 
   resumeSound() {
     this.soundPaused = false;
     this.unlockAudio();
+    if (this.voiceEnabled && this.currentAudio && this.currentAudio.paused && this.currentAudio.src) {
+      this.currentAudio
+        .play()
+        .then(() => {
+          this.isSpeaking = true;
+          this.emitState();
+        })
+        .catch(() => {
+          this.speak(this.lastSpokenText, { tone: this.lastTone, clipId: this.lastClipId });
+        });
+      return;
+    }
     this.emitState();
-    if (this.voiceEnabled && this.lastSpokenText) {
-      this.speak(this.lastSpokenText, { tone: this.lastTone });
+    if (this.voiceEnabled && (this.lastClipId || this.lastSpokenText)) {
+      this.speak(this.lastSpokenText, { tone: this.lastTone, clipId: this.lastClipId });
     }
   }
 
@@ -246,21 +263,72 @@ export class VRAssistantBot {
   }
 
   /**
-   * Speaks text clause-by-clause with warm prosodic shifts and gentle breath pauses.
+   * Speaks via studio-grade neural male audio tracks first (energetic human prosody & rise/fall),
+   * falling back cleanly to system Web Speech only for arbitrary unmatched custom queries.
    */
-  speak(text, { tone = 'warm', onDone } = {}) {
-    if (!text) return;
+  speak(text, { tone = 'warm', clipId = null, onDone } = {}) {
+    if (!text && !clipId) return;
     this.lastSpokenText = text;
+    this.lastClipId = clipId;
     this.lastTone = tone;
     this.speechSessionId += 1;
     const sessionId = this.speechSessionId;
 
+    this.clearAudioOnly();
     if (this.speakTimer) clearTimeout(this.speakTimer);
     if (this.clauseTimer) clearTimeout(this.clauseTimer);
     this.speakTimer = null;
     this.clauseTimer = null;
 
-    if (!this.voiceEnabled || this.soundPaused || typeof window === 'undefined' || !('speechSynthesis' in window)) {
+    if (!this.voiceEnabled || this.soundPaused) {
+      return;
+    }
+
+    if (clipId && typeof Audio !== 'undefined') {
+      const audio = new Audio(`./assets/audio/${clipId}.mp3?v=20261226e`);
+      audio.preload = 'auto';
+      this.currentAudio = audio;
+      this.audioOnDone = onDone || null;
+      this.activeEngine = 'Studio Male · Andrew';
+
+      audio.onplay = () => {
+        if (sessionId !== this.speechSessionId) return;
+        this.isSpeaking = true;
+        this.emitState();
+      };
+
+      audio.onended = () => {
+        if (sessionId !== this.speechSessionId) return;
+        this.isSpeaking = false;
+        this.currentAudio = null;
+        this.emitState();
+        const done = this.audioOnDone;
+        this.audioOnDone = null;
+        done?.();
+      };
+
+      audio.onerror = () => {
+        if (sessionId !== this.speechSessionId) return;
+        this.currentAudio = null;
+        this.speakWithWebSpeech(text, { tone, onDone, sessionId });
+      };
+
+      audio.play().catch(() => {
+        if (sessionId !== this.speechSessionId) return;
+        this.currentAudio = null;
+        this.speakWithWebSpeech(text, { tone, onDone, sessionId });
+      });
+      return;
+    }
+
+    this.speakWithWebSpeech(text, { tone, onDone, sessionId });
+  }
+
+  speakWithWebSpeech(text, { tone = 'warm', onDone, sessionId }) {
+    if (!text || typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      this.isSpeaking = false;
+      this.emitState();
+      onDone?.();
       return;
     }
 
@@ -274,7 +342,6 @@ export class VRAssistantBot {
       // ignore
     }
 
-    // Split into natural expressive clauses at sentence endings & em-dashes
     const clauses = text
       .split(/(?<=[.!?—])\s+/)
       .map((s) => s.trim())
@@ -305,11 +372,11 @@ export class VRAssistantBot {
         if (this.selectedVoice) {
           utter.voice = this.selectedVoice;
           utter.lang = this.selectedVoice.lang || 'en-US';
+          this.activeEngine = this.selectedVoice.name;
         } else {
           utter.lang = 'en-US';
         }
 
-        // Expressive male baritone cadence: calm conversational lift, warm grounded close
         const isQuestion = phrase.endsWith('?');
         const isLast = idx === list.length - 1;
         const genderAdjust = this.isMaleVoice ? 0 : -0.09;
@@ -364,8 +431,22 @@ export class VRAssistantBot {
     }
   }
 
+  clearAudioOnly() {
+    if (this.currentAudio) {
+      try {
+        this.currentAudio.pause();
+        this.currentAudio.src = '';
+      } catch {
+        // ignore
+      }
+      this.currentAudio = null;
+    }
+    this.audioOnDone = null;
+  }
+
   stopSpeech() {
     this.speechSessionId += 1;
+    this.clearAudioOnly();
     if (this.speakTimer) clearTimeout(this.speakTimer);
     if (this.clauseTimer) clearTimeout(this.clauseTimer);
     if (this.keepAliveTimer) clearInterval(this.keepAliveTimer);
@@ -398,6 +479,7 @@ export class VRAssistantBot {
         roomId: 'aboutme',
         gesture: 'celebrate',
         tone: 'warm',
+        clipId: 'qa-summary',
         reply:
           'Vinod N Nagabhushana is a Senior UX Specialist & AI Experience Architect with 8+ years across Enterprise Fintech, Healthcare, GovTech, and Spatial CAD/VR—holding an M.Des from IIITDMJ, B.E. Mechanical from VTU, and grounded systems focus from managing a farm.'
       };
@@ -408,6 +490,7 @@ export class VRAssistantBot {
         roomId: 'enterprise',
         gesture: 'pointLeft',
         tone: 'proud',
+        clipId: 'qa-a11y',
         reply:
           'At STGI, Vinod leads release-scale accessibility—WCAG 2.1 AA, Section 508, and VoiceOver in Chrome across USDA, DOD, Perkins & ProsperUS Borrower—plus 100+ AI-assisted enablement assets paired with Peak Design System.'
       };
@@ -418,6 +501,7 @@ export class VRAssistantBot {
         roomId: 'enterprise',
         gesture: 'pointRight',
         tone: 'calm',
+        clipId: 'qa-adp',
         reply:
           'At ADP he streamlined payroll tax (W2/W2C) and wage garnishment workflows via live testing. At Temenos (Kony), he architected Customer 360 Admin Console banking modules, omnichannel Campaigns, and Loan flows.'
       };
@@ -428,6 +512,7 @@ export class VRAssistantBot {
         roomId: 'pipeline',
         gesture: 'walk',
         tone: 'curious',
+        clipId: 'qa-builds',
         reply:
           `Corridor II houses ${extCount} privacy-first Chrome extensions (PQC Alert, LeanPrompt) and ${appCount} pipeline apps including Unplug Me, iPad Class Studio, zerodha-ai-lab (HMM + LightGBM), VeilGuard, and Zip Daily Puzzle.`
       };
@@ -438,6 +523,7 @@ export class VRAssistantBot {
         roomId: 'spatial',
         gesture: 'pointLeft',
         tone: 'warm',
+        clipId: 'qa-video',
         reply:
           'Corridor III showcases his AI media pipelines—Python + YouTube Data API daemons for Chemistry Simplified and Global Shift Daily, Premiere/After Effects/Clueso guides, and EN/KN Suno AI audio stems.'
       };
@@ -448,6 +534,7 @@ export class VRAssistantBot {
         roomId: 'spatial',
         gesture: 'pointRight',
         tone: 'proud',
+        clipId: 'qa-cad',
         reply:
           'Vinod holds an M.Des from IIITDM Jabalpur and B.E. Mechanical from VTU, ranked Top 5 of 157 teams in KPIT’s Electric Bus contest, published 41 CAD models on GrabCAD with 5,976+ downloads, and prototypes Unity VR/AR scenes.'
       };
@@ -458,6 +545,7 @@ export class VRAssistantBot {
         roomId: 'atrium',
         gesture: 'welcome',
         tone: 'warm',
+        clipId: 'qa-contact',
         reply:
           'You can connect directly via LinkedIn Messenger (/in/vinodnskandha), email vinodnskandha@gmail.com, or open his Resume PDF right from the top navigation bar.'
       };
@@ -467,6 +555,7 @@ export class VRAssistantBot {
       roomId: null,
       gesture: 'welcome',
       tone: 'warm',
+      clipId: null,
       reply:
         'Vinod bridges 8+ years of Enterprise UX & WCAG AA leadership (STGI, ADP, Temenos) with local-first AI tools, Python media pipelines, and 3D CAD/VR prototyping. Pick any room chip or try “STGI & Accessibility”!'
     };
