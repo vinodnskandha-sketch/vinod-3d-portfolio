@@ -437,7 +437,7 @@ def main() -> None:
             "actRoman": "Act IV",
             "actShort": "IV Grounded Systems",
             "shortTitle": "Grounded Systems",
-            "title": "Former Rabbit to Rooted Systems",
+            "title": "Mechanical Roots & Systems Craft",
             "kicker": "Mechanical Roots · M.Des (IIITDMJ) · Managing a Farm",
             "hostPose": "./assets/flow-host/host_act4.jpg",
             "hostCaption": "From rapid mechanical & CATIA iterations to patient systems craft honed through managing a farm.",
@@ -446,7 +446,7 @@ def main() -> None:
                 "long-term stewardship and patient systems thinking from managing a farm."
             ),
             "voiceOverSummary": (
-                "Act 4: Former Rabbit to Rooted Systems. Warm sandstone contours symbolizing CATIA V5 "
+                "Act 4: Mechanical Roots & Systems Craft. Warm sandstone contours symbolizing CATIA V5 "
                 "mechanical engineering, M.Des craft at IIITDMJ, and patient systems discipline from managing a farm."
             ),
             "tags": ["B.E. Mechanical + M.Des", "CATIA V5 & Spatial CAD", "Managing a Farm", "Grounded Systems"],

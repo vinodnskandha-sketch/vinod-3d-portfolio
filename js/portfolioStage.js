@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/OrbitControls.js';
-import { createDottedCharacterBot } from './dottedPortrait.js?v=20261226r';
-import { createCosmicBackdrop } from './cosmicBackdrop.js?v=20261226r';
+import { createDottedCharacterBot } from './dottedPortrait.js?v=20261226s';
+import { createCosmicBackdrop } from './cosmicBackdrop.js?v=20261226s';
 
 const CHAPTER_CAMERA = {
   systems: { pos: [0.25, 1.35, 9.2], target: [-0.7, 0.05, 0] },
@@ -440,7 +440,7 @@ export class PortfolioStage {
       }
     }
 
-    // Act IV — Former Rabbit to Rooted Systems (Terracotta & Sandstone Topographic Precision Grid)
+    // Act IV — Mechanical Roots & Systems Craft (Terracotta & Sandstone Topographic Precision Grid)
     {
       const b = this.chapterBuffers.orchard;
       for (let i = 0; i < N; i++) {

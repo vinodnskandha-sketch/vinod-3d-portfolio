@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { createDottedCharacterBot } from './dottedPortrait.js?v=20261226r';
-import { createCosmicBackdrop } from './cosmicBackdrop.js?v=20261226r';
+import { createDottedCharacterBot } from './dottedPortrait.js?v=20261226s';
+import { createCosmicBackdrop } from './cosmicBackdrop.js?v=20261226s';
 
 const DODECAGON_CORNERS = 12;
 const CORNER_ANGLE = (Math.PI * 2) / DODECAGON_CORNERS;
@@ -31,7 +31,7 @@ export const TOUR_STOPS = [
     tone: 'warm',
     chime: 528,
     title: '0% · Corner 00 · Design & Tech Generalist Center Stage',
-    speech: 'Hi, I’m Vinod N Nagabhushana! If you ask me about myself—I started as a mechanical engineer and ergonomist, hopped rapidly like a rabbit into UX design, video creation, and YouTube, and today I bring all those crafts together with continuous AI learning inside this 12-corner 360° studio.'
+    speech: 'Hi, I’m Vinod N Nagabhushana, a multidisciplinary tech professional and design generalist. I began in mechanical engineering and ergonomics, expanded into enterprise UX design, video creation, and YouTube, and today unite those disciplines with continuous AI learning inside this 12-corner 360° studio.'
   },
   {
     id: 'tour-ai-learning',
