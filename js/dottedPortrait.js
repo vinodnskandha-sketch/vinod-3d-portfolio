@@ -4,10 +4,12 @@ const DOTTED_VERT = `
   attribute float aSize;
   attribute vec3 aColor;
   attribute float aSeed;
-  attribute vec4 aWeights; // x: headWeight, y: leftShoulder, z: rightShoulder, w: torsoWeight
+  attribute vec4 aWeights;     // x: headWeight, y: leftShoulder, z: rightShoulder, w: torsoWeight
+  attribute float aMouthWeight; // lip & jaw articulation weight (0..1)
 
   uniform float uTime;
   uniform float uSpeakPulse;
+  uniform float uMouthOpen;
   uniform float uReducedMotion;
   uniform float uPixelRatio;
   uniform vec3 uPointerLocal;
@@ -43,7 +45,16 @@ const DOTTED_VERT = `
       float sR = aWeights.z;
       float torsoW = aWeights.w;
 
-      // 1. Natural breathing & gentle chest expansion
+      // 1. Audio-synchronized lip/jaw articulation while speaking
+      if (aMouthWeight > 0.005 && uMouthOpen > 0.005) {
+        float jawDrop = aMouthWeight * uMouthOpen * 0.028 * uScale;
+        pos.y -= jawDrop;
+        pos.z -= aMouthWeight * uMouthOpen * 0.007 * uScale;
+        // Slight subtle cheek & chin shadow modulation during open vowels
+        vColor *= (1.0 - aMouthWeight * uMouthOpen * 0.24);
+      }
+
+      // 2. Natural breathing & gentle chest expansion
       float breathCycle = sin(uTime * 1.55);
       float shoulderLift = (sL + sR) * (0.006 * uScale * breathCycle);
       pos.y += shoulderLift + torsoW * 0.003 * uScale * breathCycle;
@@ -54,7 +65,7 @@ const DOTTED_VERT = `
       pos.y -= sR * (uTorsoRot.x * 0.036 * uScale);
       pos.z += (sL - sR) * (uTorsoRot.x * 0.065 * uScale);
 
-      // 2. Smooth torso turn & inviting slight lean around base
+      // 3. Smooth torso turn & inviting slight lean around base
       float torsoFactor = clamp(torsoW + headW * 0.65, 0.0, 1.0);
       vec3 hipPivot = vec3(0.0, -0.45 * uScale, 0.0);
       vec3 relTorso = pos - hipPivot;
@@ -62,7 +73,7 @@ const DOTTED_VERT = `
       relTorso = rotX(relTorso, uTorsoRot.y * 0.4 * torsoFactor);
       pos = hipPivot + relTorso;
 
-      // 3. Fluid neck-pivoted cranial look, nod & tilt
+      // 4. Fluid neck-pivoted cranial look, nod & tilt
       if (headW > 0.001) {
         vec3 relHead = pos - uNeckPivot;
         vec3 rotatedHead = rotZ(rotX(rotY(relHead, uHeadRot.y * headW), uHeadRot.x * headW), uHeadRot.z * headW);
@@ -84,7 +95,7 @@ const DOTTED_VERT = `
 
     vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
     vAlpha = clamp(0.95 + uSpeakPulse * 0.05 + hoverBoost * 0.08, 0.0, 1.0);
-    gl_PointSize = clamp((aSize + hoverBoost * 0.8 + uSpeakPulse * 0.14) * uPixelRatio * (5.2 / max(1.6, -mvPos.z)), 1.25, 4.4);
+    gl_PointSize = clamp((aSize + hoverBoost * 0.8 + uSpeakPulse * 0.12) * uPixelRatio * (5.2 / max(1.6, -mvPos.z)), 1.25, 4.4);
     gl_Position = projectionMatrix * mvPos;
   }
 `;
@@ -106,13 +117,14 @@ const DOTTED_FRAG = `
 /**
  * High-definition photorealistic 3D Dotted Character projected from Vinod's unified studio portrait
  * (`vinod_real_studio.jpg`):
- * - Clean 148x176 surfel point-cloud preserving authentic skin tones, eyes, beard & hair
+ * - Clean volumetric point-cloud preserving authentic skin tones, eyes, beard & hair
  * - Zero stray ear/halo dots or jitter artifacts on the portrait silhouette
+ * - Real-time lip/jaw articulation synced to audio amplitude (`setMouthLevel`)
  * - Smooth anatomical vertex-weighted head-look, conversational nods, and breathing posture
  */
 export function createDottedCharacterBot(
   imageUrl = './assets/flow-host/vinod_real_studio.jpg',
-  { gridW = 148, gridH = 176, scale = 1.24 } = {}
+  { gridW = 148, gridH = 176, scale = 1.24, showPedestal = true } = {}
 ) {
   const root = new THREE.Group();
   const bodyPivot = new THREE.Group();
@@ -131,6 +143,7 @@ export function createDottedCharacterBot(
     uniforms: {
       uTime: { value: 0 },
       uSpeakPulse: { value: 0 },
+      uMouthOpen: { value: 0 },
       uReducedMotion: { value: reduced ? 1.0 : 0.0 },
       uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
       uPointerLocal: { value: new THREE.Vector3(99, 99, 0) },
@@ -164,6 +177,7 @@ export function createDottedCharacterBot(
     const sizes = [];
     const seeds = [];
     const weights = [];
+    const mouthWeights = [];
     const subtleJacketRim = new THREE.Color('#38BDF8');
 
     for (let y = 0; y < gridH; y++) {
@@ -181,17 +195,17 @@ export function createDottedCharacterBot(
 
         // Clean background cull for pure matte dark #0B0D10 studio backdrop
         const isDarkBg = luma < 0.09 && sat < 0.07;
-        // Also cull faint studio rim pixels only if detached outer upper sky margin
         const inOuterEarSky = v < 0.56 && (u < 0.22 || u > 0.78) && luma < 0.14;
         if (isDarkBg || inOuterEarSky) continue;
 
         const nx = (u - 0.5) * 2;
         const ny = (0.5 - v) * 2;
 
-        // Smooth continuous 3D depth relief across cranium, jaw, neck, and jacket shoulders (zero seam step)
+        // Smooth continuous 3D depth relief across cranium, jaw, neck, and jacket shoulders
         const rHeadSq = (nx * nx) / 0.16 + ((ny - 0.34) * (ny - 0.34)) / 0.24;
-        const zHead = 0.29 * Math.sqrt(Math.max(0.02, 1.0 - Math.min(0.98, rHeadSq))) +
-          Math.exp(-(nx * nx) * 42.0 - ((ny - 0.34) * (ny - 0.34)) * 18.0) * 0.05;
+        const zHead =
+          0.29 * Math.sqrt(Math.max(0.02, 1.0 - Math.min(0.98, rHeadSq))) +
+          Math.exp(-(nx * nx) * 42.0 - (ny - 0.34) * (ny - 0.34) * 18.0) * 0.05;
         const zNeck = 0.23 * Math.sqrt(Math.max(0.04, 1.0 - Math.min(0.96, (nx * nx) / 0.25)));
         const zTorso = 0.35 * Math.sqrt(Math.max(0.03, 1.0 - Math.min(0.97, (nx * nx) / 0.78)));
 
@@ -210,21 +224,25 @@ export function createDottedCharacterBot(
         const shoulderRWeight = shoulderBand * smoothstep(0.12, 0.58, nx);
         const torsoWeight = smoothstep(0.48, 0.68, v);
 
-        // Preserve authentic face/ear/hair colors; apply whisper-subtle rim only on jacket perimeter below collar
+        // Lower-lip & jaw weight centered precisely around v = 0.50..0.59 in vinod_real_studio.jpg
+        const mx = nx / 0.16;
+        const my = (v - 0.538) / 0.058;
+        const mDist = mx * mx + my * my;
+        const mouthWeight = v > 0.492 && mDist < 1.0 ? Math.pow(1.0 - mDist, 1.45) : 0.0;
+
         const baseCol = new THREE.Color(r, g, b);
         if (v > 0.60) {
           const jacketRim = Math.min(0.18, Math.max(0, (Math.abs(nx) - 0.48) * 0.35));
           if (jacketRim > 0.005) baseCol.lerp(subtleJacketRim, jacketRim);
         }
 
-        // Zero positional jitter so eyes, ears & stubble read cleanly
         positions.push(px, py, zFront * scale);
         colors.push(baseCol.r, baseCol.g, baseCol.b);
         sizes.push(1.22 + luma * 0.55);
         seeds.push(((x * 17 + y * 29) % 97) / 97);
         weights.push(headWeight, shoulderLWeight, shoulderRWeight, torsoWeight);
+        mouthWeights.push(mouthWeight);
 
-        // Inner rear structural depth hull strictly inside core silhouette so no dots poke behind ears
         if ((x + y) % 3 === 0 && Math.abs(nx) < 0.36 && zFront > 0.14) {
           const zBack = -zFront * 0.45 * scale;
           const backCol = new THREE.Color(r * 0.22, g * 0.24, b * 0.28);
@@ -233,6 +251,7 @@ export function createDottedCharacterBot(
           sizes.push(1.1);
           seeds.push(((x * 31 + y * 19) % 89) / 89);
           weights.push(headWeight, shoulderLWeight, shoulderRWeight, torsoWeight);
+          mouthWeights.push(0);
         }
       }
     }
@@ -243,25 +262,29 @@ export function createDottedCharacterBot(
     geo.setAttribute('aSize', new THREE.Float32BufferAttribute(sizes, 1));
     geo.setAttribute('aSeed', new THREE.Float32BufferAttribute(seeds, 1));
     geo.setAttribute('aWeights', new THREE.Float32BufferAttribute(weights, 4));
+    geo.setAttribute('aMouthWeight', new THREE.Float32BufferAttribute(mouthWeights, 1));
     torsoClusterPivot.add(new THREE.Points(geo, material));
   };
 
-  // Clean subtle floor pedestal rings far below torso (never near head/ears)
-  const hoverRing = new THREE.Mesh(
-    new THREE.TorusGeometry(0.48 * scale, 0.009, 10, 56),
-    new THREE.MeshBasicMaterial({ color: '#38BDF8', transparent: true, opacity: 0.45 })
-  );
-  hoverRing.rotation.x = Math.PI / 2;
-  hoverRing.position.set(0, -0.58 * scale, 0);
-  bodyPivot.add(hoverRing);
+  let hoverRing = null;
+  let innerRing = null;
+  if (showPedestal) {
+    hoverRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.48 * scale, 0.009, 10, 56),
+      new THREE.MeshBasicMaterial({ color: '#38BDF8', transparent: true, opacity: 0.45 })
+    );
+    hoverRing.rotation.x = Math.PI / 2;
+    hoverRing.position.set(0, -0.58 * scale, 0);
+    bodyPivot.add(hoverRing);
 
-  const innerRing = new THREE.Mesh(
-    new THREE.TorusGeometry(0.32 * scale, 0.0065, 10, 48),
-    new THREE.MeshBasicMaterial({ color: '#F59E0B', transparent: true, opacity: 0.34 })
-  );
-  innerRing.rotation.x = Math.PI / 2;
-  innerRing.position.set(0, -0.55 * scale, 0);
-  bodyPivot.add(innerRing);
+    innerRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.32 * scale, 0.0065, 10, 48),
+      new THREE.MeshBasicMaterial({ color: '#F59E0B', transparent: true, opacity: 0.34 })
+    );
+    innerRing.rotation.x = Math.PI / 2;
+    innerRing.position.set(0, -0.55 * scale, 0);
+    bodyPivot.add(innerRing);
+  }
 
   const hitProxy = new THREE.Mesh(
     new THREE.CylinderGeometry(0.52 * scale, 0.52 * scale, 1.32 * scale, 16),
@@ -272,6 +295,8 @@ export function createDottedCharacterBot(
 
   let currentGesture = 'welcome';
   let speakEnergy = 0;
+  let targetMouthLevel = 0;
+  let curMouthLevel = 0;
 
   let curHeadPitch = 0;
   let curHeadYaw = 0;
@@ -284,46 +309,61 @@ export function createDottedCharacterBot(
     speakEnergy = Math.max(speakEnergy, pulse);
   };
 
+  const setMouthLevel = (level = 0) => {
+    targetMouthLevel = THREE.MathUtils.clamp(level, 0, 1);
+    if (targetMouthLevel > 0.04) {
+      speakEnergy = Math.max(speakEnergy, targetMouthLevel * 0.9);
+    }
+  };
+
   const update = (t, dt = 0.016) => {
     material.uniforms.uTime.value = t;
 
-    speakEnergy = Math.max(0, speakEnergy - dt * 0.36);
+    speakEnergy = Math.max(0, speakEnergy - dt * 0.45);
     material.uniforms.uSpeakPulse.value = speakEnergy;
+
+    // Fast mouth open, smooth natural close so lip movement tracks speech syllables crisply
+    const mLerp = targetMouthLevel > curMouthLevel ? 0.38 : 0.22;
+    curMouthLevel += (targetMouthLevel - curMouthLevel) * mLerp;
+    material.uniforms.uMouthOpen.value = curMouthLevel;
 
     if (material.uniforms.uReducedMotion.value > 0.5) return;
 
-    bodyPivot.position.y = Math.sin(t * 1.45) * 0.024;
-    hoverRing.rotation.z = t * 0.5;
-    innerRing.rotation.z = -t * 0.8;
-    hoverRing.material.opacity = 0.4 + speakEnergy * 0.22;
+    bodyPivot.position.y = Math.sin(t * 1.45) * 0.022;
+    if (hoverRing && innerRing) {
+      hoverRing.rotation.z = t * 0.5;
+      innerRing.rotation.z = -t * 0.8;
+      hoverRing.material.opacity = 0.4 + speakEnergy * 0.22;
+    }
 
-    const speakNod = speakEnergy * (Math.sin(t * 3.4) * 0.06 + 0.02);
-    const speakTilt = speakEnergy * Math.sin(t * 1.9 + 0.7) * 0.05;
-    let targetHeadYaw = Math.sin(t * 0.55) * 0.08;
-    let targetHeadPitch = Math.sin(t * 0.9) * 0.025 + speakNod;
-    let targetHeadRoll = Math.sin(t * 0.45) * 0.035 + speakTilt;
-    let targetTorsoYaw = Math.sin(t * 0.4) * 0.07;
+    const activeSpeech = Math.max(speakEnergy, curMouthLevel);
+    const speakNod = activeSpeech * (Math.sin(t * 3.8) * 0.055 + 0.018);
+    const speakTilt = activeSpeech * Math.sin(t * 2.1 + 0.7) * 0.045;
+    let targetHeadYaw = Math.sin(t * 0.55) * 0.075;
+    let targetHeadPitch = Math.sin(t * 0.9) * 0.022 + speakNod;
+    let targetHeadRoll = Math.sin(t * 0.45) * 0.03 + speakTilt;
+    let targetTorsoYaw = Math.sin(t * 0.4) * 0.065;
     let targetTorsoLean = 0.02;
 
     if (currentGesture === 'welcome') {
-      targetHeadPitch += 0.05 * Math.sin(t * 2.1);
-      targetTorsoLean = 0.05;
+      targetHeadPitch += 0.04 * Math.sin(t * 2.0);
+      targetTorsoLean = 0.04;
     } else if (currentGesture === 'pointLeft') {
-      targetHeadYaw = 0.32 + Math.sin(t * 0.9) * 0.04;
-      targetHeadRoll = -0.05;
-      targetTorsoYaw = 0.24;
+      targetHeadYaw = 0.28 + Math.sin(t * 0.9) * 0.04;
+      targetHeadRoll = -0.04;
+      targetTorsoYaw = 0.2;
     } else if (currentGesture === 'pointRight') {
-      targetHeadYaw = -0.32 + Math.sin(t * 0.9) * 0.04;
-      targetHeadRoll = 0.05;
-      targetTorsoYaw = -0.24;
+      targetHeadYaw = -0.28 + Math.sin(t * 0.9) * 0.04;
+      targetHeadRoll = 0.04;
+      targetTorsoYaw = -0.2;
     } else if (currentGesture === 'walk') {
-      targetTorsoLean = 0.08;
-      targetTorsoYaw = Math.sin(t * 2.4) * 0.12;
-      targetHeadYaw = Math.sin(t * 1.2) * 0.1;
-      targetHeadPitch += Math.sin(t * 4.2) * 0.022;
+      targetTorsoLean = 0.07;
+      targetTorsoYaw = Math.sin(t * 2.2) * 0.1;
+      targetHeadYaw = Math.sin(t * 1.1) * 0.09;
+      targetHeadPitch += Math.sin(t * 3.8) * 0.02;
     } else if (currentGesture === 'celebrate') {
-      targetHeadPitch -= 0.04;
-      targetHeadRoll = Math.sin(t * 1.8) * 0.07;
+      targetHeadPitch -= 0.035;
+      targetHeadRoll = Math.sin(t * 1.8) * 0.06;
       targetTorsoLean = -0.02;
     }
 
@@ -338,7 +378,7 @@ export function createDottedCharacterBot(
     material.uniforms.uTorsoRot.value.set(curTorsoYaw, curTorsoLean);
   };
 
-  return { group: root, material, hitProxy, setGesture, update };
+  return { group: root, material, hitProxy, setGesture, setMouthLevel, update };
 }
 
 /**

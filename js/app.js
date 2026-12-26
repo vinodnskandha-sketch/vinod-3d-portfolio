@@ -6,14 +6,14 @@ import {
   SKILLS_MATRIX,
   CREDENTIALS
 } from '../data/portfolio.js';
-import { PortfolioStage } from './portfolioStage.js';
+import { PortfolioStage } from './portfolioStage.js?v=20261226h';
 import { BuildTelemetryBar } from './buildTelemetryBar.js';
 import { InspectorDrawer } from './inspectorDrawer.js';
 import { FlowHostGuide } from './flowHostGuide.js';
 import { StoryScrubber } from './storyScrubber.js';
-import { VRCorridorStage, VR_ROOMS, TOUR_STOPS } from './vrCorridorStage.js?v=20261226g';
-import { VRAssistantBot } from './vrAssistantBot.js?v=20261226g';
-import { DottedPortraitViewer } from './dottedPortrait.js?v=20261226g';
+import { VRCorridorStage, VR_ROOMS, TOUR_STOPS } from './vrCorridorStage.js?v=20261226h';
+import { VRAssistantBot } from './vrAssistantBot.js?v=20261226h';
+import { DottedPortraitViewer } from './dottedPortrait.js?v=20261226h';
 import { CADLabViewer } from './cadViewer.js';
 import { analytics } from './analytics.js';
 
@@ -712,6 +712,7 @@ function initHeroStudio(pipeline) {
 
   if (canvas) {
     heroStudioInstance = new PortfolioStage(canvas, pipeline, {
+      getSpeechLevel: () => window.__vinodBot?.getSpeechLevel?.() || 0,
       onAnnounce: (msg) => announceScene(msg),
       onFps: (fps) => {
         const badge = $('#hud-fps');
@@ -799,6 +800,7 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
     pipeline,
     callbacks: { onSoundStateChange: syncSoundButtons }
   });
+  window.__vinodBot = assistantBot;
 
   if (qaChips) {
     qaChips.innerHTML = assistantBot
@@ -976,6 +978,7 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
           assistantBot.speak(res.reply, { tone: res.tone || 'warm', clipId: res.clipId || null });
         },
         isVoiceBlocking: () => assistantBot.voiceEnabled && (assistantBot.isSpeaking || assistantBot.soundPaused),
+        getSpeechLevel: () => assistantBot.getSpeechLevel(),
         onTourStateChange: ({ active, index, stop, completed }) => {
           if (tourToggleBtn) {
             tourToggleBtn.setAttribute('aria-pressed', String(active));

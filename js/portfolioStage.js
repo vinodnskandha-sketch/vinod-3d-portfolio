@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/OrbitControls.js';
+import { createDottedCharacterBot } from './dottedPortrait.js?v=20261226h';
 
 const CHAPTER_CAMERA = {
   systems: { pos: [0.25, 1.35, 9.2], target: [-0.7, 0.05, 0] },
@@ -243,6 +244,21 @@ export class PortfolioStage {
     );
     this.haloRing.rotation.x = Math.PI * 0.42;
     this.scene.add(this.haloRing);
+
+    // Realistic Unified 3D Digital Avatar anchored in the right-side spatial background
+    this.heroAvatar = createDottedCharacterBot('./assets/flow-host/vinod_real_studio.jpg', {
+      gridW: 120,
+      gridH: 142,
+      scale: 2.02,
+      showPedestal: false
+    });
+    this.heroAvatar.group.position.set(2.35, 0.12, 0.65);
+    this.scene.add(this.heroAvatar.group);
+    this.avatarCamForward = new THREE.Vector3();
+    this.avatarCamRight = new THREE.Vector3();
+    this.avatarTargetPos = new THREE.Vector3();
+    this.avatarPointerLocal = new THREE.Vector3();
+    this.avatarWorldPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
   }
 
   buildTargets() {
@@ -494,6 +510,15 @@ export class PortfolioStage {
       this.haloRing.material.color.set(chapterMeta?.accent || '#38BDF8');
       this.haloRing.visible = chapterId !== 'orchard';
     }
+    if (this.heroAvatar) {
+      const gestureMap = {
+        systems: 'welcome',
+        pipeline: 'pointLeft',
+        videolab: 'pointRight',
+        orchard: 'celebrate'
+      };
+      this.heroAvatar.setGesture(gestureMap[chapterId] || 'welcome', 0.85);
+    }
 
     if (focusedItem && typeof focusedItem.clusterIndex === 'number' && chapterId === 'pipeline') {
       const c = CLUSTER_CENTERS[focusedItem.clusterIndex] || [0, 0, 0];
@@ -631,11 +656,23 @@ export class PortfolioStage {
           this.material.uniforms.uPointerWorld.value.copy(this.pointerWorld);
           this.material.uniforms.uPointerActive.value = 1.0;
         }
+        if (this.heroAvatar?.group.visible) {
+          this.avatarWorldPlane.setFromNormalAndCoplanarPoint(
+            this.camera.getWorldDirection(this.avatarCamForward).negate(),
+            this.heroAvatar.group.position
+          );
+          if (this.raycaster.ray.intersectPlane(this.avatarWorldPlane, this.avatarPointerLocal)) {
+            this.heroAvatar.group.worldToLocal(this.avatarPointerLocal);
+            this.heroAvatar.material.uniforms.uPointerLocal.value.copy(this.avatarPointerLocal);
+            this.heroAvatar.material.uniforms.uPointerActive.value = 1.0;
+          }
+        }
       }
     };
     this.onPointerLeave = () => {
       this.pointerActive = 0.0;
       if (this.material) this.material.uniforms.uPointerActive.value = 0.0;
+      if (this.heroAvatar) this.heroAvatar.material.uniforms.uPointerActive.value = 0.0;
     };
 
     this.canvas.addEventListener('pointermove', this.onPointerMove);
@@ -699,6 +736,37 @@ export class PortfolioStage {
     }
 
     this.controls?.update();
+
+    if (this.heroAvatar && this.camera) {
+      const w = this.canvas?.clientWidth || window.innerWidth;
+      const showRightSide = w >= 900;
+      this.heroAvatar.group.visible = showRightSide;
+      if (showRightSide) {
+        this.camera.getWorldDirection(this.avatarCamForward);
+        this.avatarCamForward.y = 0;
+        if (this.avatarCamForward.lengthSq() < 0.0001) this.avatarCamForward.set(0, 0, -1);
+        this.avatarCamForward.normalize();
+        this.avatarCamRight.crossVectors(this.avatarCamForward, new THREE.Vector3(0, 1, 0)).normalize();
+
+        const tPos = this.controls?.target || this.desiredTargetPos;
+        this.avatarTargetPos
+          .copy(tPos)
+          .addScaledVector(this.avatarCamRight, 2.75)
+          .addScaledVector(this.avatarCamForward, 0.35);
+        this.avatarTargetPos.y += 0.14;
+        this.heroAvatar.group.position.lerp(this.avatarTargetPos, 0.12);
+
+        const lookAngle = Math.atan2(
+          this.camera.position.x - this.heroAvatar.group.position.x,
+          this.camera.position.z - this.heroAvatar.group.position.z
+        );
+        // Subtle 3/4 side-view stance overlooking the background particle field
+        this.heroAvatar.group.rotation.y += (lookAngle - 0.28 - this.heroAvatar.group.rotation.y) * 0.08;
+        this.heroAvatar.setMouthLevel(this.callbacks.getSpeechLevel?.() || 0);
+        this.heroAvatar.update(now * 0.001, 0.016);
+      }
+    }
+
     this.renderOnce();
   }
 

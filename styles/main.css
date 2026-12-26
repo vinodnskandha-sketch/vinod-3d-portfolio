@@ -2944,10 +2944,10 @@ body.inspector-open .flow-host-guide {
 }
 
 .vr-room-card {
-  max-width: 500px;
-  padding: 13px 16px;
-  border-radius: 16px;
-  background: rgba(11, 13, 16, 0.82);
+  max-width: 390px;
+  padding: 10px 13px;
+  border-radius: 14px;
+  background: rgba(11, 13, 16, 0.8);
   backdrop-filter: blur(14px);
   border: 1px solid rgba(56, 189, 248, 0.3);
   pointer-events: auto;

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createDottedCharacterBot } from './dottedPortrait.js?v=20261226g';
+import { createDottedCharacterBot } from './dottedPortrait.js?v=20261226h';
 
 export const TOUR_STOPS = [
   {
@@ -669,11 +669,11 @@ export class VRCorridorStage {
     this.assistantBot = createDottedCharacterBot('./assets/flow-host/vinod_real_studio.jpg', {
       gridW: 148,
       gridH: 176,
-      scale: 1.24
+      scale: 0.92
     });
     this.assistantBot.group.position.copy(this.botTargetPos);
     this.assistantBot.hitProxy.userData = {
-      label: 'Google Flow 3D Holographic Guide · Click for gesture or walkthrough',
+      label: 'Vinod 3D Digital Guide · Click for summary & intro',
       onToggleSculpture: () => {
         const moods = ['welcome', 'pointRight', 'celebrate', 'pointLeft'];
         const pick = moods[Math.floor(Math.random() * moods.length)];
@@ -683,7 +683,7 @@ export class VRCorridorStage {
     };
     this.interactiveMeshes.push(this.assistantBot.hitProxy);
     this.scene.add(this.assistantBot.group);
-    this.makePedestal(1.88, 1.85, '#38BDF8');
+    this.makePedestal(2.38, 1.65, '#38BDF8');
 
     // 01 CORRIDOR I CENTERPIECE: Interactive Explodable Glass UX Matrix Slabs (z = -14.2)
     this.makePedestal(0, -14.2, '#38BDF8');
@@ -909,12 +909,12 @@ export class VRCorridorStage {
     // 00 WELCOME ATRIUM
     this.addExhibitFrame({
       roomId: 'atrium',
-      x: -2.05,
-      y: 1.75,
-      z: 1.9,
-      rotY: 0.36,
-      width: 2.56,
-      height: 1.6,
+      x: -1.65,
+      y: 1.42,
+      z: 1.55,
+      rotY: 0.28,
+      width: 2.42,
+      height: 1.52,
       plaque: {
         eyebrow: '00 · WELCOME ATRIUM',
         title: 'Vinod N — Spatial Studio',
@@ -1204,12 +1204,14 @@ export class VRCorridorStage {
     this.targetYaw = stop.yaw;
     this.targetPitch = -0.02;
     this.isAutoGliding = true;
-    this.assistantBot?.setGesture(stop.gesture || 'welcome', 1.0);
+    this.activeBotGesture = stop.gesture || 'welcome';
+    this.assistantBot?.setGesture(this.activeBotGesture, 1.0);
     this.emitRoomChange(stop.roomId, true);
     this.callbacks.onTourStateChange?.({ active: this.tourActive, index, stop });
   }
 
   pulseAssistant(gesture = 'welcome') {
+    this.activeBotGesture = gesture;
     this.assistantBot?.setGesture(gesture, 1.0);
   }
   nudgeStep(deltaZ = -3.0) {
@@ -1479,12 +1481,15 @@ export class VRCorridorStage {
       }
     }
 
-    // Update 3D Dotted Character Bot position (escorts beside camera down corridors) & gestures
+    // Update 3D Dotted Character Bot: stay clear on the opposite aisle rail & lip-sync live audio
     if (this.assistantBot) {
       if (this.camPos.z > 0.2) {
-        this.botTargetPos.set(1.88, 1.65, 1.85);
+        this.botTargetPos.set(2.38, 1.24, 1.65);
       } else {
-        this.botTargetPos.set(1.9, 1.38, Math.max(-58.2, this.camPos.z - 3.9));
+        const hoverX = this.hoveredEntry?.basePos?.x ?? 0;
+        const pointRight = this.activeBotGesture === 'pointRight' || hoverX > 0.35;
+        const safeSideX = pointRight ? -2.92 : 2.92;
+        this.botTargetPos.set(safeSideX, 1.08, Math.max(-58.2, this.camPos.z - 4.45));
       }
       this.assistantBot.group.position.lerp(this.botTargetPos, this.reducedMotion ? 1 : 0.065);
       const lookAtAngle = Math.atan2(
@@ -1492,6 +1497,7 @@ export class VRCorridorStage {
         this.camPos.z - this.assistantBot.group.position.z
       );
       this.assistantBot.group.rotation.y += (lookAtAngle - this.assistantBot.group.rotation.y) * 0.08;
+      this.assistantBot.setMouthLevel(this.callbacks.getSpeechLevel?.() || 0);
       this.assistantBot.update(t, 0.016);
     }
 

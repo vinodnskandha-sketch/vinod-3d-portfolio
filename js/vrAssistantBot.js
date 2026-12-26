@@ -71,9 +71,11 @@ export class VRAssistantBot {
     this.lastClipId = null;
     this.lastTone = 'warm';
     this.selectedVoice = null;
-    this.activeEngine = 'Studio Male · Andrew';
+    this.activeEngine = 'Vinod Tone · Prabhat';
     this.currentAudio = null;
     this.audioOnDone = null;
+    this.analyser = null;
+    this.analyserData = null;
     this.activeUtterance = null;
     this.speakTimer = null;
     this.clauseTimer = null;
@@ -156,8 +158,33 @@ export class VRAssistantBot {
       enabled: this.voiceEnabled,
       paused: this.soundPaused,
       speaking: this.isSpeaking,
-      voiceName: this.activeEngine || this.selectedVoice?.name || 'Studio Male · Andrew'
+      voiceName: this.activeEngine || this.selectedVoice?.name || 'Vinod Tone · Prabhat'
     });
+  }
+
+  /**
+   * Returns real-time 0..1 syllable amplitude from Web Audio AnalyserNode (or natural fallback wave)
+   * so the 3D avatar's mouth and jaw stay synchronized while explaining.
+   */
+  getSpeechLevel() {
+    if (!this.voiceEnabled || this.soundPaused || !this.isSpeaking) return 0;
+    if (this.analyser && this.analyserData && this.currentAudio && !this.currentAudio.paused) {
+      try {
+        this.analyser.getByteTimeDomainData(this.analyserData);
+        let sum = 0;
+        for (let i = 0; i < this.analyserData.length; i++) {
+          const v = (this.analyserData[i] - 128) / 128;
+          sum += v * v;
+        }
+        const rms = Math.sqrt(sum / this.analyserData.length);
+        return Math.min(1, Math.max(0, (rms - 0.012) * 5.2));
+      } catch {
+        // fallback below
+      }
+    }
+    const t = performance.now() * 0.001;
+    const syll = 0.42 + 0.35 * Math.sin(t * 14.5) + 0.2 * Math.sin(t * 23.0 + 1.1);
+    return Math.min(1, Math.max(0.08, syll));
   }
 
   unlockAudio() {
@@ -285,11 +312,31 @@ export class VRAssistantBot {
     }
 
     if (clipId && typeof Audio !== 'undefined') {
-      const audio = new Audio(`./assets/audio/${clipId}.mp3?v=20261226e`);
+      const audio = new Audio(`./assets/audio/${clipId}.mp3?v=20261226h`);
+      audio.crossOrigin = 'anonymous';
       audio.preload = 'auto';
       this.currentAudio = audio;
       this.audioOnDone = onDone || null;
-      this.activeEngine = 'Studio Male · Andrew';
+      this.activeEngine = 'Vinod Tone · Prabhat';
+
+      // Wire Web Audio AnalyserNode when AudioContext is running for real-time lip-sync
+      try {
+        if (this.audioCtx && this.audioCtx.state === 'running') {
+          const src = this.audioCtx.createMediaElementSource(audio);
+          const analyser = this.audioCtx.createAnalyser();
+          analyser.fftSize = 128;
+          src.connect(analyser);
+          analyser.connect(this.audioCtx.destination);
+          this.analyser = analyser;
+          this.analyserData = new Uint8Array(analyser.frequencyBinCount);
+        } else {
+          this.analyser = null;
+          this.analyserData = null;
+        }
+      } catch {
+        this.analyser = null;
+        this.analyserData = null;
+      }
 
       audio.onplay = () => {
         if (sessionId !== this.speechSessionId) return;
@@ -432,6 +479,8 @@ export class VRAssistantBot {
   }
 
   clearAudioOnly() {
+    this.analyser = null;
+    this.analyserData = null;
     if (this.currentAudio) {
       try {
         this.currentAudio.pause();
