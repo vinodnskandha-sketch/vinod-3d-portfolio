@@ -665,15 +665,15 @@ export class VRCorridorStage {
   }
 
   buildSculptures() {
-    // 00 ATRIUM / MOBILE ESCORT: Google Flow Realistic 3D Dotted Body Cluster
+    // 00 ATRIUM / MOBILE ESCORT: Google Flow Organic 3D Dotted Holographic Character
     this.assistantBot = createDottedCharacterBot('./assets/flow-host/host_act3.jpg', {
-      gridW: 66,
-      gridH: 78,
-      scale: 1.18
+      gridW: 96,
+      gridH: 116,
+      scale: 1.24
     });
     this.assistantBot.group.position.copy(this.botTargetPos);
     this.assistantBot.hitProxy.userData = {
-      label: 'Google Flow 3D Dotted Character · Click to greet or start walkthrough',
+      label: 'Google Flow 3D Holographic Guide · Click for gesture or walkthrough',
       onToggleSculpture: () => {
         const moods = ['welcome', 'pointRight', 'celebrate', 'pointLeft'];
         const pick = moods[Math.floor(Math.random() * moods.length)];

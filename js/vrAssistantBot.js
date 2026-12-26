@@ -12,29 +12,49 @@ const QUICK_PROMPTS = [
   { id: 'contact', label: 'Contact & Resume' }
 ];
 
-const PREFERRED_VOICES = [
-  'Zoe (Premium)',
-  'Ava (Premium)',
-  'Samantha (Enhanced)',
+const PREFERRED_MALE_VOICES = [
   'Daniel (Enhanced)',
-  'Serena (Enhanced)',
-  'Allison (Enhanced)',
-  'Google US English',
-  'Google UK English Female',
-  'Google UK English Male',
-  'Microsoft Aria Online (Natural)',
-  'Microsoft Guy Online (Natural)',
-  'Samantha',
+  'Daniel (Premium)',
+  'Daniel (English (UK))',
   'Daniel',
+  'Rishi (Enhanced)',
+  'Rishi (English (India))',
   'Rishi',
-  'Alex'
+  'Aman',
+  'Google UK English Male',
+  'Microsoft Guy Online (Natural)',
+  'Microsoft Andrew Online (Natural)',
+  'Microsoft Brian Online (Natural)',
+  'Microsoft Ryan Online (Natural)',
+  'Microsoft Christopher Online (Natural)',
+  'Microsoft Eric Online (Natural)',
+  'Microsoft Steffan Online (Natural)',
+  'Arthur',
+  'Aaron',
+  'Alex',
+  'Oliver (Enhanced)',
+  'Evan (Enhanced)',
+  'Nathan (Enhanced)',
+  'Tom (Enhanced)',
+  'Lee (Enhanced)',
+  'Malcolm (Enhanced)',
+  'Microsoft David'
 ];
 
+const NOVELTY_VOICE_RE =
+  /novelty|albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|eddy|flo|fred|good news|grandma|grandpa|hysterical|jester|junior|organ|ralph|reed|rocko|sandy|shelley|superstar|trinoids|whisper|wobble|zarvox/i;
+
+const MALE_VOICE_RE =
+  /^(daniel|rishi|aman|arthur|aaron|alex|oliver|evan|nathan|tom|lee|malcolm|gordon|guy|andrew|brian|ryan|christopher|eric|steffan|david|mark|george|james)\b|english\s*male|\bmale\b/i;
+
+const FEMALE_VOICE_RE =
+  /^(samantha|zoe|ava|serena|allison|karen|kathy|moira|tara|tessa|victoria|kate|fiona|veena)\b|female/i;
+
 const TONE_PROSODY = {
-  warm: { pitch: 1.05, rate: 0.96 },
-  proud: { pitch: 1.08, rate: 0.98 },
-  calm: { pitch: 0.99, rate: 0.93 },
-  curious: { pitch: 1.06, rate: 0.99 }
+  warm: { pitch: 0.94, rate: 0.96 },
+  proud: { pitch: 0.97, rate: 0.98 },
+  calm: { pitch: 0.90, rate: 0.93 },
+  curious: { pitch: 0.96, rate: 0.98 }
 };
 
 export class VRAssistantBot {
@@ -57,40 +77,52 @@ export class VRAssistantBot {
     this.audioCtx = null;
     this.speechSessionId = 0;
 
+    this.isMaleVoice = false;
+    this.selectBestVoice = this.selectBestVoice.bind(this);
     this.initVoices();
+  }
+
+  selectBestVoice() {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    const voices = window.speechSynthesis.getVoices() || [];
+    if (!voices.length) return;
+
+    const cleanVoices = voices.filter((v) => /^en/i.test(v.lang) && !NOVELTY_VOICE_RE.test(v.name));
+
+    for (const name of PREFERRED_MALE_VOICES) {
+      const match =
+        cleanVoices.find((v) => v.name === name) ||
+        cleanVoices.find((v) => v.name.toLowerCase().startsWith(name.toLowerCase()));
+      if (match) {
+        this.selectedVoice = match;
+        this.isMaleVoice = true;
+        this.emitState();
+        return;
+      }
+    }
+
+    const maleFallback = cleanVoices.find((v) => MALE_VOICE_RE.test(v.name) && !FEMALE_VOICE_RE.test(v.name));
+    if (maleFallback) {
+      this.selectedVoice = maleFallback;
+      this.isMaleVoice = true;
+      this.emitState();
+      return;
+    }
+
+    const neutralFallback = cleanVoices.find((v) => !FEMALE_VOICE_RE.test(v.name));
+    const chosen = neutralFallback || cleanVoices[0] || voices.find((v) => /^en/i.test(v.lang)) || voices[0] || null;
+    this.selectedVoice = chosen;
+    this.isMaleVoice = Boolean(chosen && MALE_VOICE_RE.test(chosen.name));
+    this.emitState();
   }
 
   initVoices() {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    const pickBestVoice = () => {
-      const voices = window.speechSynthesis.getVoices() || [];
-      if (!voices.length) return;
-
-      for (const name of PREFERRED_VOICES) {
-        const exact = voices.find((v) => v.name === name);
-        if (exact) {
-          this.selectedVoice = exact;
-          this.emitState();
-          return;
-        }
-      }
-
-      const enNatural = voices.find(
-        (v) =>
-          /^en[-_]/i.test(v.lang) &&
-          !/novelty|albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|superstar|trinoids|whisper|wobble|zarvox/i.test(
-            v.name
-          )
-      );
-      this.selectedVoice = enNatural || voices.find((v) => /^en/i.test(v.lang)) || voices[0] || null;
-      this.emitState();
-    };
-
-    pickBestVoice();
+    this.selectBestVoice();
     if (typeof window.speechSynthesis.addEventListener === 'function') {
-      window.speechSynthesis.addEventListener('voiceschanged', pickBestVoice);
+      window.speechSynthesis.addEventListener('voiceschanged', this.selectBestVoice);
     } else {
-      window.speechSynthesis.onvoiceschanged = pickBestVoice;
+      window.speechSynthesis.onvoiceschanged = this.selectBestVoice;
     }
   }
 
@@ -240,7 +272,7 @@ export class VRAssistantBot {
       }
 
       try {
-        this.initVoices();
+        this.selectBestVoice();
         const phrase = list[idx];
         const utter = new SpeechSynthesisUtterance(phrase);
         this.activeUtterance = utter;
@@ -252,11 +284,15 @@ export class VRAssistantBot {
           utter.lang = 'en-US';
         }
 
-        // Expressive cadence: slight conversational lift on openings/questions, warm resolve on final clause
+        // Expressive male baritone cadence: calm conversational lift, warm grounded close
         const isQuestion = phrase.endsWith('?');
         const isLast = idx === list.length - 1;
-        utter.pitch = Math.min(1.2, Math.max(0.85, baseProsody.pitch + (isQuestion ? 0.05 : isLast ? -0.02 : idx % 2 === 0 ? 0.02 : 0)));
-        utter.rate = Math.min(1.08, Math.max(0.88, baseProsody.rate + (idx === 0 ? 0.02 : 0)));
+        const genderAdjust = this.isMaleVoice ? 0 : -0.09;
+        utter.pitch = Math.min(
+          1.12,
+          Math.max(0.78, baseProsody.pitch + genderAdjust + (isQuestion ? 0.04 : isLast ? -0.025 : idx % 2 === 0 ? 0.015 : 0))
+        );
+        utter.rate = Math.min(1.06, Math.max(0.88, baseProsody.rate + (idx === 0 ? 0.015 : 0)));
         utter.volume = 1.0;
 
         utter.onstart = () => {
