@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createDottedCharacterBot } from './dottedPortrait.js?v=20261226e';
+import { createDottedCharacterBot } from './dottedPortrait.js?v=20261226f';
 
 export const TOUR_STOPS = [
   {
@@ -12,7 +12,7 @@ export const TOUR_STOPS = [
     tone: 'warm',
     chime: 528,
     title: '0% · Welcome to Vinod’s 3D World',
-    speech: 'Hello, and welcome inside Vinod’s interactive 3D studio! I am your dotted digital guide, projected directly from his Google Flow character frame. Let me take you through his full portfolio journey—from zero to one hundred.'
+    speech: 'Hey! Welcome inside Vinod’s interactive 3D studio! I’m your holographic guide, and I’m excited to take you through his entire journey—from zero to one hundred!'
   },
   {
     id: 'tour-stgi-a11y',
@@ -683,7 +683,7 @@ export class VRCorridorStage {
     };
     this.interactiveMeshes.push(this.assistantBot.hitProxy);
     this.scene.add(this.assistantBot.group);
-    this.makePedestal(1.55, 1.85, '#38BDF8');
+    this.makePedestal(1.22, 2.05, '#38BDF8');
 
     // 01 CORRIDOR I CENTERPIECE: Interactive Explodable Glass UX Matrix Slabs (z = -14.2)
     this.makePedestal(0, -14.2, '#38BDF8');
@@ -1482,7 +1482,7 @@ export class VRCorridorStage {
     // Update 3D Dotted Character Bot position (escorts beside camera down corridors) & gestures
     if (this.assistantBot) {
       if (this.camPos.z > 0.2) {
-        this.botTargetPos.set(1.55, 1.65, 1.85);
+        this.botTargetPos.set(1.22, 1.65, 2.05);
       } else {
         this.botTargetPos.set(1.9, 1.38, Math.max(-58.2, this.camPos.z - 3.9));
       }

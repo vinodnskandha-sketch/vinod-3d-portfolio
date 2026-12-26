@@ -188,20 +188,18 @@ export function createDottedCharacterBot(
         const nx = (u - 0.5) * 2;
         const ny = (0.5 - v) * 2;
 
-        // Anatomically grounded facial & tailored-jacket 3D depth relief
-        let zFront = 0;
-        if (ny > 0.08) {
-          const rSq = (nx * nx) / 0.15 + ((ny - 0.42) * (ny - 0.42)) / 0.20;
-          zFront = 0.30 * Math.sqrt(Math.max(0.02, 1.0 - Math.min(0.98, rSq)));
-          const noseProm = Math.exp(-(nx * nx) * 44.0 - ((ny - 0.38) * (ny - 0.38)) * 20.0) * 0.055;
-          zFront += noseProm;
-        } else if (ny > -0.06) {
-          zFront = 0.22 * Math.sqrt(Math.max(0.04, 1.0 - Math.min(0.96, (nx * nx) / 0.24)));
-        } else {
-          const shoulderW = 0.88;
-          zFront = 0.36 * Math.sqrt(Math.max(0.03, 1.0 - Math.min(0.97, (nx * nx) / (shoulderW * shoulderW))));
-        }
-        zFront += (0.50 - luma) * 0.035;
+        // Smooth continuous 3D depth relief across cranium, jaw, neck, and jacket shoulders (zero seam step)
+        const rHeadSq = (nx * nx) / 0.16 + ((ny - 0.34) * (ny - 0.34)) / 0.24;
+        const zHead = 0.29 * Math.sqrt(Math.max(0.02, 1.0 - Math.min(0.98, rHeadSq))) +
+          Math.exp(-(nx * nx) * 42.0 - ((ny - 0.34) * (ny - 0.34)) * 18.0) * 0.05;
+        const zNeck = 0.23 * Math.sqrt(Math.max(0.04, 1.0 - Math.min(0.96, (nx * nx) / 0.25)));
+        const zTorso = 0.35 * Math.sqrt(Math.max(0.03, 1.0 - Math.min(0.97, (nx * nx) / 0.78)));
+
+        const wNeck = smoothstep(0.16, -0.04, ny);
+        const wTorso = smoothstep(-0.02, -0.28, ny);
+        let zFront = zHead * (1 - wNeck) + zNeck * wNeck;
+        zFront = zFront * (1 - wTorso) + zTorso * wTorso;
+        zFront += (0.50 - luma) * 0.03;
 
         const px = nx * scale * 0.54;
         const py = ny * scale * 0.57;
