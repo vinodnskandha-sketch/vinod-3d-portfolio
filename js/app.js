@@ -6,15 +6,15 @@ import {
   SKILLS_MATRIX,
   CREDENTIALS
 } from '../data/portfolio.js';
-import { PortfolioStage } from './portfolioStage.js?v=20261226s';
+import { PortfolioStage } from './portfolioStage.js?v=20261226v';
 import { BuildTelemetryBar } from './buildTelemetryBar.js';
 import { InspectorDrawer } from './inspectorDrawer.js';
 import { FlowHostGuide } from './flowHostGuide.js';
 import { StoryScrubber } from './storyScrubber.js';
-import { VRCorridorStage, VR_ROOMS, TOUR_STOPS } from './vrCorridorStage.js?v=20261226s';
-import { VRAssistantBot } from './vrAssistantBot.js?v=20261226s';
-import { DottedPortraitViewer } from './dottedPortrait.js?v=20261226s';
-import { AmbientMusicEngine } from './ambientMusic.js?v=20261226s';
+import { VRCorridorStage, VR_ROOMS, TOUR_STOPS } from './vrCorridorStage.js?v=20261226v';
+import { VRAssistantBot } from './vrAssistantBot.js?v=20261226v';
+import { DottedPortraitViewer } from './dottedPortrait.js?v=20261226v';
+import { AmbientMusicEngine } from './ambientMusic.js?v=20261226v';
 import { CADLabViewer } from './cadViewer.js';
 import { analytics } from './analytics.js';
 
@@ -49,6 +49,60 @@ async function loadPipelineData() {
   }
 }
 
+let cinematicMotionEnabled = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+function syncCinematicReel(chapterId = 'systems') {
+  const layer = $('#cinematic-reel-layer');
+  if (!layer) return;
+  const videos = $$('.cinematic-reel-video', layer);
+  const isLight = document.documentElement.dataset.theme === 'light';
+  videos.forEach((vid) => {
+    const isTarget = vid.dataset.act === chapterId;
+    vid.classList.toggle('active', isTarget);
+    if (isTarget && cinematicMotionEnabled && !isLight) {
+      vid.play().catch(() => {});
+    } else if (!vid.paused) {
+      vid.pause();
+    }
+  });
+}
+
+function setCinematicMotion(enabled) {
+  cinematicMotionEnabled = Boolean(enabled);
+  const activeId = heroStudioInstance?.activeChapter || 'systems';
+  syncCinematicReel(activeId);
+}
+
+function initCinemaReelStrip(onJumpAct) {
+  const cards = $$('.cinema-core-card');
+  if (!cards.length) return;
+  cards.forEach((card) => {
+    const vid = $('video', card);
+    const playPreview = () => {
+      if (vid && cinematicMotionEnabled) vid.play().catch(() => {});
+    };
+    const pausePreview = () => {
+      if (vid && !vid.paused) vid.pause();
+    };
+    card.addEventListener('mouseenter', playPreview);
+    card.addEventListener('focus', playPreview);
+    card.addEventListener('mouseleave', pausePreview);
+    card.addEventListener('blur', pausePreview);
+
+    const activate = () => {
+      const actId = card.dataset.jumpAct;
+      if (actId) onJumpAct?.(actId);
+    };
+    card.addEventListener('click', activate);
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        activate();
+      }
+    });
+  });
+}
+
 function updateSceneHUD(chapterMeta, focusedItem = null) {
   if (!chapterMeta) return;
   const kickerEl = $('#hero-chapter-kicker');
@@ -72,6 +126,7 @@ function updateSceneHUD(chapterMeta, focusedItem = null) {
   }
 
   storyScrubberInstance?.setActiveChapter(chapterMeta.id);
+  syncCinematicReel(chapterMeta.id);
 
   $$('.chapter-card').forEach((card) => {
     card.classList.toggle('active', card.dataset.chapter === chapterMeta.id);
@@ -659,6 +714,7 @@ function initHeroStudio(pipeline) {
     },
     onToggleAmbientMotion: (enabled) => {
       heroStudioInstance?.setAmbientMotion(enabled);
+      setCinematicMotion(enabled);
       announceScene(`Ambient Motion ${enabled ? 'ON' : 'OFF'}.`);
     },
     onResetFlight: () => {
@@ -698,6 +754,23 @@ function initHeroStudio(pipeline) {
     }
   });
   inspectorDrawerInstance.setItems(allBuilds);
+
+  initCinemaReelStrip((actId) => {
+    const ch = getChapterMeta(actId);
+    if (!ch) return;
+    telemetryBarInstance?.setActive(null);
+    heroStudioInstance?.setChapter(ch.id);
+    flowHostInstance?.setChapter(ch.id);
+    updateSceneHUD(ch, null);
+    const actEl = document.getElementById(`act-${ch.id}`);
+    if (actEl) {
+      actEl.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        block: 'center'
+      });
+    }
+  });
+  syncCinematicReel('systems');
 
   telemetryBarInstance = new BuildTelemetryBar(barRoot, pipeline, {
     onSelectBuild: (item, triggerEl) => {
@@ -1196,6 +1269,7 @@ function initThemeSwitcher() {
 
     if (heroStudioInstance) heroStudioInstance.setTheme(mode);
     if (cadViewerInstance) cadViewerInstance.setTheme(mode);
+    syncCinematicReel(heroStudioInstance?.activeChapter || 'systems');
 
     if (record) analytics.recordEvent('theme_switch', { theme: mode });
   };

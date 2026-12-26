@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { createDottedCharacterBot } from './dottedPortrait.js?v=20261226s';
-import { createCosmicBackdrop } from './cosmicBackdrop.js?v=20261226s';
+import { createDottedCharacterBot } from './dottedPortrait.js?v=20261226v';
+import { createCosmicBackdrop } from './cosmicBackdrop.js?v=20261226v';
 
 const DODECAGON_CORNERS = 12;
 const CORNER_ANGLE = (Math.PI * 2) / DODECAGON_CORNERS;

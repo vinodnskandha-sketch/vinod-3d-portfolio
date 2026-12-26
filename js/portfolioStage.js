@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/OrbitControls.js';
-import { createDottedCharacterBot } from './dottedPortrait.js?v=20261226s';
-import { createCosmicBackdrop } from './cosmicBackdrop.js?v=20261226s';
+import { createDottedCharacterBot } from './dottedPortrait.js?v=20261226v';
+import { createCosmicBackdrop } from './cosmicBackdrop.js?v=20261226v';
 
 const CHAPTER_CAMERA = {
   systems: { pos: [0.25, 1.35, 9.2], target: [-0.7, 0.05, 0] },
@@ -157,17 +157,19 @@ export class PortfolioStage {
     const height = parent?.clientHeight || 620;
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color('#0B0D10');
-    this.scene.fog = new THREE.FogExp2('#0B0D10', 0.028);
+    this.scene.background = null;
+    this.scene.fog = new THREE.FogExp2('#0B0D10', 0.022);
 
     this.camera = new THREE.PerspectiveCamera(44, width / Math.max(1, height), 0.1, 100);
     this.camera.position.set(...CHAPTER_CAMERA.systems.pos);
 
     this.renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,
+      alpha: true,
       antialias: true,
       powerPreference: 'high-performance'
     });
+    this.renderer.setClearColor(0x000000, 0);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.setSize(width, height, false);
 
@@ -603,11 +605,13 @@ export class PortfolioStage {
     if (this.theme === 'light') {
       this.scene.background = new THREE.Color('#eef2f8');
       this.scene.fog = new THREE.FogExp2('#eef2f8', 0.025);
+      this.renderer?.setClearColor(0xeef2f8, 1);
       this.material.blending = THREE.NormalBlending;
       if (this.cosmic) this.cosmic.root.visible = false;
     } else {
-      this.scene.background = new THREE.Color('#0B0D10');
-      this.scene.fog = new THREE.FogExp2('#0B0D10', 0.028);
+      this.scene.background = null;
+      this.scene.fog = new THREE.FogExp2('#0B0D10', 0.022);
+      this.renderer?.setClearColor(0x000000, 0);
       this.material.blending = THREE.AdditiveBlending;
       if (this.cosmic) this.cosmic.root.visible = true;
     }

@@ -20,7 +20,7 @@
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles/main.css?v=20261226" />
+  <link rel="stylesheet" href="./styles/main.css?v=20261226v" />
   <script type="importmap">
     {
       "imports": {
@@ -130,8 +130,48 @@
 
     <!-- CINEMATIC STICKY 4-ACT SCROLL PIPELINE OVER LIVE DARK PARTICLE WEBGL STAGE -->
     <section class="journey-pipeline-section" id="journey-pipeline" aria-label="Interactive Dark Particle 4-Act Story">
-      <!-- Sticky Full-Bleed WebGL Canvas Backdrop -->
+      <!-- Sticky Full-Bleed Cinema Video + Interactive WebGL Canvas Backdrop -->
       <div class="sticky-stage-backdrop" id="hero-stage-container">
+        <div class="cinematic-reel-layer" id="cinematic-reel-layer" aria-hidden="true">
+          <video
+            class="cinematic-reel-video active"
+            data-act="systems"
+            src="./assets/cinematic/ai_systems_core.mp4"
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="auto"
+          ></video>
+          <video
+            class="cinematic-reel-video"
+            data-act="pipeline"
+            src="./assets/cinematic/hero_studio_loop.mp4"
+            muted
+            loop
+            playsinline
+            preload="metadata"
+          ></video>
+          <video
+            class="cinematic-reel-video"
+            data-act="videolab"
+            src="./assets/cinematic/media_sound_lab.mp4"
+            muted
+            loop
+            playsinline
+            preload="metadata"
+          ></video>
+          <video
+            class="cinematic-reel-video"
+            data-act="orchard"
+            src="./assets/cinematic/cad_terrain_orbit.mp4"
+            muted
+            loop
+            playsinline
+            preload="metadata"
+          ></video>
+          <div class="cinematic-grade-vignette"></div>
+        </div>
         <canvas id="hero-canvas" aria-label="Interactive 3D particle morph stage — drag to orbit"></canvas>
         <div class="film-grain-overlay" aria-hidden="true"></div>
         <div id="scene-live-region" class="sr-only" aria-live="polite" aria-atomic="true"></div>
@@ -157,17 +197,17 @@
         <!-- Beat 0: Calm Opening Hook -->
         <article class="journey-hook-beat" data-act="systems">
           <div class="hero-copy-minimal hero-kinetic-enter">
-            <span class="hook-eyebrow">VINOD N NAGABHUSHANA · DESIGN &amp; TECH GENERALIST</span>
+            <span class="hook-eyebrow">VINOD N NAGABHUSHANA · DESIGN &amp; AI SYSTEMS</span>
             <h1 class="hero-title hero-kinetic-headline" id="hero-chapter-title">
-              UX, <span class="gradient-text">AI Learning</span>, Video &amp;
-              <span class="gradient-text-warm">Ergonomics</span>.
+              UX, <span class="gradient-text">AI Systems</span>, Film &amp;
+              <span class="gradient-text-warm">3D Craft</span>.
             </h1>
             <p class="hero-subtitle-minimal" id="hero-chapter-summary">
-              Multidisciplinary tech professional &amp; design generalist: Senior UX Designer, Video Creator &amp; YouTuber, AI Systems Explorer, Mechanical Engineer &amp; Ergonomist.
+              8+ years uniting enterprise UX &amp; WCAG accessibility with agentic AI tools, cinematic media, and industrial 3D engineering.
             </p>
             <div class="hero-cta-minimal">
-              <a href="#chapters" class="btn btn-primary btn-sm">Begin 4-Act Journey ↓</a>
-              <span class="scroll-whisper-hint" id="hud-mode-desc">Scroll to travel · Drag sky to orbit</span>
+              <a href="#chapters" class="btn btn-primary btn-sm">Explore 4-Act Reel ↓</a>
+              <span class="scroll-whisper-hint" id="hud-mode-desc">Scroll to morph · Drag to orbit</span>
             </div>
           </div>
         </article>
@@ -175,6 +215,67 @@
         <!-- 4-Act Scroll Pipeline Beats (Populated cleanly by js/app.js from pipeline.json) -->
         <div class="journey-acts-column" id="chapters" aria-label="4-Act Scroll Journey">
           <div class="chapters-timeline" id="chapters-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01B · CINEMATIC CORE-VALUE REEL (GOOGLE FLOW VEO 3.1) -->
+    <section class="section cinema-reel-section" id="cinema-reel" aria-labelledby="cinema-reel-heading">
+      <div class="container">
+        <div class="section-header cinema-reel-header">
+          <div>
+            <span class="section-eyebrow">CORE VALUE · CINEMATIC STUDIO REEL</span>
+            <h2 id="cinema-reel-heading" class="section-title">
+              Four Disciplines. <span class="gradient-text">One Cohesive Craft</span>.
+            </h2>
+          </div>
+          <p class="cinema-reel-whisper">Hover any frame to play · Click to inspect</p>
+        </div>
+
+        <div class="cinema-core-grid">
+          <article class="cinema-core-card" data-jump-act="systems" tabindex="0" role="button" aria-label="Act I: UX and Accessibility Architecture">
+            <div class="cinema-card-media">
+              <video src="./assets/cinematic/ai_systems_core.mp4" muted loop playsinline preload="metadata"></video>
+              <span class="cinema-card-badge">01 · UX &amp; A11Y</span>
+            </div>
+            <div class="cinema-card-caption">
+              <h3>Systems &amp; Accessibility</h3>
+              <p>WCAG 2.1 AA · Section 508 · VoiceOver · Peak DS</p>
+            </div>
+          </article>
+
+          <article class="cinema-core-card" data-jump-act="pipeline" tabindex="0" role="button" aria-label="Act II: Agentic AI Extensions and Apps">
+            <div class="cinema-card-media">
+              <video src="./assets/cinematic/hero_studio_loop.mp4" muted loop playsinline preload="metadata"></video>
+              <span class="cinema-card-badge">02 · AI BUILDS</span>
+            </div>
+            <div class="cinema-card-caption">
+              <h3>Local-First AI &amp; Apps</h3>
+              <p>2 Chrome Extensions · 5 Pipeline Apps · Python</p>
+            </div>
+          </article>
+
+          <article class="cinema-core-card" data-jump-act="videolab" tabindex="0" role="button" aria-label="Act III: Video Creation and Sound Lab">
+            <div class="cinema-card-media">
+              <video src="./assets/cinematic/media_sound_lab.mp4" muted loop playsinline preload="metadata"></video>
+              <span class="cinema-card-badge">03 · FILM &amp; AUDIO</span>
+            </div>
+            <div class="cinema-card-caption">
+              <h3>Video &amp; Sound Pipelines</h3>
+              <p>YouTube Automation · Premiere · AE · Suno AI</p>
+            </div>
+          </article>
+
+          <article class="cinema-core-card" data-jump-act="orchard" tabindex="0" role="button" aria-label="Act IV: Mechanical CAD and Ergonomics">
+            <div class="cinema-card-media">
+              <video src="./assets/cinematic/cad_terrain_orbit.mp4" muted loop playsinline preload="metadata"></video>
+              <span class="cinema-card-badge">04 · CAD &amp; XR</span>
+            </div>
+            <div class="cinema-card-caption">
+              <h3>Mechanical &amp; Spatial 3D</h3>
+              <p>M.Des IIITDMJ · 41 GrabCAD Models · Unity VR</p>
+            </div>
+          </article>
         </div>
       </div>
     </section>
@@ -550,6 +651,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=20261226s"></script>
+  <script type="module" src="./js/app.js?v=20261226v"></script>
 </body>
 </html>
