@@ -157,13 +157,13 @@
         <!-- Beat 0: Calm Opening Hook -->
         <article class="journey-hook-beat" data-act="systems">
           <div class="hero-copy-minimal hero-kinetic-enter">
-            <span class="hook-eyebrow">VINOD N NAGABHUSHANA · SENIOR UX &amp; AI ARCHITECT</span>
+            <span class="hook-eyebrow">VINOD N NAGABHUSHANA · DESIGN &amp; TECH GENERALIST</span>
             <h1 class="hero-title hero-kinetic-headline" id="hero-chapter-title">
-              Designing <span class="gradient-text">Calm</span>, Accessible &amp;
-              <span class="gradient-text-warm">Spatial</span> Systems.
+              UX, <span class="gradient-text">AI Learning</span>, Video &amp;
+              <span class="gradient-text-warm">Ergonomics</span>.
             </h1>
             <p class="hero-subtitle-minimal" id="hero-chapter-summary">
-              Enterprise accessibility at release scale, local-first AI tools, and spatial product storytelling.
+              Former fast-hopping rabbit evolved into a multidisciplinary generalist: Senior UX Designer, Video Creator &amp; YouTuber, Tech Enthusiast with AI learning, Mechanical Engineer &amp; Ergonomist.
             </p>
             <div class="hero-cta-minimal">
               <a href="#chapters" class="btn btn-primary btn-sm">Begin 4-Act Journey ↓</a>
@@ -469,11 +469,18 @@
         <div class="vr-tour-controls">
           <button type="button" class="vr-tour-btn primary" id="vr-tour-toggle-btn" aria-pressed="false">▶ Guided Tour</button>
           <button type="button" class="vr-tour-btn" id="vr-tour-next-btn" hidden>Next Stop →</button>
-          <span class="vr-script-progress" id="vr-script-progress" hidden>0% · 1 / 10</span>
+          <span class="vr-script-progress" id="vr-script-progress" hidden>0% · 1 / 12</span>
           <button type="button" class="vr-tour-btn" id="vr-sound-pause-btn" aria-pressed="false" title="Pause or resume walkthrough voice narration">⏸ Pause Sound</button>
           <button type="button" class="vr-tour-btn" id="vr-voice-toggle-btn" aria-pressed="true" title="Toggle system voiceover ON or OFF">🔊 Sound: ON</button>
+          <button type="button" class="vr-tour-btn primary" id="vr-music-toggle-btn" aria-pressed="true" title="Toggle spatial background music">🎵 Music: ON</button>
           <button type="button" class="vr-tour-btn" id="vr-qa-toggle-btn" aria-expanded="false">💬 Ask Vinod</button>
-          <button type="button" class="vr-voice-badge" id="vr-voice-status" title="Vinod-matched natural Indian English male narrator">Vinod Tone · Prabhat</button>
+          <div class="vr-lang-switch" id="vr-lang-switch" role="group" aria-label="Narrator Language">
+            <button type="button" class="vr-lang-btn active" data-lang="en" title="English (Default)">EN</button>
+            <button type="button" class="vr-lang-btn" data-lang="hi" title="Hindi voice package">HI</button>
+            <button type="button" class="vr-lang-btn" data-lang="te" title="Telugu voice package">TE</button>
+            <button type="button" class="vr-lang-btn" data-lang="kn" title="Kannada voice package">KN</button>
+          </div>
+          <button type="button" class="vr-voice-badge" id="vr-voice-status" title="Consistent energetic Prabhat male narrator across all 4 languages (English default)">Prabhat · EN</button>
         </div>
 
         <div class="vr-qa-panel" id="vr-qa-panel" hidden>
@@ -492,21 +499,22 @@
       </div>
 
       <div class="vr-radar-cluster">
-        <div class="vr-radar" id="vr-radar" aria-label="Corridor Spatial Mini-Map">
-          <div class="vr-radar-track">
-            <span class="vr-radar-line" aria-hidden="true"></span>
+        <div class="vr-radar vr-radar-360" id="vr-radar" aria-label="360-Degree Decagon Hall Mini-Map">
+          <div class="vr-radar-ring-wrap">
+            <span class="vr-radar-ring" aria-hidden="true"></span>
+            <span class="vr-radar-center" aria-hidden="true">★</span>
             <span class="vr-radar-dot" id="vr-radar-dot" aria-hidden="true"></span>
-            <button type="button" class="vr-radar-node active" data-room="atrium" title="00 Atrium">00</button>
-            <button type="button" class="vr-radar-node" data-room="enterprise" title="01 Enterprise UX">01</button>
-            <button type="button" class="vr-radar-node" data-room="pipeline" title="02 AI & Apps">02</button>
-            <button type="button" class="vr-radar-node" data-room="spatial" title="03 VR, CAD & Media">03</button>
-            <button type="button" class="vr-radar-node" data-room="aboutme" title="04 About Me">04</button>
+            <button type="button" class="vr-radar-node active" data-room="atrium" title="Center Stage 00">00</button>
+            <button type="button" class="vr-radar-node" data-room="enterprise" title="East Wing · Enterprise & AI Fixes">01</button>
+            <button type="button" class="vr-radar-node" data-room="pipeline" title="South Wing · AI & Apps">02</button>
+            <button type="button" class="vr-radar-node" data-room="spatial" title="West Wing · VR & Media">03</button>
+            <button type="button" class="vr-radar-node" data-room="aboutme" title="NW Wing · Roots">04</button>
           </div>
           <div class="vr-walk-buttons">
-            <button type="button" class="vr-step-btn" id="vr-turn-left-btn" aria-label="Look left">↺</button>
-            <button type="button" class="vr-step-btn" id="vr-step-fwd-btn" aria-label="Walk forward down corridor">↑ Walk</button>
-            <button type="button" class="vr-step-btn" id="vr-step-back-btn" aria-label="Step back in corridor">↓ Back</button>
-            <button type="button" class="vr-step-btn" id="vr-turn-right-btn" aria-label="Look right">↻</button>
+            <button type="button" class="vr-step-btn" id="vr-turn-left-btn" aria-label="Turn left">↺</button>
+            <button type="button" class="vr-step-btn" id="vr-step-fwd-btn" aria-label="Walk forward">↑ Walk</button>
+            <button type="button" class="vr-step-btn" id="vr-step-back-btn" aria-label="Step back">↓ Back</button>
+            <button type="button" class="vr-step-btn" id="vr-turn-right-btn" aria-label="Turn right">↻</button>
           </div>
         </div>
         <div class="vr-controls-hint" aria-hidden="true">
@@ -542,6 +550,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=20261226h"></script>
+  <script type="module" src="./js/app.js?v=20261226r"></script>
 </body>
 </html>

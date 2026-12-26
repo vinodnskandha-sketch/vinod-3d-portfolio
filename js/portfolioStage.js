@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/OrbitControls.js';
-import { createDottedCharacterBot } from './dottedPortrait.js?v=20261226h';
+import { createDottedCharacterBot } from './dottedPortrait.js?v=20261226r';
+import { createCosmicBackdrop } from './cosmicBackdrop.js?v=20261226r';
 
 const CHAPTER_CAMERA = {
   systems: { pos: [0.25, 1.35, 9.2], target: [-0.7, 0.05, 0] },
@@ -87,10 +88,10 @@ const PARTICLE_FRAGMENT_SHADER = `
     float dist = length(uv);
     if (dist > 0.5) discard;
 
-    float core = smoothstep(0.5, 0.05, dist);
-    float halo = pow(core, 1.7);
+    float core = smoothstep(0.46, 0.08, dist);
+    float halo = pow(core, 2.15);
     vec3 highlightCol = mix(vColor, vec3(0.22, 0.74, 0.97), clamp(vHoverGlow * 0.85, 0.0, 0.85));
-    gl_FragColor = vec4(highlightCol, halo * min(1.0, vAlpha + vHoverGlow * 0.35));
+    gl_FragColor = vec4(highlightCol, halo * min(1.0, vAlpha + vHoverGlow * 0.42));
   }
 `;
 
@@ -247,9 +248,9 @@ export class PortfolioStage {
 
     // Realistic Unified 3D Digital Avatar anchored in the right-side spatial background
     this.heroAvatar = createDottedCharacterBot('./assets/flow-host/vinod_real_studio.jpg', {
-      gridW: 120,
-      gridH: 142,
-      scale: 2.02,
+      gridW: 132,
+      gridH: 156,
+      scale: 2.15,
       showPedestal: false
     });
     this.heroAvatar.group.position.set(2.35, 0.12, 0.65);
@@ -258,7 +259,20 @@ export class PortfolioStage {
     this.avatarCamRight = new THREE.Vector3();
     this.avatarTargetPos = new THREE.Vector3();
     this.avatarPointerLocal = new THREE.Vector3();
-    this.avatarWorldPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+    // Diagonal Milky Way Spiral Galaxy & Animated Space Shuttles in upper cosmic sky
+    this.cosmic = createCosmicBackdrop(this.scene, {
+      starCount: 2400,
+      galaxyRadius: 17,
+      galaxyCenter: [2.8, 4.8, -14],
+      galaxyTilt: [0.55, 0.25, -0.38],
+      shuttleConfigs: [
+        { rx: 11.5, rz: 7.5, yBase: 3.1, yAmp: 0.9, speed: 0.24, phase: 0.4, scale: 0.48, accent: '#38BDF8' },
+        { rx: 14.5, rz: 9.0, yBase: 4.4, yAmp: 1.1, speed: -0.18, phase: 3.2, scale: 0.56, accent: '#F59E0B' }
+      ],
+      orbitScale: 0.44,
+      reducedMotion: this.reducedMotion
+    });
+    this.cosmic.root.visible = this.theme !== 'light';
   }
 
   buildTargets() {
@@ -590,10 +604,12 @@ export class PortfolioStage {
       this.scene.background = new THREE.Color('#eef2f8');
       this.scene.fog = new THREE.FogExp2('#eef2f8', 0.025);
       this.material.blending = THREE.NormalBlending;
+      if (this.cosmic) this.cosmic.root.visible = false;
     } else {
       this.scene.background = new THREE.Color('#0B0D10');
       this.scene.fog = new THREE.FogExp2('#0B0D10', 0.028);
       this.material.blending = THREE.AdditiveBlending;
+      if (this.cosmic) this.cosmic.root.visible = true;
     }
     this.material.needsUpdate = true;
     this.renderOnce();
@@ -737,6 +753,10 @@ export class PortfolioStage {
 
     this.controls?.update();
 
+    if (this.cosmic) {
+      this.cosmic.update(now * 0.001, this.reducedMotion || !this.ambientMotion);
+    }
+
     if (this.heroAvatar && this.camera) {
       const w = this.canvas?.clientWidth || window.innerWidth;
       const showRightSide = w >= 900;
@@ -751,17 +771,17 @@ export class PortfolioStage {
         const tPos = this.controls?.target || this.desiredTargetPos;
         this.avatarTargetPos
           .copy(tPos)
-          .addScaledVector(this.avatarCamRight, 2.75)
-          .addScaledVector(this.avatarCamForward, 0.35);
-        this.avatarTargetPos.y += 0.14;
+          .addScaledVector(this.avatarCamRight, 2.35)
+          .addScaledVector(this.avatarCamForward, -1.75);
+        this.avatarTargetPos.y += 0.16;
         this.heroAvatar.group.position.lerp(this.avatarTargetPos, 0.12);
 
         const lookAngle = Math.atan2(
           this.camera.position.x - this.heroAvatar.group.position.x,
           this.camera.position.z - this.heroAvatar.group.position.z
         );
-        // Subtle 3/4 side-view stance overlooking the background particle field
-        this.heroAvatar.group.rotation.y += (lookAngle - 0.28 - this.heroAvatar.group.rotation.y) * 0.08;
+        // Broad open 3/4 stance in front of spatial backdrop particles (no lateral squeeze)
+        this.heroAvatar.group.rotation.y += (lookAngle - 0.14 - this.heroAvatar.group.rotation.y) * 0.08;
         this.heroAvatar.setMouthLevel(this.callbacks.getSpeechLevel?.() || 0);
         this.heroAvatar.update(now * 0.001, 0.016);
       }

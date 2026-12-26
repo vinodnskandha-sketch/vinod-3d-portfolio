@@ -6,14 +6,15 @@ import {
   SKILLS_MATRIX,
   CREDENTIALS
 } from '../data/portfolio.js';
-import { PortfolioStage } from './portfolioStage.js?v=20261226h';
+import { PortfolioStage } from './portfolioStage.js?v=20261226r';
 import { BuildTelemetryBar } from './buildTelemetryBar.js';
 import { InspectorDrawer } from './inspectorDrawer.js';
 import { FlowHostGuide } from './flowHostGuide.js';
 import { StoryScrubber } from './storyScrubber.js';
-import { VRCorridorStage, VR_ROOMS, TOUR_STOPS } from './vrCorridorStage.js?v=20261226h';
-import { VRAssistantBot } from './vrAssistantBot.js?v=20261226h';
-import { DottedPortraitViewer } from './dottedPortrait.js?v=20261226h';
+import { VRCorridorStage, VR_ROOMS, TOUR_STOPS } from './vrCorridorStage.js?v=20261226r';
+import { VRAssistantBot } from './vrAssistantBot.js?v=20261226r';
+import { DottedPortraitViewer } from './dottedPortrait.js?v=20261226r';
+import { AmbientMusicEngine } from './ambientMusic.js?v=20261226r';
 import { CADLabViewer } from './cadViewer.js';
 import { analytics } from './analytics.js';
 
@@ -772,9 +773,18 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
   const qaForm = $('#vr-qa-form');
   const qaInput = $('#vr-qa-input');
   const voiceToggleBtn = $('#vr-voice-toggle-btn');
+  const musicToggleBtn = $('#vr-music-toggle-btn');
   const exhibitsEl = $('#vr-room-exhibits');
+  const ambientMusic = new AmbientMusicEngine();
+
+  const syncMusicButton = () => {
+    if (!musicToggleBtn) return;
+    musicToggleBtn.setAttribute('aria-pressed', String(ambientMusic.enabled));
+    musicToggleBtn.textContent = `🎵 Music: ${ambientMusic.enabled ? 'ON' : 'OFF'}`;
+  };
 
   const syncSoundButtons = ({ enabled, paused, speaking, voiceName }) => {
+    ambientMusic.setDuck(Boolean(enabled && speaking && !paused));
     if (voiceToggleBtn) {
       voiceToggleBtn.setAttribute('aria-pressed', String(enabled));
       voiceToggleBtn.textContent = `🔊 Sound: ${enabled ? 'ON' : 'OFF'}`;
@@ -818,8 +828,9 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
       vrCorridorInstance.pulseAssistant(res.gesture);
     }
     const hostEl = $('#vr-host-caption');
-    if (hostEl) hostEl.textContent = res.reply;
-    announceScene(res.reply);
+    const localized = assistantBot.getLocalizedCaption(res.clipId, res.reply);
+    if (hostEl) hostEl.textContent = localized;
+    announceScene(localized);
     assistantBot.playChime(600);
     assistantBot.speak(res.reply, { tone: res.tone || 'warm', clipId: res.clipId || null });
   };
@@ -847,6 +858,30 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
   voiceToggleBtn?.addEventListener('click', () => {
     const next = voiceToggleBtn.getAttribute('aria-pressed') !== 'true';
     assistantBot.setVoiceEnabled(next);
+  });
+
+  musicToggleBtn?.addEventListener('click', () => {
+    const next = !ambientMusic.enabled;
+    ambientMusic.setEnabled(next);
+    syncMusicButton();
+    announceScene(next ? 'Spatial background music playing.' : 'Spatial background music muted.');
+  });
+
+  $('#vr-lang-switch')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.vr-lang-btn');
+    if (!btn) return;
+    const lang = assistantBot.setLanguage(btn.dataset.lang);
+    $$('#vr-lang-switch .vr-lang-btn').forEach((b) => b.classList.toggle('active', b.dataset.lang === lang));
+    if (vrCorridorInstance?.tourActive) {
+      const stop = TOUR_STOPS[vrCorridorInstance.tourIndex];
+      if (stop) vrCorridorInstance.jumpToTourStop(vrCorridorInstance.tourIndex);
+    } else {
+      const res = assistantBot.answer('about');
+      const hostEl = $('#vr-host-caption');
+      const localized = assistantBot.getLocalizedCaption(res.clipId, res.reply);
+      if (hostEl) hostEl.textContent = localized;
+      assistantBot.speak(res.reply, { tone: 'warm', clipId: res.clipId });
+    }
   });
 
   soundPauseBtn?.addEventListener('click', () => {
@@ -941,6 +976,7 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
     if (overlay.hidden) return;
     overlay.hidden = true;
     assistantBot.stopSpeech();
+    ambientMusic.stop();
     if (hoverLabelEl) hoverLabelEl.hidden = true;
     document.body.style.overflow = '';
     toggleBtn.setAttribute('aria-pressed', 'false');
@@ -959,6 +995,8 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
   const enterVR = () => {
     assistantBot.unlockAudio();
     assistantBot.emitState();
+    ambientMusic.start();
+    syncMusicButton();
     overlay.hidden = false;
     document.body.style.overflow = 'hidden';
     toggleBtn.setAttribute('aria-pressed', 'true');
@@ -994,15 +1032,19 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
           }
           if (stop) {
             const hostEl = $('#vr-host-caption');
-            if (hostEl) hostEl.textContent = `${stop.title} — ${stop.speech}`;
-            announceScene(`${stop.title}. ${stop.speech}`);
+            const localizedText = assistantBot.getLocalizedCaption(stop.id, stop.speech);
+            if (hostEl) hostEl.textContent = `${stop.title} — ${localizedText}`;
+            announceScene(`${stop.title}. ${localizedText}`);
             assistantBot.playChime(stop.chime || 528);
+            const expectedIdx = index;
             assistantBot.speak(stop.speech, {
               tone: stop.tone || 'warm',
               clipId: stop.id,
               onDone: () => {
                 setTimeout(() => {
-                  vrCorridorInstance?.advanceTourFromAudio();
+                  if (vrCorridorInstance?.tourIndex === expectedIdx) {
+                    vrCorridorInstance.advanceTourFromAudio();
+                  }
                 }, 750);
               }
             });
@@ -1027,10 +1069,13 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
           hoverLabelEl.style.top = `${Math.max(40, info.y)}px`;
           hoverLabelEl.hidden = false;
         },
-        onPositionUpdate: ({ z }) => {
-          if (!radarDotEl) return;
-          const pct = Math.min(94, Math.max(6, ((6.0 - z) / 65.0) * 88 + 6));
-          radarDotEl.style.left = `${pct.toFixed(1)}%`;
+        onPositionUpdate: ({ gazeAngle }) => {
+          if (!radarDotEl || typeof gazeAngle !== 'number') return;
+          const r = 38;
+          const px = 50 + Math.sin(gazeAngle) * r;
+          const py = 50 - Math.cos(gazeAngle) * r;
+          radarDotEl.style.left = `${px.toFixed(1)}%`;
+          radarDotEl.style.top = `${py.toFixed(1)}%`;
         },
         onRequestExit: () => {
           if (!inspectorDrawerInstance?.el?.hidden || !$('#project-modal')?.hidden) return;

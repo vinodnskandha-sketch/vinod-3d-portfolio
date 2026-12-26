@@ -45,40 +45,32 @@ const DOTTED_VERT = `
       float sR = aWeights.z;
       float torsoW = aWeights.w;
 
-      // 1. Audio-synchronized lip/jaw articulation while speaking
+      // 1. Subtle audio-synchronized lower-lip/jaw articulation while speaking
       if (aMouthWeight > 0.005 && uMouthOpen > 0.005) {
-        float jawDrop = aMouthWeight * uMouthOpen * 0.028 * uScale;
+        float jawDrop = aMouthWeight * uMouthOpen * 0.018 * uScale;
         pos.y -= jawDrop;
-        pos.z -= aMouthWeight * uMouthOpen * 0.007 * uScale;
-        // Slight subtle cheek & chin shadow modulation during open vowels
-        vColor *= (1.0 - aMouthWeight * uMouthOpen * 0.24);
+        pos.z -= aMouthWeight * uMouthOpen * 0.004 * uScale;
+        vColor *= (1.0 - aMouthWeight * uMouthOpen * 0.16);
       }
 
-      // 2. Natural breathing & gentle chest expansion
-      float breathCycle = sin(uTime * 1.55);
-      float shoulderLift = (sL + sR) * (0.006 * uScale * breathCycle);
-      pos.y += shoulderLift + torsoW * 0.003 * uScale * breathCycle;
-      pos.z += torsoW * (0.009 * uScale * breathCycle + uSpeakPulse * 0.004 * uScale * sin(uTime * 3.6 + aSeed * 3.14));
+      // 2. Natural gentle breathing below the collar (never squeezes face/jaw)
+      float breathCycle = sin(uTime * 1.5);
+      pos.y += (sL + sR) * (0.0045 * uScale * breathCycle) + torsoW * (0.002 * uScale * breathCycle);
+      pos.z += torsoW * (0.007 * uScale * breathCycle);
 
-      // Subtle conversational asymmetry on shoulders
-      pos.y += sL * (uTorsoRot.x * 0.036 * uScale);
-      pos.y -= sR * (uTorsoRot.x * 0.036 * uScale);
-      pos.z += (sL - sR) * (uTorsoRot.x * 0.065 * uScale);
-
-      // 3. Smooth torso turn & inviting slight lean around base
-      float torsoFactor = clamp(torsoW + headW * 0.65, 0.0, 1.0);
-      vec3 hipPivot = vec3(0.0, -0.45 * uScale, 0.0);
-      vec3 relTorso = pos - hipPivot;
-      relTorso = rotY(relTorso, uTorsoRot.x * 0.5 * torsoFactor);
-      relTorso = rotX(relTorso, uTorsoRot.y * 0.4 * torsoFactor);
-      pos = hipPivot + relTorso;
-
-      // 4. Fluid neck-pivoted cranial look, nod & tilt
+      // 3. Smooth collar-pivoted cranial look & subtle nod (rigid 1.0 across entire face)
       if (headW > 0.001) {
         vec3 relHead = pos - uNeckPivot;
         vec3 rotatedHead = rotZ(rotX(rotY(relHead, uHeadRot.y * headW), uHeadRot.x * headW), uHeadRot.z * headW);
         pos = uNeckPivot + rotatedHead;
       }
+
+      // 4. Unified gentle upper-body sway around base (preserves exact facial geometry)
+      vec3 hipPivot = vec3(0.0, -0.48 * uScale, 0.0);
+      vec3 relBody = pos - hipPivot;
+      relBody = rotY(relBody, uTorsoRot.x * 0.35);
+      relBody = rotX(relBody, uTorsoRot.y * 0.25);
+      pos = hipPivot + relBody;
     }
 
     float hoverBoost = 0.0;
@@ -150,7 +142,7 @@ export function createDottedCharacterBot(
       uPointerActive: { value: 0.0 },
       uHeadRot: { value: new THREE.Vector3(0, 0, 0) },
       uTorsoRot: { value: new THREE.Vector2(0, 0) },
-      uNeckPivot: { value: new THREE.Vector3(0, 0.08 * scale, 0.03 * scale) },
+      uNeckPivot: { value: new THREE.Vector3(0, -0.13 * scale, 0.02 * scale) },
       uScale: { value: scale }
     }
   });
@@ -201,28 +193,30 @@ export function createDottedCharacterBot(
         const nx = (u - 0.5) * 2;
         const ny = (0.5 - v) * 2;
 
-        // Smooth continuous 3D depth relief across cranium, jaw, neck, and jacket shoulders
-        const rHeadSq = (nx * nx) / 0.16 + ((ny - 0.34) * (ny - 0.34)) / 0.24;
+        // Gently sculpted broad facial Z-relief so slight 3/4 turns never pinch or squeeze cheeks
+        const rHeadSq = (nx * nx) / 0.24 + ((ny - 0.34) * (ny - 0.34)) / 0.26;
         const zHead =
-          0.29 * Math.sqrt(Math.max(0.02, 1.0 - Math.min(0.98, rHeadSq))) +
-          Math.exp(-(nx * nx) * 42.0 - (ny - 0.34) * (ny - 0.34) * 18.0) * 0.05;
-        const zNeck = 0.23 * Math.sqrt(Math.max(0.04, 1.0 - Math.min(0.96, (nx * nx) / 0.25)));
-        const zTorso = 0.35 * Math.sqrt(Math.max(0.03, 1.0 - Math.min(0.97, (nx * nx) / 0.78)));
+          0.17 * Math.sqrt(Math.max(0.02, 1.0 - Math.min(0.98, rHeadSq))) +
+          Math.exp(-(nx * nx) * 34.0 - (ny - 0.34) * (ny - 0.34) * 16.0) * 0.035;
+        const zNeck = 0.14 * Math.sqrt(Math.max(0.04, 1.0 - Math.min(0.96, (nx * nx) / 0.32)));
+        const zTorso = 0.22 * Math.sqrt(Math.max(0.03, 1.0 - Math.min(0.97, (nx * nx) / 0.85)));
 
         const wNeck = smoothstep(0.16, -0.04, ny);
         const wTorso = smoothstep(-0.02, -0.28, ny);
         let zFront = zHead * (1 - wNeck) + zNeck * wNeck;
         zFront = zFront * (1 - wTorso) + zTorso * wTorso;
-        zFront += (0.50 - luma) * 0.03;
+        zFront += (0.50 - luma) * 0.022;
 
-        const px = nx * scale * 0.54;
-        const py = ny * scale * 0.57;
+        // Broad natural horizontal proportions (eliminates lateral face squeeze)
+        const px = nx * scale * 0.63;
+        const py = ny * scale * 0.55;
 
-        const headWeight = 1.0 - smoothstep(0.43, 0.58, v);
-        const shoulderBand = smoothstep(0.50, 0.64, v);
-        const shoulderLWeight = shoulderBand * smoothstep(-0.12, -0.58, nx);
-        const shoulderRWeight = shoulderBand * smoothstep(0.12, 0.58, nx);
-        const torsoWeight = smoothstep(0.48, 0.68, v);
+        // Rigid headWeight=1.0 across entire face/chin (v <= 0.61), blending smoothly only below collar
+        const headWeight = 1.0 - smoothstep(0.61, 0.71, v);
+        const shoulderBand = smoothstep(0.64, 0.76, v);
+        const shoulderLWeight = shoulderBand * smoothstep(-0.15, -0.58, nx);
+        const shoulderRWeight = shoulderBand * smoothstep(0.15, 0.58, nx);
+        const torsoWeight = smoothstep(0.62, 0.78, v);
 
         // Lower-lip & jaw weight centered precisely around v = 0.50..0.59 in vinod_real_studio.jpg
         const mx = nx / 0.16;
@@ -339,32 +333,32 @@ export function createDottedCharacterBot(
     const activeSpeech = Math.max(speakEnergy, curMouthLevel);
     const speakNod = activeSpeech * (Math.sin(t * 3.8) * 0.055 + 0.018);
     const speakTilt = activeSpeech * Math.sin(t * 2.1 + 0.7) * 0.045;
-    let targetHeadYaw = Math.sin(t * 0.55) * 0.075;
-    let targetHeadPitch = Math.sin(t * 0.9) * 0.022 + speakNod;
-    let targetHeadRoll = Math.sin(t * 0.45) * 0.03 + speakTilt;
-    let targetTorsoYaw = Math.sin(t * 0.4) * 0.065;
-    let targetTorsoLean = 0.02;
+    let targetHeadYaw = Math.sin(t * 0.55) * 0.045;
+    let targetHeadPitch = Math.sin(t * 0.9) * 0.015 + speakNod * 0.65;
+    let targetHeadRoll = Math.sin(t * 0.45) * 0.02 + speakTilt * 0.6;
+    let targetTorsoYaw = Math.sin(t * 0.4) * 0.035;
+    let targetTorsoLean = 0.01;
 
     if (currentGesture === 'welcome') {
-      targetHeadPitch += 0.04 * Math.sin(t * 2.0);
-      targetTorsoLean = 0.04;
+      targetHeadPitch += 0.025 * Math.sin(t * 2.0);
+      targetTorsoLean = 0.025;
     } else if (currentGesture === 'pointLeft') {
-      targetHeadYaw = 0.28 + Math.sin(t * 0.9) * 0.04;
-      targetHeadRoll = -0.04;
-      targetTorsoYaw = 0.2;
+      targetHeadYaw = 0.16 + Math.sin(t * 0.9) * 0.025;
+      targetHeadRoll = -0.025;
+      targetTorsoYaw = 0.1;
     } else if (currentGesture === 'pointRight') {
-      targetHeadYaw = -0.28 + Math.sin(t * 0.9) * 0.04;
-      targetHeadRoll = 0.04;
-      targetTorsoYaw = -0.2;
+      targetHeadYaw = -0.16 + Math.sin(t * 0.9) * 0.025;
+      targetHeadRoll = 0.025;
+      targetTorsoYaw = -0.1;
     } else if (currentGesture === 'walk') {
-      targetTorsoLean = 0.07;
-      targetTorsoYaw = Math.sin(t * 2.2) * 0.1;
-      targetHeadYaw = Math.sin(t * 1.1) * 0.09;
-      targetHeadPitch += Math.sin(t * 3.8) * 0.02;
+      targetTorsoLean = 0.04;
+      targetTorsoYaw = Math.sin(t * 2.0) * 0.05;
+      targetHeadYaw = Math.sin(t * 1.1) * 0.05;
+      targetHeadPitch += Math.sin(t * 3.5) * 0.012;
     } else if (currentGesture === 'celebrate') {
-      targetHeadPitch -= 0.035;
-      targetHeadRoll = Math.sin(t * 1.8) * 0.06;
-      targetTorsoLean = -0.02;
+      targetHeadPitch -= 0.02;
+      targetHeadRoll = Math.sin(t * 1.8) * 0.035;
+      targetTorsoLean = -0.01;
     }
 
     const ease = Math.min(1, dt * 4.5);

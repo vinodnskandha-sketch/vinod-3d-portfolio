@@ -2999,6 +2999,33 @@ body.inspector-open .flow-host-guide {
   color: #ffffff;
 }
 
+.vr-lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(15, 23, 42, 0.72);
+}
+
+.vr-lang-btn {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 700;
+  padding: 3px 6px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.vr-lang-btn.active {
+  background: rgba(56, 189, 248, 0.26);
+  color: #ffffff;
+}
+
 #vr-sound-pause-btn.is-paused {
   border-color: var(--amber);
   background: rgba(245, 158, 11, 0.22);
@@ -3242,67 +3269,80 @@ body.inspector-open .flow-host-guide {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 7px 11px;
-  border-radius: 999px;
-  background: rgba(11, 13, 16, 0.8);
+  padding: 8px 12px;
+  border-radius: 18px;
+  background: rgba(11, 13, 16, 0.84);
   backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.24);
 }
 
-.vr-radar-track {
+.vr-radar-ring-wrap {
   position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 0 4px;
+  width: 96px;
+  height: 96px;
+  flex: none;
 }
 
-.vr-radar-line {
+.vr-radar-ring {
   position: absolute;
-  left: 12px;
-  right: 12px;
+  inset: 10px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(56, 189, 248, 0.42);
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.1) 0%, transparent 65%);
+}
+
+.vr-radar-center {
+  position: absolute;
+  left: 50%;
   top: 50%;
-  height: 2px;
-  background: rgba(148, 163, 184, 0.25);
-  transform: translateY(-50%);
-  z-index: 0;
+  transform: translate(-50%, -50%);
+  font-size: 0.72rem;
+  color: var(--amber);
+  pointer-events: none;
 }
 
 .vr-radar-dot {
   position: absolute;
-  top: 50%;
-  left: 6%;
+  top: 12%;
+  left: 50%;
   width: 9px;
   height: 9px;
   border-radius: 50%;
   background: var(--cyan);
-  box-shadow: 0 0 10px var(--cyan);
+  box-shadow: 0 0 12px var(--cyan);
   transform: translate(-50%, -50%);
-  z-index: 2;
+  z-index: 3;
   pointer-events: none;
 }
 
 .vr-radar-node {
-  position: relative;
-  z-index: 1;
-  width: 24px;
-  height: 24px;
+  position: absolute;
+  z-index: 2;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   border: 1px solid rgba(148, 163, 184, 0.35);
   background: #0d121a;
   color: #b8c4d9;
   font-family: var(--font-mono);
-  font-size: 0.62rem;
+  font-size: 0.56rem;
   font-weight: 700;
   cursor: pointer;
   display: inline-grid;
   place-items: center;
+  transform: translate(-50%, -50%);
 }
+
+.vr-radar-node[data-room="atrium"] { left: 50%; top: 10%; }
+.vr-radar-node[data-room="enterprise"] { left: 88%; top: 38%; }
+.vr-radar-node[data-room="pipeline"] { left: 72%; top: 84%; }
+.vr-radar-node[data-room="spatial"] { left: 26%; top: 84%; }
+.vr-radar-node[data-room="aboutme"] { left: 12%; top: 38%; }
 
 .vr-radar-node.active {
   border-color: var(--cyan);
   color: #ffffff;
-  background: rgba(56, 189, 248, 0.26);
+  background: rgba(56, 189, 248, 0.28);
 }
 
 .vr-walk-buttons {

@@ -57,6 +57,77 @@ const TONE_PROSODY = {
   curious: { pitch: 0.96, rate: 0.98 }
 };
 
+const AUDIO_TRANSLATED_CLIPS = new Set([
+  'tour-atrium',
+  'tour-ai-learning',
+  'tour-creator',
+  'tour-stgi-a11y',
+  'tour-enablement',
+  'tour-adp-temenos',
+  'tour-extensions',
+  'tour-apps',
+  'tour-kpit-cad',
+  'tour-ergonomics',
+  'tour-vr-media',
+  'tour-finish',
+  'qa-summary'
+]);
+
+const LANG_META = {
+  en: { label: 'EN', locale: 'en-IN', voiceLabel: 'Prabhat · EN' },
+  hi: { label: 'HI', locale: 'hi-IN', voiceLabel: 'Madhur · हिंदी' },
+  te: { label: 'TE', locale: 'te-IN', voiceLabel: 'Mohan · తెలుగు' },
+  kn: { label: 'KN', locale: 'kn-IN', voiceLabel: 'Gagan · ಕನ್ನಡ' }
+};
+
+const LOCALIZED_TEXT = {
+  hi: {
+    'tour-atrium': 'नमस्ते! मैं विनोद नागभूषण हूँ। अगर आप मेरे बारे में जानना चाहें—मैंने मैकेनिकल इंजीनियर और एर्गोनॉमिस्ट से शुरुआत की, फिर UX डिज़ाइन, वीडियो क्रिएशन और यूट्यूब से होते हुए आज इन सभी कलाओं को AI लर्निंग के साथ जोड़ता हूँ।',
+    'tour-ai-learning': 'रोड 01: मेरी वर्तमान टेक और AI लर्निंग यात्रा — मुझे नए AI मॉडल्स एक्सप्लोर करना, एजेंटिक वर्कफ़्लो और पायथन ऑटोमेशन पाइपलाइन बनाना पसंद है।',
+    'tour-creator': 'रोड 02: मेरा वीडियो क्रिएटर और यूट्यूबर रूप — मैं Chemistry Simplified और Global Shift Daily चलाता हूँ, Premiere व After Effects में एडिटिंग करता हूँ और Suno AI संगीत बनाता हूँ।',
+    'tour-stgi-a11y': 'रोड 03: STGI में मेरी हालिया उपलब्धि — जहाँ मैं USDA और DOD प्रोजेक्ट्स के लिए WCAG 2.1 AA और Apple VoiceOver ऑडिट लीड करता हूँ।',
+    'tour-enablement': 'रोड 04: हालिया प्लेबुक से आगे बढ़कर अब मैं लाइव AI इंटीग्रेटेड कोडेड फ़िक्स, Figma Make और Peak डिज़ाइन सिस्टम ऑटोमेशन पर काम कर रहा हूँ।',
+    'tour-adp-temenos': 'रोड 05: मेरा FinTech अनुभव — ADP में मैंने पेरोल टैक्स व वेज गार्निशमेंट वर्कफ़्लो सुधारे, और उससे पहले Temenos में Customer 360 बैंकिंग मॉड्यूल्स डिज़ाइन किए।',
+    'tour-extensions': 'रोड 06: मैंने दैनिक ज़रूरतों के लिए ज़ीरो-टेलीमेट्री क्रोम एक्सटेंशन्स बनाए — क्वांटम सुरक्षा के लिए PQC Alert और प्राइवेट टोकन ट्रिमिंग के लिए LeanPrompt।',
+    'tour-apps': 'रोड 07: मेरे पाँच सक्रिय एप्स — Unplug Me, iPad Class Studio, Zerodha AI Lab (HMM + LightGBM), VeilGuard और Zip Daily Puzzle।',
+    'tour-kpit-cad': 'रोड 08: मेरी मैकेनिकल इंजीनियरिंग नींव — KPIT इलेक्ट्रिक बस प्रतियोगिता में Top 5 और GrabCAD पर 41 3D CAD मॉडल्स (लगभग 6,000 डाउनलोड)।',
+    'tour-ergonomics': 'रोड 09: IIITDM जबलपुर से M.Des और एर्गोनॉमिस्ट की मेरी शिक्षा, जिसने मुझे हर उत्पाद को मानव-केंद्रित और सहज कोणों से देखना सिखाया।',
+    'tour-vr-media': 'रोड 10: मैं इसी स्थानिक समझ को Unity VR, AR डिस्प्ले और रियल-टाइम ऑर्बिटल 3D शेडर्स में बदलता हूँ।',
+    'tour-finish': 'यही मेरी 12 कोनों की 360° कहानी पूरी करता है—इंजीनियरिंग, UX, वीडियो, AI और फ़ार्म प्रबंधन के संतुलन के साथ एक डिज़ाइन-टेक जनरलिस्ट के रूप में!',
+    'qa-summary': 'मैं विनोद नागभूषण हूँ—UX डिज़ाइन, वीडियो क्रिएशन, यूट्यूब, AI लर्निंग, मैकेनिकल इंजीनियरिंग, एर्गोनॉमिक्स और फ़ार्म अनुभव को जोड़ने वाला एक जनरलिस्ट।'
+  },
+  te: {
+    'tour-atrium': 'నమస్కారం! నేను వినోద్ నాగభూషణను. నా గురించి చెప్పాలంటే—నేను మెకానికల్ ఇంజనీర్, ఎర్గోనమిస్ట్‌గా మొదలై, UX డిజైన్, వీడియో క్రియేషన్ & యూట్యూబ్ ద్వారా ఇప్పుడు AI లెర్నింగ్‌తో వీటన్నింటినీ కలుపుతున్నాను.',
+    'tour-ai-learning': 'రోడ్ 01: నా ప్రస్తుత టెక్ & AI లెర్నింగ్ ప్రయాణం — ఏజెంటిక్ వర్క్‌ఫ్లోలు, పైథాన్ ఆటోమేషన్ మరియు లోకల్-ఫస్ట్ టూల్స్ నిర్మించడం నాకు ఎంతో ఇష్టం.',
+    'tour-creator': 'రోడ్ 02: వీడియో క్రియేటర్, ఎడిటర్ & యూట్యూబర్‌గా నా పని — Chemistry Simplified, Global Shift Daily ఛానెల్స్, Premiere ఎడిట్స్ మరియు Suno AI మ్యూజిక్ ఇక్కడ ఉన్నాయి.',
+    'tour-stgi-a11y': 'రోడ్ 03: STGI లో నా ఇటీవలి విజయం — USDA మరియు DOD ప్రాజెక్టులకు WCAG 2.1 AA & Apple VoiceOver ఆడిట్లు నేను లీడ్ చేస్తున్నాను.',
+    'tour-enablement': 'రోడ్ 04: ప్లేబుక్ పునాది నుండి ముందుకు వెళ్లి లైవ్ AI కోడెడ్ ఫిక్సులు, Figma Make మరియు Peak డిజైన్ సిస్టమ్ ఆటోమేషన్ చేస్తున్నాను.',
+    'tour-adp-temenos': 'రోడ్ 05: నా FinTech అనుభవం — ADP లో పేరోల్ టాక్స్ ప్రక్రియలు సులభం చేశాను, మరియు Temenos లో Customer 360 బ్యాంకింగ్ మాడ్యూల్స్ డిజైన్ చేశాను.',
+    'tour-extensions': 'రోడ్ 06: నేను నిర్మించిన ప్రైవసీ క్రోమ్ ఎక్స్‌టెన్షన్లు — క్వాంటం రక్షణకు PQC Alert మరియు టోకెన్ ట్రిమ్మింగ్‌కు LeanPrompt.',
+    'tour-apps': 'రోడ్ 07: నేను రూపొందిస్తున్న ఐదు యాప్‌లు — Unplug Me, iPad Class Studio, Zerodha AI Lab, VeilGuard మరియు Zip Daily Puzzle.',
+    'tour-kpit-cad': 'రోడ్ 08: నా మెకానికల్ ఇంజనీరింగ్ పునాది — KPIT ఎలక్ట్రిక్ బస్సు పోటీలో Top 5 మరియు GrabCAD లో 41 3D CAD మోడల్స్.',
+    'tour-ergonomics': 'రోడ్ 09: IIITDM జబల్‌పూర్ M.Des మరియు ఎర్గోనమిస్ట్‌గా నా హ్యూమన్-ఫ్యాక్టర్స్ దృక్కోణం.',
+    'tour-vr-media': 'రోడ్ 10: యూనిటీ VR, AR ఇంటర్‌ఫేసులు మరియు 3D ఆర్బిటల్ షేడర్లతో నేను చేసిన స్పేషియల్ ప్రయోగాలు.',
+    'tour-finish': 'ఇదే నా 12 కోణాల 360° కథ — ఇంజనీరింగ్, UX, వీడియో, AI మరియు ఫామ్ అనుభవం కలిసిన ఒక క్రియేటివ్ జనరలిస్ట్ ప్రయాణం!',
+    'qa-summary': 'నేను వినోద్ నాగభూషణను — UX డిజైన్, వీడియో క్రియేషన్, AI లెర్నింగ్, మెకానికల్ ఇంజనీరింగ్ & ఎర్గోనామిక్స్ కలిపిన జనరలిస్ట్‌ను.'
+  },
+  kn: {
+    'tour-atrium': 'ನಮಸ್ಕಾರ! ನಾನು ವಿನೋದ್ ನಾಗಭೂಷಣ. ನನ್ನ ಬಗ್ಗೆ ಹೇಳಬೇಕೆಂದರೆ—ನಾನು ಮೆಕ್ಯಾನಿಕಲ್ ಎಂಜಿನಿಯರ್, ಎರ್ಗೋನಮಿಸ್ಟ್ ಆಗಿ ಆರಂಭಿಸಿ, UX ಡಿಸೈನ್, ವಿಡಿಯೋ ಕ್ರಿಯೇಷನ್ ಹಾಗೂ ಯೂಟ್ಯೂಬ್ ಮೂಲಕ ಈಗ AI ಕಲಿಕೆಯೊಂದಿಗೆ ಇವೆಲ್ಲವನ್ನೂ ಸೇರಿಸುತ್ತಿದ್ದೇನೆ.',
+    'tour-ai-learning': 'ಮಾರ್ಗ 01: ನನ್ನ ಈಗಿನ ಟೆಕ್ ಮತ್ತು AI ಕಲಿಕೆ — ಏಜೆಂಟಿಕ್ ವರ್ಕ್‌ಫ್ಲೋಗಳು, ಪೈಥಾನ್ ಆಟೋಮೇಷನ್ ಹಾಗೂ ಲೋಕಲ್-ಫಸ್ಟ್ ಟೂಲ್‌ಗಳನ್ನು ನಿರ್ಮಿಸುವುದು ನನ್ನ ಆಸಕ್ತಿ.',
+    'tour-creator': 'ಮಾರ್ಗ 02: ವಿಡಿಯೋ ಕ್ರಿಯೇಟರ್, ಎಡಿಟರ್ ಮತ್ತು ಯೂಟ್ಯೂಬರ್ ಆಗಿ ನನ್ನ ಕೆಲಸ — Chemistry Simplified, Global Shift Daily, Premiere ಎಡಿಟ್‌ಗಳು ಮತ್ತು Suno AI ಸಂಗೀತ.',
+    'tour-stgi-a11y': 'ಮಾರ್ಗ 03: STGI ನಲ್ಲಿ ನನ್ನ ಇತ್ತೀಚಿನ ಸಾಧನೆ — USDA ಮತ್ತು DOD ಯೋಜನೆಗಳಿಗೆ WCAG 2.1 AA ಹಾಗೂ Apple VoiceOver ಆಡಿಟ್‌ಗಳನ್ನು ನಾನು ಲೀಡ್ ಮಾಡುತ್ತಿದ್ದೇನೆ.',
+    'tour-enablement': 'ಮಾರ್ಗ 04: ಪ್ಲೇಬುಕ್ ಹಂತದಿಂದ ಮುಂದೆ ಸಾಗಿ ಲೈವ್ AI ಕೋಡೆಡ್ ಫಿಕ್ಸ್‌ಗಳು, Figma Make ಮತ್ತು Peak ಡಿಸೈನ್ ಸಿಸ್ಟಮ್ ಆಟೋಮೇಷನ್ ಮಾಡುತ್ತಿದ್ದೇನೆ.',
+    'tour-adp-temenos': 'ಮಾರ್ಗ 05: ನನ್ನ FinTech ಅನುಭವ — ADP ನಲ್ಲಿ ಪೇರೋಲ್ ಟ್ಯಾಕ್ಸ್ ಪ್ರಕ್ರಿಯೆಗಳನ್ನು ಸರಳಗೊಳಿಸಿದೆ ಮತ್ತು Temenos ನಲ್ಲಿ Customer 360 ಬ್ಯಾಂಕಿಂಗ್ ಮಾಡ್ಯೂಲ್‌ಗಳನ್ನು ವಿನ್ಯಾಸಗೊಳಿಸಿದೆ.',
+    'tour-extensions': 'ಮಾರ್ಗ 06: ನಾನು ನಿರ್ಮಿಸಿದ ಪ್ರೈವಸಿ ಕ್ರೋಮ್ ಎಕ್ಸ್‌ಟೆನ್ಷನ್‌ಗಳಾದ PQC Alert ಮತ್ತು LeanPrompt.',
+    'tour-apps': 'ಮಾರ್ಗ 07: ನಾನು ಅಭಿವೃದ್ಧಿಪಡಿಸುತ್ತಿರುವ ಐದು ಆ್ಯಪ್‌ಗಳು — Unplug Me, iPad Class Studio, Zerodha AI Lab, VeilGuard ಮತ್ತು Zip Daily Puzzle.',
+    'tour-kpit-cad': 'ಮಾರ್ಗ 08: ನನ್ನ ಮೆಕ್ಯಾನಿಕಲ್ ಎಂಜಿನಿಯರಿಂಗ್ ಹಿನ್ನೆಲೆ — KPIT ಎಲೆಕ್ಟ್ರಿಕ್ ಬಸ್ ಟಾಪ್ 5 ಮತ್ತು GrabCAD ನಲ್ಲಿ 41 3D CAD ಮಾದರಿಗಳು.',
+    'tour-ergonomics': 'ಮಾರ್ಗ 09: IIITDM ಜಬಲ್‌ಪುರ M.Des ಮತ್ತು ಎರ್ಗೋನಮಿಸ್ಟ್ ಆಗಿ ನನ್ನ ಮಾನವ-ಕೇಂದ್ರಿತ ವಿನ್ಯಾಸ ದೃಷ್ಟಿಕೋನ.',
+    'tour-vr-media': 'ಮಾರ್ಗ 10: ಯೂನಿಟಿ VR, AR ಇಂಟರ್‌ಫೇಸ್‌ಗಳು ಮತ್ತು 3D ಆರ್ಬಿಟಲ್ ಶೇಡರ್ ಪ್ರಯೋಗಗಳು.',
+    'tour-finish': 'ಇದು ನನ್ನ 12 ಮೂಲೆಗಳ 360° ಕಥೆ — ಎಂಜಿನಿಯರಿಂಗ್, UX, ವಿಡಿಯೋ, AI ಮತ್ತು ಫಾರ್ಮ್ ಅನುಭವವನ್ನು ಸೇರಿಸಿದ ಒಬ್ಬ ಕ್ರಿಯೇಟಿವ್ ಜನರಲಿಸ್ಟ್ ಪಯಣ!',
+    'qa-summary': 'ನಾನು ವಿನೋದ್ ನಾಗಭೂಷಣ — UX ಡಿಸೈನ್, ವಿಡಿಯೋ ಕ್ರಿಯೇಷನ್, AI ಕಲಿಕೆ, ಮೆಕ್ಯಾನಿಕಲ್ ಎಂಜಿನಿಯರಿಂಗ್ ಮತ್ತು ಎರ್ಗೋನಾಮಿಕ್ಸ್ ಸೇರಿಸಿದ ಜನರಲಿಸ್ಟ್.'
+  }
+};
+
 export class VRAssistantBot {
   constructor({ profile, projects, pipeline, callbacks = {} }) {
     this.profile = profile || {};
@@ -67,11 +138,12 @@ export class VRAssistantBot {
     this.voiceEnabled = true;
     this.soundPaused = false;
     this.isSpeaking = false;
+    this.language = 'en'; // English default; switchable to hi, te, kn
     this.lastSpokenText = '';
     this.lastClipId = null;
     this.lastTone = 'warm';
     this.selectedVoice = null;
-    this.activeEngine = 'Vinod Tone · Prabhat';
+    this.activeEngine = 'Prabhat · EN';
     this.currentAudio = null;
     this.audioOnDone = null;
     this.analyser = null;
@@ -135,11 +207,13 @@ export class VRAssistantBot {
       return;
     }
 
-    const cleanVoices = voices.filter((v) => /^en/i.test(v.lang) && !NOVELTY_VOICE_RE.test(v.name));
-    const neutralFallback = cleanVoices.find((v) => !FEMALE_VOICE_RE.test(v.name));
-    const chosen = neutralFallback || cleanVoices[0] || voices.find((v) => /^en/i.test(v.lang)) || voices[0] || null;
+    // Never fall back to a female browser voice (keeps male identity strictly consistent)
+    const cleanVoices = voices.filter(
+      (v) => /^en/i.test(v.lang) && !NOVELTY_VOICE_RE.test(v.name) && !FEMALE_VOICE_RE.test(v.name)
+    );
+    const chosen = cleanVoices.find((v) => MALE_VOICE_RE.test(v.name)) || null;
     this.selectedVoice = chosen;
-    this.isMaleVoice = Boolean(chosen && MALE_VOICE_RE.test(chosen.name));
+    this.isMaleVoice = Boolean(chosen);
     this.emitState();
   }
 
@@ -154,12 +228,30 @@ export class VRAssistantBot {
   }
 
   emitState() {
+    const meta = LANG_META[this.language] || LANG_META.en;
     this.callbacks.onSoundStateChange?.({
       enabled: this.voiceEnabled,
       paused: this.soundPaused,
       speaking: this.isSpeaking,
-      voiceName: this.activeEngine || this.selectedVoice?.name || 'Vinod Tone · Prabhat'
+      language: this.language,
+      voiceName: this.activeEngine || meta.voiceLabel
     });
+  }
+
+  setLanguage(lang = 'en') {
+    const next = LANG_META[lang] ? lang : 'en';
+    this.language = next;
+    this.activeEngine = LANG_META[next].voiceLabel;
+    this.stopSpeech();
+    this.emitState();
+    return next;
+  }
+
+  getLocalizedCaption(clipId, fallbackText) {
+    if (this.language !== 'en' && clipId && LOCALIZED_TEXT[this.language]?.[clipId]) {
+      return LOCALIZED_TEXT[this.language][clipId];
+    }
+    return fallbackText;
   }
 
   /**
@@ -311,13 +403,24 @@ export class VRAssistantBot {
       return;
     }
 
-    if (clipId && typeof Audio !== 'undefined') {
-      const audio = new Audio(`./assets/audio/${clipId}.mp3?v=20261226h`);
+    const resolvedClipId =
+      clipId && this.language === 'en'
+        ? clipId
+        : clipId && AUDIO_TRANSLATED_CLIPS.has(clipId)
+        ? `${clipId}-${this.language}`
+        : clipId;
+    const spokenText = this.getLocalizedCaption(clipId, text);
+
+    if (resolvedClipId && typeof Audio !== 'undefined' && (this.language === 'en' || AUDIO_TRANSLATED_CLIPS.has(clipId))) {
+      const audio = new Audio(`./assets/audio/${resolvedClipId}.mp3?v=20261226r`);
       audio.crossOrigin = 'anonymous';
       audio.preload = 'auto';
       this.currentAudio = audio;
       this.audioOnDone = onDone || null;
-      this.activeEngine = 'Vinod Tone · Prabhat';
+      this.activeEngine = (LANG_META[this.language] || LANG_META.en).voiceLabel;
+      // Mark speaking synchronously so the tour timer never prematurely skips Stop 0 while buffering
+      this.isSpeaking = true;
+      this.emitState();
 
       // Wire Web Audio AnalyserNode when AudioContext is running for real-time lip-sync
       try {
@@ -357,18 +460,18 @@ export class VRAssistantBot {
       audio.onerror = () => {
         if (sessionId !== this.speechSessionId) return;
         this.currentAudio = null;
-        this.speakWithWebSpeech(text, { tone, onDone, sessionId });
+        this.speakWithWebSpeech(spokenText, { tone, onDone, sessionId });
       };
 
       audio.play().catch(() => {
         if (sessionId !== this.speechSessionId) return;
         this.currentAudio = null;
-        this.speakWithWebSpeech(text, { tone, onDone, sessionId });
+        this.speakWithWebSpeech(spokenText, { tone, onDone, sessionId });
       });
       return;
     }
 
-    this.speakWithWebSpeech(text, { tone, onDone, sessionId });
+    this.speakWithWebSpeech(spokenText, { tone, onDone, sessionId });
   }
 
   speakWithWebSpeech(text, { tone = 'warm', onDone, sessionId }) {
@@ -418,10 +521,15 @@ export class VRAssistantBot {
 
         if (this.selectedVoice) {
           utter.voice = this.selectedVoice;
-          utter.lang = this.selectedVoice.lang || 'en-US';
-          this.activeEngine = this.selectedVoice.name;
+          utter.lang = this.selectedVoice.lang || 'en-IN';
+          this.activeEngine = 'Prabhat · Male';
         } else {
-          utter.lang = 'en-US';
+          // Avoid jarring OS female fallback voices; finish cleanly with active visual captions
+          this.isSpeaking = false;
+          this.activeUtterance = null;
+          this.emitState();
+          onDone?.();
+          return;
         }
 
         const isQuestion = phrase.endsWith('?');
@@ -483,6 +591,9 @@ export class VRAssistantBot {
     this.analyserData = null;
     if (this.currentAudio) {
       try {
+        this.currentAudio.onplay = null;
+        this.currentAudio.onended = null;
+        this.currentAudio.onerror = null;
         this.currentAudio.pause();
         this.currentAudio.src = '';
       } catch {
@@ -523,14 +634,14 @@ export class VRAssistantBot {
     const extCount = (this.pipeline.extensions || []).length;
     const appCount = (this.pipeline.apps || []).length;
 
-    if (!q || q.includes('about') || q.includes('who') || q.includes('summary') || q.includes('hire') || q.includes('farm')) {
+    if (!q || q.includes('about') || q.includes('who') || q.includes('summary') || q.includes('hire') || q.includes('farm') || q.includes('generalist')) {
       return {
         roomId: 'aboutme',
         gesture: 'celebrate',
         tone: 'warm',
         clipId: 'qa-summary',
         reply:
-          'Vinod N Nagabhushana is a Senior UX Specialist & AI Experience Architect with 8+ years across Enterprise Fintech, Healthcare, GovTech, and Spatial CAD/VR—holding an M.Des from IIITDMJ, B.E. Mechanical from VTU, and grounded systems focus from managing a farm.'
+          'I’m Vinod N Nagabhushana, a multidisciplinary designer and tech generalist combining 8+ years in UX and WCAG Accessibility with AI learning, video creation/YouTube, mechanical CAD, ergonomics, and managing a farm.'
       };
     }
 
@@ -541,7 +652,7 @@ export class VRAssistantBot {
         tone: 'proud',
         clipId: 'qa-a11y',
         reply:
-          'At STGI, Vinod leads release-scale accessibility—WCAG 2.1 AA, Section 508, and VoiceOver in Chrome across USDA, DOD, Perkins & ProsperUS Borrower—plus 100+ AI-assisted enablement assets paired with Peak Design System.'
+          'At STGI, I lead release-scale accessibility—WCAG 2.1 AA, Section 508, and VoiceOver in Chrome across USDA, DOD, Perkins & ProsperUS Borrower—plus 100+ AI-assisted enablement assets paired with Peak Design System.'
       };
     }
 
@@ -552,7 +663,7 @@ export class VRAssistantBot {
         tone: 'calm',
         clipId: 'qa-adp',
         reply:
-          'At ADP he streamlined payroll tax (W2/W2C) and wage garnishment workflows via live testing. At Temenos (Kony), he architected Customer 360 Admin Console banking modules, omnichannel Campaigns, and Loan flows.'
+          'At ADP I streamlined payroll tax (W2/W2C) and wage garnishment workflows via live testing. Earlier at Temenos (Kony), I architected Customer 360 Admin Console banking modules, omnichannel Campaigns, and Loan flows.'
       };
     }
 
@@ -563,7 +674,7 @@ export class VRAssistantBot {
         tone: 'curious',
         clipId: 'qa-builds',
         reply:
-          `Corridor II houses ${extCount} privacy-first Chrome extensions (PQC Alert, LeanPrompt) and ${appCount} pipeline apps including Unplug Me, iPad Class Studio, zerodha-ai-lab (HMM + LightGBM), VeilGuard, and Zip Daily Puzzle.`
+          `I built ${extCount} privacy-first Chrome extensions (PQC Alert, LeanPrompt) and ${appCount} active pipeline apps including Unplug Me, iPad Class Studio, zerodha-ai-lab (HMM + LightGBM), VeilGuard, and Zip Daily Puzzle.`
       };
     }
 
@@ -574,7 +685,7 @@ export class VRAssistantBot {
         tone: 'warm',
         clipId: 'qa-video',
         reply:
-          'Corridor III showcases his AI media pipelines—Python + YouTube Data API daemons for Chemistry Simplified and Global Shift Daily, Premiere/After Effects/Clueso guides, and EN/KN Suno AI audio stems.'
+          'My media pipeline pairs Python + YouTube Data API daemons for Chemistry Simplified and Global Shift Daily with Premiere, After Effects, Clueso guides, and EN/KN Suno AI audio stems.'
       };
     }
 
@@ -585,7 +696,7 @@ export class VRAssistantBot {
         tone: 'proud',
         clipId: 'qa-cad',
         reply:
-          'Vinod holds an M.Des from IIITDM Jabalpur and B.E. Mechanical from VTU, ranked Top 5 of 157 teams in KPIT’s Electric Bus contest, published 41 CAD models on GrabCAD with 5,976+ downloads, and prototypes Unity VR/AR scenes.'
+          'I hold an M.Des from IIITDM Jabalpur and B.E. Mechanical from VTU, ranked Top 5 of 157 teams in KPIT’s Electric Bus contest, published 41 CAD models on GrabCAD with 5,976+ downloads, and prototype Unity VR/AR scenes.'
       };
     }
 
