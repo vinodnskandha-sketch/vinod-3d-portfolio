@@ -5,65 +5,122 @@ export const TOUR_STOPS = [
   {
     id: 'tour-atrium',
     roomId: 'atrium',
+    pct: 0,
     camPos: [0, 1.7, 5.2],
     yaw: 0,
     gesture: 'welcome',
-    title: 'Script 1/7 · Welcome to Vinod’s 3D World',
-    speech: 'Welcome inside Vinod’s interactive 3D studio. This holographic dotted guide is projected from his Google Flow character frame. Let’s walk through his UX systems, local-first AI tools, and spatial engineering journey.'
+    tone: 'warm',
+    chime: 528,
+    title: '0% · Welcome to Vinod’s 3D World',
+    speech: 'Hello, and welcome inside Vinod’s interactive 3D studio! I am your dotted digital guide, projected directly from his Google Flow character frame. Let me take you through his full portfolio journey—from zero to one hundred.'
   },
   {
-    id: 'tour-stgi',
+    id: 'tour-stgi-a11y',
     roomId: 'enterprise',
-    camPos: [-1.4, 1.7, -9.2],
-    yaw: 0.42,
+    pct: 12,
+    camPos: [-1.45, 1.7, -9.0],
+    yaw: 0.45,
     gesture: 'pointLeft',
-    title: 'STGI · Release-Scale Accessibility',
-    speech: 'At STGI, Vinod leads accessibility & enablement—conducting WCAG 2.1 AA, Section 508, and VoiceOver audits for USDA, DOD, Perkins, and ProsperUS Borrower.'
+    tone: 'proud',
+    chime: 554,
+    title: '12% · STGI Senior UX & Federal Accessibility',
+    speech: 'Starting in Corridor One at STGI, Vinod has led release-scale accessibility since twenty twenty-two—performing WCAG two point one AA, Section five-oh-eight, and Apple VoiceOver audits for USDA, DOD, Perkins, and ProsperUS Borrower.'
   },
   {
-    id: 'tour-banking',
+    id: 'tour-enablement',
     roomId: 'enterprise',
-    camPos: [1.4, 1.7, -9.2],
-    yaw: -0.42,
-    gesture: 'pointRight',
-    title: 'ADP & Temenos · Enterprise UX',
-    speech: 'Previously at ADP and Temenos, he designed high-stakes HR tax compliance, wage garnishment workflows, and Customer 360 Admin Console banking modules.'
-  },
-  {
-    id: 'tour-pipeline',
-    roomId: 'pipeline',
-    camPos: [0, 1.7, -23.8],
-    yaw: 0,
+    pct: 24,
+    camPos: [-0.2, 1.7, -11.4],
+    yaw: 0.05,
     gesture: 'walk',
-    title: 'Local-First AI & App Pipeline',
-    speech: 'Here in Corridor II are seven active local-first builds—including PQC Alert, LeanPrompt, Unplug Me, iPad Class Studio, zerodha-ai-lab, and VeilGuard.'
+    tone: 'calm',
+    chime: 587,
+    title: '24% · Peak Design System & Enablement',
+    speech: 'Look at the exploding glass matrix ahead—it represents his eighty-three-page accessibility playbooks, Figma Make design-to-code workflows, and over one hundred AI-assisted Clueso and Wagtail enablement assets.'
   },
   {
-    id: 'tour-vr-cad',
-    roomId: 'spatial',
-    camPos: [-1.1, 1.7, -40.5],
-    yaw: 0.35,
-    gesture: 'pointLeft',
-    title: 'KPIT EV & Unity VR Spatial Lab',
-    speech: 'Vinod started in Mechanical Engineering and Industrial Design—ranking Top 5 of 157 in KPIT’s EV Bus contest with 41 CAD models and Unity VR scenes.'
-  },
-  {
-    id: 'tour-media',
-    roomId: 'spatial',
-    camPos: [0.8, 1.7, -44.2],
-    yaw: -0.35,
+    id: 'tour-adp-temenos',
+    roomId: 'enterprise',
+    pct: 36,
+    camPos: [1.45, 1.7, -9.0],
+    yaw: -0.45,
     gesture: 'pointRight',
-    title: 'AI Video, Audio & Figma Make',
-    speech: 'He builds automated Python + YouTube pipelines for Chemistry Simplified and Global Shift Daily, Premiere/Clueso guides, and EN/KN Suno AI soundtracks.'
+    tone: 'calm',
+    chime: 622,
+    title: '36% · ADP Compliance & Temenos Banking',
+    speech: 'On your right is his enterprise FinTech track record—streamlining high-stakes payroll tax and wage garnishment workflows at ADP, alongside Customer three-sixty Admin Console and Loan modules at Temenos.'
   },
   {
-    id: 'tour-roots',
+    id: 'tour-extensions',
+    roomId: 'pipeline',
+    pct: 48,
+    camPos: [-1.25, 1.7, -23.5],
+    yaw: 0.36,
+    gesture: 'pointLeft',
+    tone: 'curious',
+    chime: 659,
+    title: '48% · Local-First Chrome Extensions',
+    speech: 'Entering Corridor Two, we explore his zero-telemetry Manifest V3 Chrome extensions—PQC Alert for real-time quantum-safe security warnings, and LeanPrompt for in-browser LLM token trimming.'
+  },
+  {
+    id: 'tour-apps',
+    roomId: 'pipeline',
+    pct: 60,
+    camPos: [1.15, 1.7, -26.8],
+    yaw: -0.34,
+    gesture: 'pointRight',
+    tone: 'curious',
+    chime: 698,
+    title: '60% · Five Active Pipeline Applications',
+    speech: 'Across this hall sit five synced applications—Unplug Me on Android sixteen, iPad Class Studio for USB lecture recording, zerodha AI lab with Gaussian HMM and LightGBM, VeilGuard on-device auditor, and Zip Daily Puzzle.'
+  },
+  {
+    id: 'tour-kpit-cad',
+    roomId: 'spatial',
+    pct: 72,
+    camPos: [-1.35, 1.7, -40.2],
+    yaw: 0.4,
+    gesture: 'pointLeft',
+    tone: 'proud',
+    chime: 740,
+    title: '72% · KPIT Electric Bus & 41 GrabCAD Models',
+    speech: 'Corridor Three reveals Vinod’s industrial design roots—ranking Top five out of one hundred fifty-seven teams in KPIT’s Electric Bus contest, with forty-one SolidWorks, CATIA, and Rhino CAD models downloaded nearly six thousand times.'
+  },
+  {
+    id: 'tour-vr-media',
+    roomId: 'spatial',
+    pct: 84,
+    camPos: [1.2, 1.7, -43.8],
+    yaw: -0.38,
+    gesture: 'pointRight',
+    tone: 'warm',
+    chime: 784,
+    title: '84% · Unity VR, AR HUD & AI Media Pipelines',
+    speech: 'Here his spatial Unity VR environments meet automated Python and YouTube pipelines powering Chemistry Simplified and Global Shift Daily, Premiere and After Effects edits, and bilingual English-Kannada Suno experiments.'
+  },
+  {
+    id: 'tour-edu',
     roomId: 'aboutme',
-    camPos: [0, 1.7, -55.8],
-    yaw: 0,
+    pct: 92,
+    camPos: [-1.05, 1.7, -56.4],
+    yaw: 0.25,
+    gesture: 'pointLeft',
+    tone: 'warm',
+    chime: 830,
+    title: '92% · M.Des (IIITDMJ) & Engineering Roots',
+    speech: 'We have arrived at Pavilion Four. Vinod holds a Master of Design from IIITDM Jabalpur, a Mechanical Engineering degree from VTU, and previously taught UX and ergonomics as guest faculty.'
+  },
+  {
+    id: 'tour-finish',
+    roomId: 'aboutme',
+    pct: 100,
+    camPos: [0.25, 1.7, -56.2],
+    yaw: -0.1,
     gesture: 'celebrate',
-    title: 'About Me · Education & Grounded Roots',
-    speech: 'Holding an M.Des from IIITDMJ and B.E. Mechanical from VTU, Vinod balances fast AI design iteration with patient systems discipline from managing a farm.'
+    tone: 'warm',
+    chime: 880,
+    title: '100% · Grounded Systems & Walkthrough Complete',
+    speech: 'That brings us to one hundred percent of the journey—rapid AI design velocity balanced with grounded patience from managing a farm. Feel free to walk around, click any card, or ask me a question anytime!'
   }
 ];
 
@@ -1120,8 +1177,22 @@ export class VRCorridorStage {
   }
 
   nextTourStop() {
-    const next = (this.tourIndex + 1) % TOUR_STOPS.length;
-    this.jumpToTourStop(next);
+    if (this.tourIndex >= TOUR_STOPS.length - 1) {
+      this.tourActive = false;
+      this.callbacks.onTourStateChange?.({ active: false, index: this.tourIndex, completed: true });
+      return;
+    }
+    this.jumpToTourStop(this.tourIndex + 1);
+  }
+
+  advanceTourFromAudio() {
+    if (!this.tourActive) return;
+    if (this.tourIndex >= TOUR_STOPS.length - 1) {
+      this.tourActive = false;
+      this.callbacks.onTourStateChange?.({ active: false, index: this.tourIndex, completed: true });
+      return;
+    }
+    this.jumpToTourStop(this.tourIndex + 1);
   }
 
   jumpToTourStop(index) {
@@ -1424,10 +1495,11 @@ export class VRCorridorStage {
       this.assistantBot.update(t, 0.016);
     }
 
-    // Auto-advance Guided Walkthrough timer (~6s per stop)
+    // Safety fallback timer ONLY when voice is muted or speech takes > 18s cleanly (never cuts off active speech mid-clause)
     if (this.tourActive && !this.isAutoGliding) {
       this.tourTimer += 0.016;
-      if (this.tourTimer > 6.2) {
+      const limit = this.callbacks.isVoiceBlocking?.() ? 18.0 : 5.8;
+      if (this.tourTimer > limit) {
         this.nextTourStop();
       }
     }

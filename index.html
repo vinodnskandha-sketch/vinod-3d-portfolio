@@ -20,7 +20,7 @@
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles/main.css?v=20261225" />
+  <link rel="stylesheet" href="./styles/main.css?v=20261226" />
   <script type="importmap">
     {
       "imports": {
@@ -469,10 +469,11 @@
         <div class="vr-tour-controls">
           <button type="button" class="vr-tour-btn primary" id="vr-tour-toggle-btn" aria-pressed="false">▶ Guided Tour</button>
           <button type="button" class="vr-tour-btn" id="vr-tour-next-btn" hidden>Next Stop →</button>
-          <span class="vr-script-progress" id="vr-script-progress" hidden>Beat 1 / 7</span>
+          <span class="vr-script-progress" id="vr-script-progress" hidden>0% · 1 / 10</span>
           <button type="button" class="vr-tour-btn" id="vr-sound-pause-btn" aria-pressed="false" title="Pause or resume walkthrough voice narration">⏸ Pause Sound</button>
-          <button type="button" class="vr-tour-btn" id="vr-voice-toggle-btn" aria-pressed="true" title="Toggle voice narration ON or OFF">🔊 Sound: ON</button>
+          <button type="button" class="vr-tour-btn" id="vr-voice-toggle-btn" aria-pressed="true" title="Toggle system voiceover ON or OFF">🔊 Sound: ON</button>
           <button type="button" class="vr-tour-btn" id="vr-qa-toggle-btn" aria-expanded="false">💬 Ask Vinod</button>
+          <span class="vr-voice-badge" id="vr-voice-status" title="Active system voiceover engine">System Voice Ready</span>
         </div>
 
         <div class="vr-qa-panel" id="vr-qa-panel" hidden>
@@ -541,6 +542,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=20261225"></script>
+  <script type="module" src="./js/app.js?v=20261226"></script>
 </body>
 </html>

@@ -764,6 +764,7 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
   const tourNextBtn = $('#vr-tour-next-btn');
   const scriptProgressEl = $('#vr-script-progress');
   const soundPauseBtn = $('#vr-sound-pause-btn');
+  const voiceStatusEl = $('#vr-voice-status');
   const qaToggleBtn = $('#vr-qa-toggle-btn');
   const qaPanel = $('#vr-qa-panel');
   const qaChips = $('#vr-qa-chips');
@@ -772,7 +773,7 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
   const voiceToggleBtn = $('#vr-voice-toggle-btn');
   const exhibitsEl = $('#vr-room-exhibits');
 
-  const syncSoundButtons = ({ enabled, paused }) => {
+  const syncSoundButtons = ({ enabled, paused, speaking, voiceName }) => {
     if (voiceToggleBtn) {
       voiceToggleBtn.setAttribute('aria-pressed', String(enabled));
       voiceToggleBtn.textContent = `🔊 Sound: ${enabled ? 'ON' : 'OFF'}`;
@@ -781,6 +782,13 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
       soundPauseBtn.setAttribute('aria-pressed', String(paused));
       soundPauseBtn.classList.toggle('is-paused', paused);
       soundPauseBtn.textContent = paused ? '▶ Resume Sound' : '⏸ Pause Sound';
+    }
+    if (voiceStatusEl) {
+      voiceStatusEl.classList.toggle('is-speaking', Boolean(speaking));
+      if (!enabled) voiceStatusEl.textContent = 'Voice: Muted';
+      else if (paused) voiceStatusEl.textContent = 'Voice: Paused';
+      else if (speaking) voiceStatusEl.textContent = `🎙 Speaking · ${voiceName || 'System'}`;
+      else voiceStatusEl.textContent = `🔊 ${voiceName || 'System Voice Ready'}`;
     }
   };
 
@@ -799,6 +807,7 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
   }
 
   const handleBotQuestion = (text) => {
+    assistantBot.unlockAudio();
     const res = assistantBot.answer(text);
     if (vrCorridorInstance) {
       vrCorridorInstance.pauseTour();
@@ -808,7 +817,8 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
     const hostEl = $('#vr-host-caption');
     if (hostEl) hostEl.textContent = res.reply;
     announceScene(res.reply);
-    assistantBot.speak(res.reply);
+    assistantBot.playChime(600);
+    assistantBot.speak(res.reply, { tone: res.tone || 'warm' });
   };
 
   qaChips?.addEventListener('click', (e) => {
@@ -843,14 +853,17 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
 
   tourToggleBtn?.addEventListener('click', () => {
     if (!vrCorridorInstance) return;
+    assistantBot.unlockAudio();
     if (vrCorridorInstance.tourActive) {
       vrCorridorInstance.pauseTour();
+      assistantBot.stopSpeech();
     } else {
       vrCorridorInstance.startTour(0);
     }
   });
 
   tourNextBtn?.addEventListener('click', () => {
+    assistantBot.unlockAudio();
     vrCorridorInstance?.nextTourStop();
   });
 
@@ -935,6 +948,8 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
   };
 
   const enterVR = () => {
+    assistantBot.unlockAudio();
+    assistantBot.emitState();
     overlay.hidden = false;
     document.body.style.overflow = 'hidden';
     toggleBtn.setAttribute('aria-pressed', 'true');
@@ -953,23 +968,36 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
           if (hostEl) hostEl.textContent = res.reply;
           assistantBot.speak(res.reply);
         },
-        onTourStateChange: ({ active, index, stop }) => {
+        isVoiceBlocking: () => assistantBot.voiceEnabled && (assistantBot.isSpeaking || assistantBot.soundPaused),
+        onTourStateChange: ({ active, index, stop, completed }) => {
           if (tourToggleBtn) {
             tourToggleBtn.setAttribute('aria-pressed', String(active));
-            tourToggleBtn.textContent = active ? '⏸ Pause Tour' : '▶ Guided Tour';
+            tourToggleBtn.textContent = active ? '⏸ Pause Tour' : completed ? '↻ Replay 0–100%' : '▶ Guided Tour';
           }
           if (tourNextBtn) tourNextBtn.hidden = !active;
           if (scriptProgressEl) {
-            scriptProgressEl.hidden = !active;
-            if (active && typeof index === 'number') {
-              scriptProgressEl.textContent = `Beat ${index + 1} / ${TOUR_STOPS.length}`;
+            scriptProgressEl.hidden = !active && !completed;
+            if (typeof index === 'number') {
+              const pct = TOUR_STOPS[index]?.pct ?? Math.round(((index + 1) / TOUR_STOPS.length) * 100);
+              scriptProgressEl.textContent = `${pct}% · ${index + 1} / ${TOUR_STOPS.length}`;
             }
           }
           if (stop) {
             const hostEl = $('#vr-host-caption');
             if (hostEl) hostEl.textContent = `${stop.title} — ${stop.speech}`;
             announceScene(`${stop.title}. ${stop.speech}`);
-            assistantBot.speak(stop.speech);
+            assistantBot.playChime(stop.chime || 528);
+            assistantBot.speak(stop.speech, {
+              tone: stop.tone || 'warm',
+              onDone: () => {
+                setTimeout(() => {
+                  vrCorridorInstance?.advanceTourFromAudio();
+                }, 900);
+              }
+            });
+          } else if (completed) {
+            const hostEl = $('#vr-host-caption');
+            if (hostEl) hostEl.textContent = '100% Walkthrough Complete — Walk freely, inspect any card, or ask me a question!';
           }
         },
         onSculpturePulse: (msg) => {

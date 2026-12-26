@@ -1,6 +1,7 @@
 /**
- * Local-First Internal Virtual Assistant, Walkthrough Voice Script & Sound Controller.
- * Provides narrated walkthrough stops plus instant offline Q&A without external APIs.
+ * Local-First Internal Virtual Assistant, Expressive System Voiceover & Guided Walkthrough Controller.
+ * Fixes Chrome cancel-race, GC cancellation, voice loading, and splits narration into natural
+ * prosodic clauses with warm pitch/rate variation so the voiceover sounds human and expressive.
  */
 
 const QUICK_PROMPTS = [
@@ -11,59 +12,170 @@ const QUICK_PROMPTS = [
   { id: 'contact', label: 'Contact & Resume' }
 ];
 
+const PREFERRED_VOICES = [
+  'Zoe (Premium)',
+  'Ava (Premium)',
+  'Samantha (Enhanced)',
+  'Daniel (Enhanced)',
+  'Serena (Enhanced)',
+  'Allison (Enhanced)',
+  'Google US English',
+  'Google UK English Female',
+  'Google UK English Male',
+  'Microsoft Aria Online (Natural)',
+  'Microsoft Guy Online (Natural)',
+  'Samantha',
+  'Daniel',
+  'Rishi',
+  'Alex'
+];
+
+const TONE_PROSODY = {
+  warm: { pitch: 1.05, rate: 0.96 },
+  proud: { pitch: 1.08, rate: 0.98 },
+  calm: { pitch: 0.99, rate: 0.93 },
+  curious: { pitch: 1.06, rate: 0.99 }
+};
+
 export class VRAssistantBot {
   constructor({ profile, projects, pipeline, callbacks = {} }) {
     this.profile = profile || {};
     this.projects = projects || [];
     this.pipeline = pipeline || {};
     this.callbacks = callbacks;
-    this.voiceEnabled = true; // Active automatically when user starts Guided Tour or asks a question
+
+    this.voiceEnabled = true;
     this.soundPaused = false;
     this.isSpeaking = false;
     this.lastSpokenText = '';
+    this.lastTone = 'warm';
+    this.selectedVoice = null;
+    this.activeUtterance = null;
+    this.speakTimer = null;
+    this.clauseTimer = null;
+    this.keepAliveTimer = null;
+    this.audioCtx = null;
+    this.speechSessionId = 0;
+
+    this.initVoices();
+  }
+
+  initVoices() {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    const pickBestVoice = () => {
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return;
+
+      for (const name of PREFERRED_VOICES) {
+        const exact = voices.find((v) => v.name === name);
+        if (exact) {
+          this.selectedVoice = exact;
+          this.emitState();
+          return;
+        }
+      }
+
+      const enNatural = voices.find(
+        (v) =>
+          /^en[-_]/i.test(v.lang) &&
+          !/novelty|albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|superstar|trinoids|whisper|wobble|zarvox/i.test(
+            v.name
+          )
+      );
+      this.selectedVoice = enNatural || voices.find((v) => /^en/i.test(v.lang)) || voices[0] || null;
+      this.emitState();
+    };
+
+    pickBestVoice();
+    if (typeof window.speechSynthesis.addEventListener === 'function') {
+      window.speechSynthesis.addEventListener('voiceschanged', pickBestVoice);
+    } else {
+      window.speechSynthesis.onvoiceschanged = pickBestVoice;
+    }
+  }
+
+  emitState() {
+    this.callbacks.onSoundStateChange?.({
+      enabled: this.voiceEnabled,
+      paused: this.soundPaused,
+      speaking: this.isSpeaking,
+      voiceName: this.selectedVoice?.name || (typeof window.speechSynthesis !== 'undefined' ? 'System Voice' : 'Unavailable')
+    });
+  }
+
+  unlockAudio() {
+    if (typeof window === 'undefined') return;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx && !this.audioCtx) {
+        this.audioCtx = new Ctx();
+      }
+      if (this.audioCtx?.state === 'suspended') {
+        this.audioCtx.resume();
+      }
+    } catch {
+      // ignore Web Audio restriction
+    }
+    if ('speechSynthesis' in window) {
+      try {
+        if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+        }
+        window.speechSynthesis.getVoices();
+      } catch {
+        // ignore
+      }
+    }
+  }
+
+  playChime(freq = 528) {
+    if (!this.voiceEnabled || this.soundPaused) return;
+    try {
+      this.unlockAudio();
+      if (!this.audioCtx) return;
+      const now = this.audioCtx.currentTime;
+      const osc = this.audioCtx.createOscillator();
+      const gain = this.audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.25, now + 0.14);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.045, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+      osc.connect(gain);
+      gain.connect(this.audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.25);
+    } catch {
+      // ignore
+    }
   }
 
   setVoiceEnabled(enabled) {
     this.voiceEnabled = Boolean(enabled);
     if (!this.voiceEnabled) {
       this.stopSpeech();
-    } else if (this.soundPaused) {
-      this.resumeSound();
+    } else {
+      this.unlockAudio();
+      if (!this.soundPaused && this.lastSpokenText) {
+        this.speak(this.lastSpokenText, { tone: this.lastTone });
+      }
     }
-    this.callbacks.onSoundStateChange?.({
-      enabled: this.voiceEnabled,
-      paused: this.soundPaused,
-      speaking: this.isSpeaking
-    });
+    this.emitState();
   }
 
   pauseSound() {
     this.soundPaused = true;
-    if (typeof window.speechSynthesis !== 'undefined') {
-      try {
-        window.speechSynthesis.pause();
-        window.speechSynthesis.cancel();
-      } catch {
-        // ignore
-      }
-    }
-    this.isSpeaking = false;
-    this.callbacks.onSoundStateChange?.({
-      enabled: this.voiceEnabled,
-      paused: this.soundPaused,
-      speaking: false
-    });
+    this.stopSpeech();
+    this.emitState();
   }
 
   resumeSound() {
     this.soundPaused = false;
-    this.callbacks.onSoundStateChange?.({
-      enabled: this.voiceEnabled,
-      paused: false,
-      speaking: this.isSpeaking
-    });
+    this.unlockAudio();
+    this.emitState();
     if (this.voiceEnabled && this.lastSpokenText) {
-      this.speak(this.lastSpokenText);
+      this.speak(this.lastSpokenText, { tone: this.lastTone });
     }
   }
 
@@ -76,56 +188,139 @@ export class VRAssistantBot {
     return this.soundPaused;
   }
 
-  speak(text) {
+  /**
+   * Speaks text clause-by-clause with warm prosodic shifts and gentle breath pauses.
+   */
+  speak(text, { tone = 'warm', onDone } = {}) {
     if (!text) return;
     this.lastSpokenText = text;
-    if (!this.voiceEnabled || this.soundPaused || typeof window.speechSynthesis === 'undefined') {
+    this.lastTone = tone;
+    this.speechSessionId += 1;
+    const sessionId = this.speechSessionId;
+
+    if (this.speakTimer) clearTimeout(this.speakTimer);
+    if (this.clauseTimer) clearTimeout(this.clauseTimer);
+    this.speakTimer = null;
+    this.clauseTimer = null;
+
+    if (!this.voiceEnabled || this.soundPaused || typeof window === 'undefined' || !('speechSynthesis' in window)) {
       return;
     }
+
+    const synth = window.speechSynthesis;
+    const hadPending = synth.speaking || synth.pending;
+
     try {
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.rate = 1.0;
-      utter.pitch = 1.0;
-      utter.onstart = () => {
-        this.isSpeaking = true;
-        this.callbacks.onSoundStateChange?.({
-          enabled: this.voiceEnabled,
-          paused: this.soundPaused,
-          speaking: true
-        });
-      };
-      utter.onend = () => {
-        this.isSpeaking = false;
-        this.callbacks.onSoundStateChange?.({
-          enabled: this.voiceEnabled,
-          paused: this.soundPaused,
-          speaking: false
-        });
-      };
-      utter.onerror = () => {
-        this.isSpeaking = false;
-      };
-      window.speechSynthesis.speak(utter);
+      if (hadPending) synth.cancel();
+      if (synth.paused) synth.resume();
     } catch {
-      // ignore speech synthesis sandbox errors
+      // ignore
+    }
+
+    // Split into natural expressive clauses at sentence endings & em-dashes
+    const clauses = text
+      .split(/(?<=[.!?—])\s+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const list = clauses.length ? clauses : [text];
+    const baseProsody = TONE_PROSODY[tone] || TONE_PROSODY.warm;
+
+    const speakClause = (idx) => {
+      if (sessionId !== this.speechSessionId || !this.voiceEnabled || this.soundPaused) return;
+      if (idx >= list.length) {
+        this.isSpeaking = false;
+        this.activeUtterance = null;
+        if (this.keepAliveTimer) {
+          clearInterval(this.keepAliveTimer);
+          this.keepAliveTimer = null;
+        }
+        this.emitState();
+        onDone?.();
+        return;
+      }
+
+      try {
+        this.initVoices();
+        const phrase = list[idx];
+        const utter = new SpeechSynthesisUtterance(phrase);
+        this.activeUtterance = utter;
+
+        if (this.selectedVoice) {
+          utter.voice = this.selectedVoice;
+          utter.lang = this.selectedVoice.lang || 'en-US';
+        } else {
+          utter.lang = 'en-US';
+        }
+
+        // Expressive cadence: slight conversational lift on openings/questions, warm resolve on final clause
+        const isQuestion = phrase.endsWith('?');
+        const isLast = idx === list.length - 1;
+        utter.pitch = Math.min(1.2, Math.max(0.85, baseProsody.pitch + (isQuestion ? 0.05 : isLast ? -0.02 : idx % 2 === 0 ? 0.02 : 0)));
+        utter.rate = Math.min(1.08, Math.max(0.88, baseProsody.rate + (idx === 0 ? 0.02 : 0)));
+        utter.volume = 1.0;
+
+        utter.onstart = () => {
+          if (sessionId !== this.speechSessionId) return;
+          this.isSpeaking = true;
+          this.emitState();
+        };
+
+        utter.onend = () => {
+          if (sessionId !== this.speechSessionId) return;
+          this.clauseTimer = setTimeout(() => speakClause(idx + 1), isLast ? 0 : 160);
+        };
+
+        utter.onerror = () => {
+          if (sessionId !== this.speechSessionId) return;
+          this.isSpeaking = false;
+          this.activeUtterance = null;
+          this.emitState();
+        };
+
+        if (!this.keepAliveTimer) {
+          this.keepAliveTimer = setInterval(() => {
+            if (synth.speaking && !this.soundPaused) {
+              try {
+                synth.resume();
+              } catch {
+                // ignore
+              }
+            }
+          }, 8000);
+        }
+
+        synth.speak(utter);
+      } catch {
+        this.isSpeaking = false;
+        this.emitState();
+      }
+    };
+
+    if (hadPending) {
+      this.speakTimer = setTimeout(() => speakClause(0), 70);
+    } else {
+      speakClause(0);
     }
   }
 
   stopSpeech() {
+    this.speechSessionId += 1;
+    if (this.speakTimer) clearTimeout(this.speakTimer);
+    if (this.clauseTimer) clearTimeout(this.clauseTimer);
+    if (this.keepAliveTimer) clearInterval(this.keepAliveTimer);
+    this.speakTimer = null;
+    this.clauseTimer = null;
+    this.keepAliveTimer = null;
+    this.activeUtterance = null;
     this.isSpeaking = false;
-    if (typeof window.speechSynthesis !== 'undefined') {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       try {
         window.speechSynthesis.cancel();
       } catch {
         // ignore
       }
     }
-    this.callbacks.onSoundStateChange?.({
-      enabled: this.voiceEnabled,
-      paused: this.soundPaused,
-      speaking: false
-    });
+    this.emitState();
   }
 
   getQuickPrompts() {
@@ -141,6 +336,7 @@ export class VRAssistantBot {
       return {
         roomId: 'aboutme',
         gesture: 'celebrate',
+        tone: 'warm',
         reply:
           'Vinod N Nagabhushana is a Senior UX Specialist & AI Experience Architect with 8+ years across Enterprise Fintech, Healthcare, GovTech, and Spatial CAD/VR—holding an M.Des from IIITDMJ, B.E. Mechanical from VTU, and grounded systems focus from managing a farm.'
       };
@@ -150,8 +346,9 @@ export class VRAssistantBot {
       return {
         roomId: 'enterprise',
         gesture: 'pointLeft',
+        tone: 'proud',
         reply:
-          'At STGI, Vinod leads release-scale accessibility (WCAG 2.1 AA, Section 508, VoiceOver in Chrome across USDA, DOD, Perkins & ProsperUS Borrower), built 100+ AI-assisted enablement assets, and partners closely with Figma Make and Peak Design System.'
+          'At STGI, Vinod leads release-scale accessibility—WCAG 2.1 AA, Section 508, and VoiceOver in Chrome across USDA, DOD, Perkins & ProsperUS Borrower—plus 100+ AI-assisted enablement assets paired with Peak Design System.'
       };
     }
 
@@ -159,8 +356,9 @@ export class VRAssistantBot {
       return {
         roomId: 'enterprise',
         gesture: 'pointRight',
+        tone: 'calm',
         reply:
-          'At ADP he streamlined payroll tax (W2/W2C) and wage garnishment workflows via live testing; at Temenos (Kony) he architected Customer 360 Admin Console banking modules, omnichannel Campaign Management, and Loan flows.'
+          'At ADP he streamlined payroll tax (W2/W2C) and wage garnishment workflows via live testing. At Temenos (Kony), he architected Customer 360 Admin Console banking modules, omnichannel Campaigns, and Loan flows.'
       };
     }
 
@@ -168,6 +366,7 @@ export class VRAssistantBot {
       return {
         roomId: 'pipeline',
         gesture: 'walk',
+        tone: 'curious',
         reply:
           `Corridor II houses ${extCount} privacy-first Chrome extensions (PQC Alert, LeanPrompt) and ${appCount} pipeline apps including Unplug Me, iPad Class Studio, zerodha-ai-lab (HMM + LightGBM), VeilGuard, and Zip Daily Puzzle.`
       };
@@ -177,8 +376,9 @@ export class VRAssistantBot {
       return {
         roomId: 'spatial',
         gesture: 'pointLeft',
+        tone: 'warm',
         reply:
-          'Corridor III showcases his AI media pipelines—Python + YouTube Data API v3 daemons for Chemistry Simplified and Global Shift Daily, Premiere/After Effects/Clueso guides, and EN/KN Suno AI audio stems.'
+          'Corridor III showcases his AI media pipelines—Python + YouTube Data API daemons for Chemistry Simplified and Global Shift Daily, Premiere/After Effects/Clueso guides, and EN/KN Suno AI audio stems.'
       };
     }
 
@@ -186,8 +386,9 @@ export class VRAssistantBot {
       return {
         roomId: 'spatial',
         gesture: 'pointRight',
+        tone: 'proud',
         reply:
-          'Vinod holds an M.Des (IIITDM Jabalpur) and B.E. Mechanical (VTU), ranked Top 5 of 157 teams in KPIT’s Electric Bus contest, published 41 CAD models on GrabCAD (5,976+ downloads), and builds Unity VR/AR spatial prototypes.'
+          'Vinod holds an M.Des from IIITDM Jabalpur and B.E. Mechanical from VTU, ranked Top 5 of 157 teams in KPIT’s Electric Bus contest, published 41 CAD models on GrabCAD with 5,976+ downloads, and prototypes Unity VR/AR scenes.'
       };
     }
 
@@ -195,16 +396,18 @@ export class VRAssistantBot {
       return {
         roomId: 'atrium',
         gesture: 'welcome',
+        tone: 'warm',
         reply:
-          'You can connect directly via LinkedIn Messenger (/in/vinodnskandha), email vinodnskandha@gmail.com, or grab his Resume PDF right from the top navigation bar.'
+          'You can connect directly via LinkedIn Messenger (/in/vinodnskandha), email vinodnskandha@gmail.com, or open his Resume PDF right from the top navigation bar.'
       };
     }
 
     return {
       roomId: null,
       gesture: 'welcome',
+      tone: 'warm',
       reply:
-        'Great question! Vinod bridges 8+ years of Enterprise UX & WCAG AA leadership (STGI, ADP, Temenos) with local-first AI tools, Python media pipelines, and 3D CAD/VR prototyping. Pick a quick room chip or try “STGI & Accessibility”!'
+        'Vinod bridges 8+ years of Enterprise UX & WCAG AA leadership (STGI, ADP, Temenos) with local-first AI tools, Python media pipelines, and 3D CAD/VR prototyping. Pick any room chip or try “STGI & Accessibility”!'
     };
   }
 }
