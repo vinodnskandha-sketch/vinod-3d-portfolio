@@ -11,9 +11,9 @@ import { BuildTelemetryBar } from './buildTelemetryBar.js';
 import { InspectorDrawer } from './inspectorDrawer.js';
 import { FlowHostGuide } from './flowHostGuide.js';
 import { StoryScrubber } from './storyScrubber.js';
-import { VRCorridorStage, VR_ROOMS, TOUR_STOPS } from './vrCorridorStage.js';
-import { VRAssistantBot } from './vrAssistantBot.js';
-import { DottedPortraitViewer } from './dottedPortrait.js';
+import { VRCorridorStage, VR_ROOMS, TOUR_STOPS } from './vrCorridorStage.js?v=20261226c';
+import { VRAssistantBot } from './vrAssistantBot.js?v=20261226c';
+import { DottedPortraitViewer } from './dottedPortrait.js?v=20261226c';
 import { CADLabViewer } from './cadViewer.js';
 import { analytics } from './analytics.js';
 
@@ -785,10 +785,11 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
     }
     if (voiceStatusEl) {
       voiceStatusEl.classList.toggle('is-speaking', Boolean(speaking));
+      const shortVoice = String(voiceName || 'Male Voice').replace(/\s*\(English.*\)/i, '');
       if (!enabled) voiceStatusEl.textContent = 'Voice: Muted';
       else if (paused) voiceStatusEl.textContent = 'Voice: Paused';
-      else if (speaking) voiceStatusEl.textContent = `🎙 Speaking · ${voiceName || 'System'}`;
-      else voiceStatusEl.textContent = `🔊 ${voiceName || 'System Voice Ready'}`;
+      else if (speaking) voiceStatusEl.textContent = `🎙 Speaking · ${shortVoice}`;
+      else voiceStatusEl.textContent = `🔊 ${shortVoice}`;
     }
   };
 
@@ -849,6 +850,12 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
   soundPauseBtn?.addEventListener('click', () => {
     const paused = assistantBot.togglePauseSound();
     announceScene(paused ? 'Walkthrough voice sound paused.' : 'Walkthrough voice sound resumed.');
+  });
+
+  voiceStatusEl?.addEventListener('click', () => {
+    assistantBot.unlockAudio();
+    const next = assistantBot.cycleVoice();
+    if (next) announceScene(`Switched male narrator voice to ${next.name}.`);
   });
 
   tourToggleBtn?.addEventListener('click', () => {

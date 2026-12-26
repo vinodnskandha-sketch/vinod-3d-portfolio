@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createDottedCharacterBot } from './dottedPortrait.js';
+import { createDottedCharacterBot } from './dottedPortrait.js?v=20261226c';
 
 export const TOUR_STOPS = [
   {

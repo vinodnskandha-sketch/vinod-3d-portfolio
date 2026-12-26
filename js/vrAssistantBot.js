@@ -13,14 +13,6 @@ const QUICK_PROMPTS = [
 ];
 
 const PREFERRED_MALE_VOICES = [
-  'Daniel (Enhanced)',
-  'Daniel (Premium)',
-  'Daniel (English (UK))',
-  'Daniel',
-  'Rishi (Enhanced)',
-  'Rishi (English (India))',
-  'Rishi',
-  'Aman',
   'Google UK English Male',
   'Microsoft Guy Online (Natural)',
   'Microsoft Andrew Online (Natural)',
@@ -29,6 +21,14 @@ const PREFERRED_MALE_VOICES = [
   'Microsoft Christopher Online (Natural)',
   'Microsoft Eric Online (Natural)',
   'Microsoft Steffan Online (Natural)',
+  'Daniel (Enhanced)',
+  'Daniel (Premium)',
+  'Daniel (English (UK))',
+  'Daniel',
+  'Rishi (Enhanced)',
+  'Rishi (English (India))',
+  'Rishi',
+  'Aman',
   'Arthur',
   'Aaron',
   'Alex',
@@ -38,14 +38,18 @@ const PREFERRED_MALE_VOICES = [
   'Tom (Enhanced)',
   'Lee (Enhanced)',
   'Malcolm (Enhanced)',
-  'Microsoft David'
+  'Microsoft David',
+  'Eddy (English (US))',
+  'Eddy (English (UK))',
+  'Reed (English (US))',
+  'Reed (English (UK))'
 ];
 
 const NOVELTY_VOICE_RE =
-  /novelty|albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|eddy|flo|fred|good news|grandma|grandpa|hysterical|jester|junior|organ|ralph|reed|rocko|sandy|shelley|superstar|trinoids|whisper|wobble|zarvox/i;
+  /novelty|albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|flo|fred|good news|grandma|grandpa|hysterical|jester|junior|organ|ralph|rocko|sandy|shelley|superstar|trinoids|whisper|wobble|zarvox/i;
 
 const MALE_VOICE_RE =
-  /^(daniel|rishi|aman|arthur|aaron|alex|oliver|evan|nathan|tom|lee|malcolm|gordon|guy|andrew|brian|ryan|christopher|eric|steffan|david|mark|george|james)\b|english\s*male|\bmale\b/i;
+  /^(daniel|rishi|aman|arthur|aaron|alex|oliver|evan|nathan|tom|lee|malcolm|gordon|guy|andrew|brian|ryan|christopher|eric|steffan|david|mark|george|james|eddy|reed)\b|english\s*male|\bmale\b/i;
 
 const FEMALE_VOICE_RE =
   /^(samantha|zoe|ava|serena|allison|karen|kathy|moira|tara|tessa|victoria|kate|fiona|veena)\b|female/i;
@@ -82,33 +86,54 @@ export class VRAssistantBot {
     this.initVoices();
   }
 
+  getCandidateMaleVoices() {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return [];
+    const voices = window.speechSynthesis.getVoices() || [];
+    const clean = voices.filter((v) => /^en/i.test(v.lang) && !NOVELTY_VOICE_RE.test(v.name));
+    const ordered = [];
+    for (const name of PREFERRED_MALE_VOICES) {
+      const m =
+        clean.find((v) => v.name === name) ||
+        clean.find((v) => v.name.toLowerCase().startsWith(name.toLowerCase()));
+      if (m && !ordered.includes(m)) ordered.push(m);
+    }
+    for (const v of clean) {
+      if (MALE_VOICE_RE.test(v.name) && !FEMALE_VOICE_RE.test(v.name) && !ordered.includes(v)) {
+        ordered.push(v);
+      }
+    }
+    return ordered;
+  }
+
+  cycleVoice() {
+    const candidates = this.getCandidateMaleVoices();
+    if (!candidates.length) return this.selectedVoice;
+    const idx = candidates.indexOf(this.selectedVoice);
+    this.selectedVoice = candidates[(idx + 1) % candidates.length];
+    this.isMaleVoice = true;
+    this.emitState();
+    if (this.voiceEnabled && !this.soundPaused && this.lastSpokenText) {
+      this.speak(this.lastSpokenText, { tone: this.lastTone });
+    }
+    return this.selectedVoice;
+  }
+
   selectBestVoice() {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     const voices = window.speechSynthesis.getVoices() || [];
     if (!voices.length) return;
 
-    const cleanVoices = voices.filter((v) => /^en/i.test(v.lang) && !NOVELTY_VOICE_RE.test(v.name));
-
-    for (const name of PREFERRED_MALE_VOICES) {
-      const match =
-        cleanVoices.find((v) => v.name === name) ||
-        cleanVoices.find((v) => v.name.toLowerCase().startsWith(name.toLowerCase()));
-      if (match) {
-        this.selectedVoice = match;
-        this.isMaleVoice = true;
-        this.emitState();
-        return;
+    const candidates = this.getCandidateMaleVoices();
+    if (candidates.length) {
+      if (!candidates.includes(this.selectedVoice)) {
+        this.selectedVoice = candidates[0];
       }
-    }
-
-    const maleFallback = cleanVoices.find((v) => MALE_VOICE_RE.test(v.name) && !FEMALE_VOICE_RE.test(v.name));
-    if (maleFallback) {
-      this.selectedVoice = maleFallback;
       this.isMaleVoice = true;
       this.emitState();
       return;
     }
 
+    const cleanVoices = voices.filter((v) => /^en/i.test(v.lang) && !NOVELTY_VOICE_RE.test(v.name));
     const neutralFallback = cleanVoices.find((v) => !FEMALE_VOICE_RE.test(v.name));
     const chosen = neutralFallback || cleanVoices[0] || voices.find((v) => /^en/i.test(v.lang)) || voices[0] || null;
     this.selectedVoice = chosen;
