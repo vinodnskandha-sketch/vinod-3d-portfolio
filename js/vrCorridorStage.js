@@ -633,6 +633,16 @@ export class VRCorridorStage {
     this.entryRipple2Done = false;
     this.walkPhase = 0;
     this.isAutoGliding = false;
+    this.camGlideElapsed = 1.0;
+    this.camGlideDuration = 1.25;
+    this.camGlideStartPos = new THREE.Vector3(0, 1.76, 5.2);
+    this.camGlideStartYaw = 0;
+    this.camGlideStartPitch = -0.02;
+    this.camGlideUsePolar = false;
+    this.camGlideStartR = 5.2;
+    this.camGlideEndR = 5.2;
+    this.camGlideStartTheta = Math.PI;
+    this.camGlideEndTheta = Math.PI;
 
     this.tourActive = false;
     this.tourIndex = 0;
@@ -695,7 +705,8 @@ export class VRCorridorStage {
     this.scene.background = new THREE.Color('#06080d');
     this.scene.fog = new THREE.FogExp2('#06080d', 0.013);
 
-    this.camera = new THREE.PerspectiveCamera(aspect < 1.0 ? 76 : 62, aspect, 0.1, 180);
+    this.baseFov = aspect < 1.0 ? 76 : 62;
+    this.camera = new THREE.PerspectiveCamera(this.baseFov, aspect, 0.1, 180);
     this.camera.position.copy(this.camPos);
 
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, powerPreference: 'high-performance' });
@@ -1919,33 +1930,54 @@ export class VRCorridorStage {
       .map((e, idx) => ({ index: idx, label: e.label, entry: e }));
   }
 
+  beginSmoothCameraGlide(targetPos, targetYaw, targetPitch = -0.02, duration = 1.25) {
+    this.targetCamPos.copy(targetPos);
+    this.targetYaw = targetYaw;
+    this.targetPitch = targetPitch;
+
+    if (this.reducedMotion) {
+      this.camPos.copy(targetPos);
+      this.yaw = targetYaw;
+      this.pitch = targetPitch;
+      this.isAutoGliding = false;
+      return;
+    }
+
+    this.camGlideStartPos.copy(this.camPos);
+    this.camGlideStartYaw = this.yaw;
+    this.camGlideStartPitch = this.pitch;
+    this.camGlideElapsed = 0;
+    this.camGlideDuration = duration;
+
+    const r0 = Math.hypot(this.camPos.x, this.camPos.z);
+    const r1 = Math.hypot(targetPos.x, targetPos.z);
+    // Use smooth orbital polar arc when gliding between ring positions so camera never cuts across center stage
+    this.camGlideUsePolar = r0 > 3.5 && r1 > 3.5;
+    if (this.camGlideUsePolar) {
+      this.camGlideStartR = r0;
+      this.camGlideEndR = r1;
+      this.camGlideStartTheta = Math.atan2(this.camPos.x, -this.camPos.z);
+      this.camGlideEndTheta = Math.atan2(targetPos.x, -targetPos.z);
+    }
+    this.isAutoGliding = true;
+  }
+
   jumpToRoom(roomId) {
     const room = VR_ROOMS.find((r) => r.id === roomId);
     if (!room) return;
     const stopMatch = TOUR_STOPS.find((s) => s.roomId === roomId);
     this.activeSectorIdx = stopMatch?.sectorIdx ?? 0;
-    this.targetCamPos.set(...room.camPos);
-    this.targetYaw = room.lookYaw || 0;
-    this.targetPitch = -0.02;
-    this.isAutoGliding = true;
+    this.beginSmoothCameraGlide(new THREE.Vector3(...room.camPos), room.lookYaw || 0, -0.02, 1.3);
     this.emitRoomChange(room.id, true);
-    if (this.reducedMotion) {
-      this.camPos.copy(this.targetCamPos);
-      this.yaw = this.targetYaw;
-      this.pitch = this.targetPitch;
-      this.isAutoGliding = false;
-    }
   }
 
   focusExhibitEntry(entry) {
     if (!entry) return;
     this.activeSectorIdx = entry.sectorIdx ?? 0;
     const standPoint = sectorCoords(entry.sectorIdx, 10.6);
-    this.targetCamPos.set(standPoint.x, 1.76, standPoint.z);
-    this.clampPosition(this.targetCamPos);
-    this.targetYaw = entry.rotY;
-    this.targetPitch = -0.02;
-    this.isAutoGliding = true;
+    const dest = new THREE.Vector3(standPoint.x, 1.76, standPoint.z);
+    this.clampPosition(dest);
+    this.beginSmoothCameraGlide(dest, entry.rotY, -0.02, 1.15);
   }
 
   focusExhibitByIndex(roomId, index) {
@@ -1996,10 +2028,8 @@ export class VRCorridorStage {
     this.tourTimer = 0;
     this.tourSafetyTimer = 0;
     this.activeSectorIdx = stop.sectorIdx ?? index;
-    this.targetCamPos.set(...stop.camPos);
-    this.targetYaw = stop.yaw;
-    this.targetPitch = -0.02;
-    this.isAutoGliding = true;
+    this.entryAnimActive = false;
+    this.beginSmoothCameraGlide(new THREE.Vector3(...stop.camPos), stop.yaw, -0.02, 1.45);
 
     // Walk full-body Vinod to the LEFT side of every corner board (-0.28 rad),
     // keeping ALL 3D corner sculptures cleanly on the RIGHT side (+0.24 rad) — ZERO overlap!
@@ -2018,7 +2048,7 @@ export class VRCorridorStage {
     if (this.assistantBot && this.assistantBot.group.position.distanceTo(this.botTargetPos) > 0.65) {
       this.botStartPos.copy(this.assistantBot.group.position);
       this.botWalkElapsed = 0;
-      this.botWalkDuration = this.reducedMotion ? 0.01 : 1.15;
+      this.botWalkDuration = this.reducedMotion ? 0.01 : 1.45;
       this.botIsWalking = true;
       this.assistantBot.setGesture('walk', 1.0);
     } else {
@@ -2063,7 +2093,8 @@ export class VRCorridorStage {
       const h = this.canvas.clientHeight || window.innerHeight;
       const aspect = w / Math.max(1, h);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      this.camera.fov = aspect < 1.0 ? 76 : 62;
+      this.baseFov = aspect < 1.0 ? 76 : 62;
+      this.camera.fov = this.baseFov;
       this.camera.aspect = aspect;
       this.camera.updateProjectionMatrix();
       this.renderer.setPixelRatio(dpr);
@@ -2326,17 +2357,51 @@ export class VRCorridorStage {
           this.entryBeamGroup = null;
         }
       }
+    } else if (this.isAutoGliding) {
+      this.camGlideElapsed = Math.min(this.camGlideDuration, this.camGlideElapsed + 0.016);
+      const u = this.camGlideElapsed / Math.max(0.01, this.camGlideDuration);
+      // Synchronized easeInOutCubic + Cinematic Drone Pull-Back, Rise & Dolly-Zoom In!
+      const ease = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+      const droneArc = Math.sin(u * Math.PI); // 0 -> 1 at midpoint -> 0 on arrival
+
+      if (this.camGlideUsePolar) {
+        // Pull back inward toward center at midpoint for sweeping wide angle, then swoop in
+        const r = Math.max(3.6, THREE.MathUtils.lerp(this.camGlideStartR, this.camGlideEndR, ease) - droneArc * 2.2);
+        const dTheta = shortestAngleDelta(this.camGlideEndTheta, this.camGlideStartTheta);
+        const theta = this.camGlideStartTheta + dTheta * ease;
+        const baseY = THREE.MathUtils.lerp(this.camGlideStartPos.y, this.targetCamPos.y, ease);
+        this.camPos.set(Math.sin(theta) * r, baseY + droneArc * 2.25, -Math.cos(theta) * r);
+      } else {
+        this.camPos.lerpVectors(this.camGlideStartPos, this.targetCamPos, ease);
+        this.camPos.y += droneArc * 1.85;
+      }
+
+      const dYaw = shortestAngleDelta(this.targetYaw, this.camGlideStartYaw);
+      this.yaw = this.camGlideStartYaw + dYaw * ease;
+      // Gentle downward drone tilt at peak altitude, leveling cleanly back to eye-level on zoom-in
+      this.pitch = THREE.MathUtils.lerp(this.camGlideStartPitch, this.targetPitch, ease) - droneArc * 0.14;
+
+      // Subtle cinematic dolly-zoom FOV widen on pull-out, tightening back on settle
+      const targetFov = (this.baseFov || 62) + droneArc * 8.5;
+      if (Math.abs(this.camera.fov - targetFov) > 0.05) {
+        this.camera.fov = targetFov;
+        this.camera.updateProjectionMatrix();
+      }
+
+      if (u >= 1.0) {
+        this.camPos.copy(this.targetCamPos);
+        this.yaw = this.targetYaw;
+        this.pitch = this.targetPitch;
+        this.camera.fov = this.baseFov || 62;
+        this.camera.updateProjectionMatrix();
+        this.isAutoGliding = false;
+      }
     } else {
-      const posLerp = this.isAutoGliding ? 0.068 : 0.18;
-      this.camPos.lerp(this.targetCamPos, this.reducedMotion ? 1 : posLerp);
-      this.yaw += shortestAngleDelta(this.targetYaw, this.yaw) * (this.reducedMotion ? 1 : 0.12);
+      this.camPos.lerp(this.targetCamPos, this.reducedMotion ? 1 : 0.18);
+      this.yaw += shortestAngleDelta(this.targetYaw, this.yaw) * (this.reducedMotion ? 1 : 0.14);
       this.pitch += (this.targetPitch - this.pitch) * (this.reducedMotion ? 1 : 0.14);
     }
     this.prevCamPos.copy(this.camPos);
-
-    if (this.isAutoGliding && this.camPos.distanceTo(this.targetCamPos) < 0.08) {
-      this.isAutoGliding = false;
-    }
 
     if (moving && !this.reducedMotion) {
       this.walkPhase += 0.18;
@@ -2450,9 +2515,23 @@ export class VRCorridorStage {
       if (this.botIsWalking && this.botTargetPos) {
         this.botWalkElapsed = Math.min(this.botWalkDuration, this.botWalkElapsed + 0.016);
         const u = this.botWalkElapsed / Math.max(0.01, this.botWalkDuration);
-        // Smooth easeInOutCubic stride (crisp 1.15s arrival, zero endless sideways creeping)
+        // Synchronized easeInOutCubic orbital walk along the 12-corner ring matching camera glide
         const ease = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
-        this.assistantBot.group.position.lerpVectors(this.botStartPos, this.botTargetPos, ease);
+        const br0 = Math.hypot(this.botStartPos.x, this.botStartPos.z);
+        const br1 = Math.hypot(this.botTargetPos.x, this.botTargetPos.z);
+        if (br0 > 3.0 && br1 > 3.0) {
+          const r = THREE.MathUtils.lerp(br0, br1, ease);
+          const t0 = Math.atan2(this.botStartPos.x, -this.botStartPos.z);
+          const t1 = Math.atan2(this.botTargetPos.x, -this.botTargetPos.z);
+          const th = t0 + shortestAngleDelta(t1, t0) * ease;
+          this.assistantBot.group.position.set(
+            Math.sin(th) * r,
+            THREE.MathUtils.lerp(this.botStartPos.y, this.botTargetPos.y, ease),
+            -Math.cos(th) * r
+          );
+        } else {
+          this.assistantBot.group.position.lerpVectors(this.botStartPos, this.botTargetPos, ease);
+        }
 
         // Mirror walking stride horizontally to match true left/right travel direction relative to camera!
         const moveX = this.botTargetPos.x - this.botStartPos.x;
