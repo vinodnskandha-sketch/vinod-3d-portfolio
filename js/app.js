@@ -6,15 +6,15 @@ import {
   SKILLS_MATRIX,
   CREDENTIALS
 } from '../data/portfolio.js';
-import { PortfolioStage } from './portfolioStage.js?v=20261227b';
+import { PortfolioStage } from './portfolioStage.js?v=20261227c';
 import { BuildTelemetryBar } from './buildTelemetryBar.js';
 import { InspectorDrawer } from './inspectorDrawer.js';
-import { FlowHostGuide } from './flowHostGuide.js?v=20261227b';
+import { FlowHostGuide } from './flowHostGuide.js?v=20261227c';
 import { StoryScrubber } from './storyScrubber.js';
-import { VRCorridorStage, VR_ROOMS, TOUR_STOPS } from './vrCorridorStage.js?v=20261227b';
-import { VRAssistantBot } from './vrAssistantBot.js?v=20261227b';
-import { DottedPortraitViewer } from './dottedPortrait.js?v=20261227b';
-import { AmbientMusicEngine } from './ambientMusic.js?v=20261227b';
+import { VRCorridorStage, VR_ROOMS, TOUR_STOPS } from './vrCorridorStage.js?v=20261227c';
+import { VRAssistantBot } from './vrAssistantBot.js?v=20261227c';
+import { DottedPortraitViewer } from './dottedPortrait.js?v=20261227c';
+import { AmbientMusicEngine } from './ambientMusic.js?v=20261227c';
 import { CADLabViewer } from './cadViewer.js';
 import { analytics } from './analytics.js';
 
@@ -111,10 +111,11 @@ function updateSceneHUD(chapterMeta, focusedItem = null) {
   const modeDescEl = $('#hud-mode-desc');
 
   if (kickerEl) kickerEl.textContent = chapterMeta.kicker;
-  if (summaryEl) {
-    summaryEl.textContent = focusedItem
-      ? `${focusedItem.name} (${focusedItem.status}) — ${focusedItem.summary}`
-      : chapterMeta.summary;
+  if (summaryEl && focusedItem) {
+    summaryEl.textContent = `${focusedItem.name} (${focusedItem.status}) — ${focusedItem.summary}`;
+  } else if (summaryEl && !focusedItem) {
+    summaryEl.textContent =
+      '8+ years uniting enterprise UX & WCAG accessibility with agentic AI tools, cinematic media, and industrial 3D engineering.';
   }
   if (modeTitleEl) {
     modeTitleEl.textContent = `${chapterMeta.actRoman || chapterMeta.index} · ${chapterMeta.title}`;
@@ -875,6 +876,28 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
       else if (speaking) voiceStatusEl.textContent = `🎙 Speaking · ${shortVoice}`;
       else voiceStatusEl.textContent = `🔊 ${shortVoice}`;
     }
+
+    // Sync live Google Flow speaking video & audio waveform bars on BOTH webpage & VR chatbots
+    const isActivelySpeaking = Boolean(enabled && speaking && !paused);
+    const webStage = $('#web-qa-stage');
+    const vrStage = $('#vr-qa-stage');
+    const webStatus = $('#web-qa-status');
+    const targetSrc = isActivelySpeaking
+      ? './assets/cinematic/vinod_vr_welcome_loop.mp4'
+      : './assets/cinematic/vinod_portrait_loop.mp4';
+
+    [webStage, vrStage].forEach((stage) => {
+      if (!stage) return;
+      stage.classList.toggle('is-speaking', isActivelySpeaking);
+      const vid = $('video', stage);
+      if (vid && !vid.getAttribute('src')?.endsWith(targetSrc.slice(2))) {
+        vid.src = targetSrc;
+        vid.play().catch(() => {});
+      }
+    });
+    if (webStatus) {
+      webStatus.textContent = isActivelySpeaking ? `🎙 Speaking · ${voiceName || 'Prabhat'}` : 'Listening · Ready';
+    }
   };
 
   const assistantBot = new VRAssistantBot({
@@ -885,28 +908,125 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
   });
   window.__vinodBot = assistantBot;
 
-  if (qaChips) {
-    qaChips.innerHTML = assistantBot
-      .getQuickPrompts()
-      .map((p) => `<button type="button" class="vr-qa-chip" data-query="${p.label}">${p.label}</button>`)
-      .join('');
-  }
+  const chipsHtml = assistantBot
+    .getQuickPrompts()
+    .map((p) => `<button type="button" class="vr-qa-chip" data-query="${p.label}">${p.label}</button>`)
+    .join('');
+  if (qaChips) qaChips.innerHTML = chipsHtml;
+  const webQaChips = $('#web-qa-chips');
+  if (webQaChips) webQaChips.innerHTML = chipsHtml;
 
   const handleBotQuestion = (text) => {
     assistantBot.unlockAudio();
     const res = assistantBot.answer(text);
-    if (vrCorridorInstance) {
+    if (vrCorridorInstance && !overlay.hidden) {
       vrCorridorInstance.pauseTour();
       if (res.roomId) vrCorridorInstance.jumpToRoom(res.roomId);
       vrCorridorInstance.pulseAssistant(res.gesture);
     }
     const hostEl = $('#vr-host-caption');
+    const webReplyEl = $('#web-chatbot-reply');
     const localized = assistantBot.getLocalizedCaption(res.clipId, res.reply);
     if (hostEl) hostEl.textContent = localized;
+    if (webReplyEl) webReplyEl.textContent = localized;
     announceScene(localized);
     assistantBot.playChime(600);
     assistantBot.speak(res.reply, { tone: res.tone || 'warm', clipId: res.clipId || null });
   };
+
+  // Speak-a-Question Microphone Support (Web Speech Recognition API) for BOTH Webpage & VR Chatbots
+  const bindVoiceMic = (btn, inputEl) => {
+    if (!btn) return;
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      btn.title = 'Voice mic unavailable in this browser — type or tap a topic chip';
+      btn.disabled = true;
+      return;
+    }
+    btn.addEventListener('click', () => {
+      try {
+        assistantBot.unlockAudio();
+        assistantBot.stopSpeech();
+        const rec = new SpeechRec();
+        rec.lang = assistantBot.language === 'hi' ? 'hi-IN' : assistantBot.language === 'te' ? 'te-IN' : assistantBot.language === 'kn' ? 'kn-IN' : 'en-IN';
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+        btn.classList.add('is-listening');
+        const webStatus = $('#web-qa-status');
+        if (webStatus) webStatus.textContent = '🎤 Listening to you...';
+        rec.onresult = (ev) => {
+          const spoken = ev.results?.[0]?.[0]?.transcript?.trim();
+          if (spoken) {
+            if (inputEl) inputEl.value = spoken;
+            handleBotQuestion(spoken);
+          }
+        };
+        rec.onerror = () => {
+          btn.classList.remove('is-listening');
+          if (webStatus) webStatus.textContent = 'Listening · Ready';
+        };
+        rec.onend = () => {
+          btn.classList.remove('is-listening');
+        };
+        rec.start();
+      } catch {
+        btn.classList.remove('is-listening');
+      }
+    });
+  };
+
+  bindVoiceMic($('#vr-qa-mic-btn'), qaInput);
+  bindVoiceMic($('#web-qa-mic-btn'), $('#web-qa-input'));
+
+  // Floating Basic Webpage Speakable Chatbot Wiring
+  const webChatToggle = $('#web-chatbot-toggle');
+  const webChatPanel = $('#web-chatbot-panel');
+  const webChatClose = $('#web-chatbot-close');
+  const webQaForm = $('#web-qa-form');
+  const webQaInput = $('#web-qa-input');
+
+  const setWebChatOpen = (open) => {
+    if (!webChatPanel) return;
+    webChatPanel.hidden = !open;
+    webChatToggle?.setAttribute('aria-expanded', String(open));
+    if (open) {
+      assistantBot.unlockAudio();
+      $('#web-qa-video')?.play().catch(() => {});
+    }
+  };
+
+  webChatToggle?.addEventListener('click', () => setWebChatOpen(webChatPanel?.hidden));
+  webChatClose?.addEventListener('click', () => setWebChatOpen(false));
+  $('#hero-ask-vinod-btn')?.addEventListener('click', () => {
+    setWebChatOpen(true);
+    handleBotQuestion('About Vinod');
+  });
+  $('#hero-open-vr-btn')?.addEventListener('click', () => {
+    toggleBtn?.click();
+  });
+
+  webQaChips?.addEventListener('click', (e) => {
+    const chip = e.target.closest('.vr-qa-chip');
+    if (chip) handleBotQuestion(chip.dataset.query);
+  });
+
+  webQaForm?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const val = webQaInput?.value?.trim();
+    if (!val) return;
+    handleBotQuestion(val);
+    webQaInput.value = '';
+  });
+
+  $('#web-chatbot-lang')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.vr-lang-btn');
+    if (!btn) return;
+    const lang = assistantBot.setLanguage(btn.dataset.lang);
+    $$('#vr-lang-switch .vr-lang-btn, #web-chatbot-lang .vr-lang-btn').forEach((b) =>
+      b.classList.toggle('active', b.dataset.lang === lang)
+    );
+    handleBotQuestion('About Vinod');
+  });
 
   qaChips?.addEventListener('click', (e) => {
     const chip = e.target.closest('.vr-qa-chip');

@@ -5,7 +5,7 @@ export const PROFILE = {
   headline: "Senior UX Designer · Accessibility & Knowledge Enablement Lead · AI-Assisted Experience Design",
   location: "Bengaluru, Karnataka, India",
   email: "vinodnskandha@gmail.com",
-  portrait: "./assets/images/vinod_portrait.jpg",
+  portrait: "./assets/flow-host/vinod_real_studio.jpg",
   summary:
     "Senior UX Designer with 8+ years of UX experience and 11+ years of overall industry experience. Evolved from Mechanical Engineering & 3D CAD into Enterprise FinTech UX, Release-Scale Accessibility Testing (SBA, Perkins, ProsperUS, LOS), Scalable Enablement Systems, Automation Skills, and Hands-On Design-to-Code.",
   tagline:

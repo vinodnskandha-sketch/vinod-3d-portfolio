@@ -20,7 +20,7 @@
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles/main.css?v=20261227b" />
+  <link rel="stylesheet" href="./styles/main.css?v=20261227c" />
   <script type="importmap">
     {
       "imports": {
@@ -206,16 +206,12 @@
               8+ years uniting enterprise UX &amp; WCAG accessibility with agentic AI tools, cinematic media, and industrial 3D engineering.
             </p>
             <div class="hero-cta-minimal">
-              <a href="#chapters" class="btn btn-primary btn-sm">Explore 4-Act Reel ↓</a>
-              <span class="scroll-whisper-hint" id="hud-mode-desc">Scroll to morph · Drag to orbit</span>
+              <a href="#cinema-reel" class="btn btn-primary btn-sm">Explore 4-Act Reel ↓</a>
+              <button type="button" class="btn btn-ghost btn-sm" id="hero-open-vr-btn">Enter 360° VR Room ↗</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="hero-ask-vinod-btn">🎙 Talk to Vinod</button>
             </div>
           </div>
         </article>
-
-        <!-- 4-Act Scroll Pipeline Beats (Populated cleanly by js/app.js from pipeline.json) -->
-        <div class="journey-acts-column" id="chapters" aria-label="4-Act Scroll Journey">
-          <div class="chapters-timeline" id="chapters-grid"></div>
-        </div>
       </div>
     </section>
 
@@ -400,7 +396,7 @@
             <aside class="skills-sidebar" aria-label="Skills, Education and Credentials">
               <div class="profile-card">
                 <img
-                  src="./assets/images/vinod_portrait.jpg"
+                  src="./assets/flow-host/vinod_real_studio.jpg"
                   alt="Portrait of Vinod N Nagabhushana"
                   class="profile-avatar"
                   loading="lazy"
@@ -537,6 +533,70 @@
     </div>
   </footer>
 
+  <!-- FLOATING SPEAKABLE GOOGLE FLOW CHARACTER CHATBOT (BASIC WEBPAGE + VR SYNCED) -->
+  <aside class="web-chatbot-dock" id="web-chatbot-dock" aria-label="Interactive Speakable Vinod Assistant">
+    <button
+      type="button"
+      class="web-chatbot-fab"
+      id="web-chatbot-toggle"
+      aria-expanded="false"
+      aria-controls="web-chatbot-panel"
+    >
+      <video src="./assets/cinematic/vinod_portrait_loop.mp4" poster="./assets/flow-host/vinod_real_studio.jpg" autoplay muted loop playsinline aria-hidden="true"></video>
+      <span>🎙 Ask Vinod</span>
+    </button>
+
+    <div class="web-chatbot-panel" id="web-chatbot-panel" hidden>
+      <div class="web-chatbot-header">
+        <div class="web-chatbot-title">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <strong>Vinod · Live AI Character</strong>
+        </div>
+        <div class="web-chatbot-lang" id="web-chatbot-lang" role="group" aria-label="Assistant language">
+          <button type="button" class="vr-lang-btn active" data-lang="en">EN</button>
+          <button type="button" class="vr-lang-btn" data-lang="hi">HI</button>
+          <button type="button" class="vr-lang-btn" data-lang="te">TE</button>
+          <button type="button" class="vr-lang-btn" data-lang="kn">KN</button>
+        </div>
+        <button type="button" class="inspector-close-btn" id="web-chatbot-close" aria-label="Close Ask Vinod">✕</button>
+      </div>
+
+      <div class="qa-character-stage web-qa-stage" id="web-qa-stage">
+        <video
+          id="web-qa-video"
+          src="./assets/cinematic/vinod_portrait_loop.mp4"
+          poster="./assets/flow-host/vinod_real_studio.jpg"
+          autoplay
+          muted
+          loop
+          playsinline
+        ></video>
+        <div class="qa-stage-overlay">
+          <span class="qa-status-pill" id="web-qa-status">Listening · Ready</span>
+          <div class="qa-wave-bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+        </div>
+      </div>
+
+      <p class="web-chatbot-reply" id="web-chatbot-reply" aria-live="polite">
+        Hi, I’m Vinod! Ask me anything by typing, tapping a topic, or clicking the mic to speak.
+      </p>
+
+      <div class="vr-qa-chips" id="web-qa-chips"></div>
+
+      <form class="vr-qa-form" id="web-qa-form">
+        <input
+          type="text"
+          id="web-qa-input"
+          placeholder="Ask about UX, AI builds, GrabCAD, VR..."
+          aria-label="Ask Vinod a question"
+          autocomplete="off"
+        />
+        <button type="button" class="vr-tour-btn qa-mic-btn" id="web-qa-mic-btn" title="Speak your question aloud" aria-label="Speak your question aloud">🎤</button>
+        <button type="submit" class="vr-tour-btn primary">Ask</button>
+      </form>
+    </div>
+  </aside>
+
   <!-- CORNER VR SPACE SWITCH (KEEPS REGULAR SCROLL PORTFOLIO DEFAULT) -->
   <button
     type="button"
@@ -590,15 +650,28 @@
         </div>
 
         <div class="vr-qa-panel" id="vr-qa-panel" hidden>
+          <div class="qa-character-stage" id="vr-qa-stage">
+            <video
+              id="vr-qa-video"
+              src="./assets/cinematic/vinod_portrait_loop.mp4"
+              poster="./assets/flow-host/vinod_real_studio.jpg"
+              autoplay
+              muted
+              loop
+              playsinline
+            ></video>
+            <div class="qa-wave-bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+          </div>
           <div class="vr-qa-chips" id="vr-qa-chips"></div>
           <form class="vr-qa-form" id="vr-qa-form">
             <input
               type="text"
               id="vr-qa-input"
-              placeholder="Ask about STGI A11y, AI builds, CAD/VR, education..."
+              placeholder="Ask or speak about UX, AI builds, CAD, VR..."
               aria-label="Ask Vinod's virtual assistant a question"
               autocomplete="off"
             />
+            <button type="button" class="vr-tour-btn qa-mic-btn" id="vr-qa-mic-btn" title="Speak your question aloud" aria-label="Speak your question aloud">🎤</button>
             <button type="submit" class="vr-tour-btn primary">Ask</button>
           </form>
         </div>
@@ -656,6 +729,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=20261227b"></script>
+  <script type="module" src="./js/app.js?v=20261227c"></script>
 </body>
 </html>

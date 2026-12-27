@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/OrbitControls.js';
-import { createDottedCharacterBot } from './dottedPortrait.js?v=20261227b';
-import { createCosmicBackdrop } from './cosmicBackdrop.js?v=20261227b';
+import { createDottedCharacterBot } from './dottedPortrait.js?v=20261227c';
+import { createCosmicBackdrop } from './cosmicBackdrop.js?v=20261227c';
 
 const CHAPTER_CAMERA = {
   systems: { pos: [0.25, 1.35, 9.2], target: [-0.7, 0.05, 0] },
@@ -89,9 +89,9 @@ const PARTICLE_FRAGMENT_SHADER = `
     if (dist > 0.5) discard;
 
     float core = smoothstep(0.46, 0.08, dist);
-    float halo = pow(core, 2.15);
+    float halo = pow(core, 2.25);
     vec3 highlightCol = mix(vColor, vec3(0.22, 0.74, 0.97), clamp(vHoverGlow * 0.85, 0.0, 0.85));
-    gl_FragColor = vec4(highlightCol, halo * min(1.0, vAlpha + vHoverGlow * 0.42));
+    gl_FragColor = vec4(highlightCol, halo * min(0.32, vAlpha * 0.34 + vHoverGlow * 0.28));
   }
 `;
 
@@ -241,40 +241,10 @@ export class PortfolioStage {
     this.points = new THREE.Points(this.geometry, this.material);
     this.scene.add(this.points);
 
-    this.haloRing = new THREE.Mesh(
-      new THREE.TorusGeometry(3.45, 0.009, 12, 128),
-      new THREE.MeshBasicMaterial({ color: '#38BDF8', transparent: true, opacity: 0.24 })
-    );
-    this.haloRing.rotation.x = Math.PI * 0.42;
-    this.scene.add(this.haloRing);
-
-    // Realistic Unified 3D Digital Avatar anchored in the right-side spatial background
-    this.heroAvatar = createDottedCharacterBot('./assets/flow-host/vinod_real_studio.jpg', {
-      gridW: 132,
-      gridH: 156,
-      scale: 2.15,
-      showPedestal: false
-    });
-    this.heroAvatar.group.position.set(2.35, 0.12, 0.65);
-    this.scene.add(this.heroAvatar.group);
-    this.avatarCamForward = new THREE.Vector3();
-    this.avatarCamRight = new THREE.Vector3();
-    this.avatarTargetPos = new THREE.Vector3();
-    this.avatarPointerLocal = new THREE.Vector3();
-    // Diagonal Milky Way Spiral Galaxy & Animated Space Shuttles in upper cosmic sky
-    this.cosmic = createCosmicBackdrop(this.scene, {
-      starCount: 2400,
-      galaxyRadius: 17,
-      galaxyCenter: [2.8, 4.8, -14],
-      galaxyTilt: [0.55, 0.25, -0.38],
-      shuttleConfigs: [
-        { rx: 11.5, rz: 7.5, yBase: 3.1, yAmp: 0.9, speed: 0.24, phase: 0.4, scale: 0.48, accent: '#38BDF8' },
-        { rx: 14.5, rz: 9.0, yBase: 4.4, yAmp: 1.1, speed: -0.18, phase: 3.2, scale: 0.56, accent: '#F59E0B' }
-      ],
-      orbitScale: 0.44,
-      reducedMotion: this.reducedMotion
-    });
-    this.cosmic.root.visible = this.theme !== 'light';
+    // Keep Homepage Hero clean & uncluttered — cosmic observatory & live hologram live in the 3D VR Room
+    this.haloRing = null;
+    this.heroAvatar = null;
+    this.cosmic = null;
   }
 
   buildTargets() {

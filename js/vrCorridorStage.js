@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { createDottedCharacterBot } from './dottedPortrait.js?v=20261227b';
-import { createCosmicBackdrop } from './cosmicBackdrop.js?v=20261227b';
+import { createDottedCharacterBot } from './dottedPortrait.js?v=20261227c';
+import { createCosmicBackdrop } from './cosmicBackdrop.js?v=20261227c';
 
 const HOLO_VIDEO_VERT = `
   varying vec2 vUv;
@@ -38,7 +38,7 @@ const HOLO_VIDEO_FRAG = `
   }
 `;
 
-function createHologramVideoPresenter({ welcomeSrc, presentSrc }) {
+function createHologramVideoPresenter({ welcomeSrc, presentSrc, walkSrc, celebrateSrc }) {
   const group = new THREE.Group();
 
   const makeVid = (src) => {
@@ -48,8 +48,7 @@ function createHologramVideoPresenter({ welcomeSrc, presentSrc }) {
     v.muted = true;
     v.loop = true;
     v.playsInline = true;
-    v.preload = 'auto';
-    v.play().catch(() => {});
+    v.preload = 'metadata';
     const tex = new THREE.VideoTexture(v);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.minFilter = THREE.LinearFilter;
@@ -59,9 +58,12 @@ function createHologramVideoPresenter({ welcomeSrc, presentSrc }) {
 
   const clips = {
     welcome: makeVid(welcomeSrc),
-    present: makeVid(presentSrc)
+    present: makeVid(presentSrc),
+    walk: makeVid(walkSrc || welcomeSrc),
+    celebrate: makeVid(celebrateSrc || welcomeSrc)
   };
   let activeKey = 'welcome';
+  clips.welcome.video.play().catch(() => {});
 
   const material = new THREE.ShaderMaterial({
     vertexShader: HOLO_VIDEO_VERT,
@@ -117,8 +119,16 @@ function createHologramVideoPresenter({ welcomeSrc, presentSrc }) {
   group.add(hitProxy);
 
   const setGesture = (mood = 'welcome') => {
-    const nextKey = mood === 'pointLeft' || mood === 'pointRight' || mood === 'walk' ? 'present' : 'welcome';
+    const nextKey =
+      mood === 'walk'
+        ? 'walk'
+        : mood === 'celebrate'
+        ? 'celebrate'
+        : mood === 'pointLeft' || mood === 'pointRight'
+        ? 'present'
+        : 'welcome';
     if (nextKey !== activeKey) {
+      clips[activeKey]?.video.pause();
       activeKey = nextKey;
       material.uniforms.uMap.value = clips[activeKey].tex;
     }
@@ -180,7 +190,7 @@ export const TOUR_STOPS = [
     tone: 'warm',
     chime: 528,
     title: '0% · Corner 00 · Design & Tech Generalist Center Stage',
-    speech: 'Hi, I’m Vinod N Nagabhushana, a multidisciplinary tech professional and design generalist. I began in mechanical engineering and ergonomics, expanded into enterprise UX design, video creation, and YouTube, and today unite those disciplines with continuous AI learning inside this 12-corner 360° studio.'
+    speech: 'Hi, I’m Vinod, a multidisciplinary tech professional and design generalist. I began in mechanical engineering and ergonomics, expanded into enterprise UX design, video creation, and YouTube, and today unite those disciplines with continuous AI learning inside this 12-corner 360° studio.'
   },
   {
     id: 'tour-ai-learning',
@@ -592,6 +602,10 @@ export class VRCorridorStage {
     this.hoveredEntry = null;
     this.activeRoomId = 'atrium';
     this.assistantBot = null;
+    this.botTargetPos = new THREE.Vector3(0, 1.24, 0);
+    this.botArriveGesture = 'welcome';
+    this.botIsWalking = false;
+    this.exhibitVideos = [];
     this.pointerReticle = null;
     this.navArrow = null;
     this.cosmic = null;
@@ -1013,7 +1027,9 @@ export class VRCorridorStage {
 
     this.assistantBot = createHologramVideoPresenter({
       welcomeSrc: './assets/cinematic/vinod_vr_welcome_loop.mp4',
-      presentSrc: './assets/cinematic/vinod_vr_presenter_loop.mp4'
+      presentSrc: './assets/cinematic/vinod_vr_presenter_loop.mp4',
+      walkSrc: './assets/cinematic/vinod_vr_walk_loop.mp4',
+      celebrateSrc: './assets/cinematic/vinod_vr_celebrate_loop.mp4'
     });
     this.assistantBot.group.position.set(0, 1.24, 0);
     this.assistantBot.hitProxy.userData = {
@@ -1504,7 +1520,7 @@ export class VRCorridorStage {
     }
   }
 
-  addExhibitFrame({ roomId, sectorIdx, radius = 15.6, y = 2.25, width = 3.1, height = 1.9, texPath, plaque, action, accent = '#38BDF8', label }) {
+  addExhibitFrame({ roomId, sectorIdx, radius = 15.6, y = 2.25, width = 3.1, height = 1.9, texPath, videoSrc, plaque, action, accent = '#38BDF8', label }) {
     const pos = sectorCoords(sectorIdx, radius);
     const rotY = pos.outwardYaw;
 
@@ -1524,7 +1540,22 @@ export class VRCorridorStage {
     group.add(rimMesh);
 
     let mat;
-    if (texPath) {
+    if (videoSrc) {
+      const vid = document.createElement('video');
+      vid.src = videoSrc;
+      vid.crossOrigin = 'anonymous';
+      vid.muted = true;
+      vid.loop = true;
+      vid.playsInline = true;
+      vid.preload = 'metadata';
+      vid.play().catch(() => {});
+      const vTex = new THREE.VideoTexture(vid);
+      vTex.colorSpace = THREE.SRGBColorSpace;
+      vTex.minFilter = THREE.LinearFilter;
+      vTex.magFilter = THREE.LinearFilter;
+      mat = new THREE.MeshBasicMaterial({ map: vTex });
+      this.exhibitVideos.push({ video: vid, tex: vTex });
+    } else if (texPath) {
       const tex = this.textureLoader.load(texPath);
       tex.colorSpace = THREE.SRGBColorSpace;
       mat = new THREE.MeshBasicMaterial({ map: tex });
@@ -1557,7 +1588,7 @@ export class VRCorridorStage {
     this.interactiveMeshes.push(screenMesh);
     group.add(screenMesh);
 
-    if (texPath && plaque?.title) {
+    if ((texPath || videoSrc) && plaque?.title) {
       const stripW = width * 0.98;
       const stripH = stripW / 3.2;
       const labelTex = makeCaptionStripTexture({
@@ -1599,6 +1630,9 @@ export class VRCorridorStage {
     this.addExhibitFrame({
       roomId: 'atrium',
       sectorIdx: 1,
+      videoSrc: './assets/cinematic/vr_ai_pipeline_screen.mp4',
+      width: 2.95,
+      height: 1.66,
       plaque: {
         eyebrow: 'ROAD 01 · TECH ENTHUSIAST & AI',
         title: 'AI Learning & Agentic Workflows',
@@ -1613,7 +1647,7 @@ export class VRCorridorStage {
     this.addExhibitFrame({
       roomId: 'spatial',
       sectorIdx: 2,
-      texPath: './assets/pipeline/yt_pipeline.jpg',
+      videoSrc: './assets/cinematic/media_sound_lab.mp4',
       width: 2.95,
       height: 1.66,
       plaque: {
@@ -1630,6 +1664,9 @@ export class VRCorridorStage {
     this.addExhibitFrame({
       roomId: 'enterprise',
       sectorIdx: 3,
+      videoSrc: './assets/cinematic/vinod_ux_studio.mp4',
+      width: 2.95,
+      height: 1.66,
       plaque: {
         eyebrow: 'ROAD 03 · STGI SENIOR UX',
         title: 'Accessibility & Inclusive UX',
@@ -1658,6 +1695,9 @@ export class VRCorridorStage {
     this.addExhibitFrame({
       roomId: 'enterprise',
       sectorIdx: 5,
+      videoSrc: './assets/cinematic/vr_fintech_analytics_screen.mp4',
+      width: 2.95,
+      height: 1.66,
       plaque: {
         eyebrow: 'ROAD 05 · ADP & TEMENOS',
         title: 'Payroll Compliance & Banking 360',
@@ -1672,7 +1712,7 @@ export class VRCorridorStage {
     this.addExhibitFrame({
       roomId: 'pipeline',
       sectorIdx: 6,
-      texPath: './assets/pipeline/calm_companion.jpg',
+      videoSrc: './assets/cinematic/hero_studio_loop.mp4',
       width: 2.95,
       height: 1.66,
       plaque: {
@@ -1706,7 +1746,7 @@ export class VRCorridorStage {
     this.addExhibitFrame({
       roomId: 'spatial',
       sectorIdx: 8,
-      texPath: './assets/images/kpit_rath_bus.jpg',
+      videoSrc: './assets/cinematic/grabcad_bus_cad.mp4',
       width: 2.95,
       height: 1.66,
       plaque: {
@@ -1723,7 +1763,7 @@ export class VRCorridorStage {
     this.addExhibitFrame({
       roomId: 'aboutme',
       sectorIdx: 9,
-      texPath: './assets/images/vinod_portrait.jpg',
+      texPath: './assets/flow-host/vinod_real_studio.jpg',
       width: 2.35,
       height: 2.35,
       plaque: {
@@ -1856,7 +1896,22 @@ export class VRCorridorStage {
     this.targetYaw = stop.yaw;
     this.targetPitch = -0.02;
     this.isAutoGliding = true;
-    this.assistantBot?.setGesture(stop.gesture || 'welcome', 1.0);
+
+    // Walk Vinod naturally beside each corner board (offset cleanly to the right so he NEVER blocks the exhibit!)
+    if (index === 0) {
+      this.botTargetPos.set(0, 1.24, 0);
+    } else {
+      const sidePos = sectorCoords((stop.sectorIdx ?? index) + 0.3, 12.1);
+      this.botTargetPos.set(sidePos.x, 1.24, sidePos.z);
+    }
+    this.botArriveGesture = stop.gesture || 'pointLeft';
+    if (this.assistantBot && this.assistantBot.group.position.distanceTo(this.botTargetPos) > 0.65) {
+      this.botIsWalking = true;
+      this.assistantBot.setGesture('walk', 1.0);
+    } else {
+      this.botIsWalking = false;
+      this.assistantBot?.setGesture(this.botArriveGesture, 1.0);
+    }
     this.emitRoomChange(stop.roomId, true);
     this.callbacks.onTourStateChange?.({ active: this.tourActive, index, stop });
   }
@@ -2221,6 +2276,15 @@ export class VRCorridorStage {
     }
 
     if (this.assistantBot) {
+      if (this.botTargetPos) {
+        const distToStop = this.assistantBot.group.position.distanceTo(this.botTargetPos);
+        if (distToStop > 0.12) {
+          this.assistantBot.group.position.lerp(this.botTargetPos, this.reducedMotion ? 1 : 0.048);
+        } else if (this.botIsWalking) {
+          this.botIsWalking = false;
+          this.assistantBot.setGesture(this.botArriveGesture || 'pointLeft', 1.0);
+        }
+      }
       const lookAtAngle = Math.atan2(
         this.camPos.x - this.assistantBot.group.position.x,
         this.camPos.z - this.assistantBot.group.position.z
@@ -2248,6 +2312,11 @@ export class VRCorridorStage {
   dispose() {
     this.disposed = true;
     this.assistantBot?.dispose?.();
+    this.exhibitVideos?.forEach(({ video, tex }) => {
+      video.pause();
+      video.src = '';
+      tex.dispose();
+    });
     this.cosmic?.dispose();
     window.removeEventListener('resize', this.onResize);
     window.removeEventListener('keydown', this.onKeyDown);
