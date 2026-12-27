@@ -23,13 +23,18 @@ export class FlowHostGuide {
     this.root.innerHTML = `
       <div class="flow-whisper-pill" id="flow-host-card">
         <div class="flow-avatar-mini">
-          <img
-            id="flow-host-img"
-            src="./assets/flow-host/host_act1.jpg"
-            alt="Google Flow guide portrait"
-            width="36"
-            height="36"
-          />
+          <video
+            id="flow-host-video"
+            src="./assets/cinematic/vinod_portrait_loop.mp4"
+            poster="./assets/flow-host/vinod_real_studio.jpg"
+            autoplay
+            muted
+            loop
+            playsinline
+            width="40"
+            height="40"
+            aria-label="Vinod live Google Flow studio portrait"
+          ></video>
         </div>
         <div class="flow-whisper-copy" id="flow-host-body">
           <span class="flow-whisper-tag" id="flow-host-act-tag">ACT I · SIGNAL &amp; SHIELD</span>
@@ -76,6 +81,11 @@ export class FlowHostGuide {
   setReducedMotion(reduced) {
     this.reducedMotion = Boolean(reduced);
     this.root.classList.toggle('reduced-motion', this.reducedMotion);
+    const vid = this.root.querySelector('#flow-host-video');
+    if (vid) {
+      if (this.reducedMotion) vid.pause();
+      else vid.play().catch(() => {});
+    }
   }
 
   setChapter(chapterId) {

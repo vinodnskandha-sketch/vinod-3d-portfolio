@@ -1,6 +1,155 @@
 import * as THREE from 'three';
-import { createDottedCharacterBot } from './dottedPortrait.js?v=20261226v';
-import { createCosmicBackdrop } from './cosmicBackdrop.js?v=20261226v';
+import { createDottedCharacterBot } from './dottedPortrait.js?v=20261227a';
+import { createCosmicBackdrop } from './cosmicBackdrop.js?v=20261227a';
+
+const HOLO_VIDEO_VERT = `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const HOLO_VIDEO_FRAG = `
+  uniform sampler2D uMap;
+  uniform float uTime;
+  uniform float uSpeech;
+  varying vec2 vUv;
+
+  void main() {
+    vec4 tex = texture2D(uMap, vUv);
+    vec3 col = tex.rgb;
+    float luma = dot(col, vec3(0.299, 0.587, 0.114));
+
+    // Cleanly key out pure-black Flow backdrop while keeping rich skin/jacket tones
+    float keyAlpha = smoothstep(0.032, 0.135, luma);
+
+    // Soft feathered border so zero rectangular video edges appear in 3D space
+    float edgeX = smoothstep(0.02, 0.22, vUv.x) * smoothstep(0.98, 0.78, vUv.x);
+    float edgeY = smoothstep(0.0, 0.18, vUv.y) * smoothstep(1.0, 0.90, vUv.y);
+    float alpha = keyAlpha * edgeX * edgeY;
+    if (alpha < 0.02) discard;
+
+    // Subtle cinematic holographic scanline & speech-reactive cyan rim
+    float scan = 0.96 + 0.04 * sin(vUv.y * 190.0 - uTime * 3.8);
+    float rim = (1.0 - edgeX) * 0.45 + smoothstep(0.18, 0.0, vUv.y) * 0.35;
+    vec3 holoTint = vec3(0.22, 0.74, 0.97) * (rim * (0.28 + uSpeech * 0.42));
+    gl_FragColor = vec4(col * scan + holoTint, alpha * 0.96);
+  }
+`;
+
+function createHologramVideoPresenter({ welcomeSrc, presentSrc }) {
+  const group = new THREE.Group();
+
+  const makeVid = (src) => {
+    const v = document.createElement('video');
+    v.src = src;
+    v.crossOrigin = 'anonymous';
+    v.muted = true;
+    v.loop = true;
+    v.playsInline = true;
+    v.preload = 'auto';
+    v.play().catch(() => {});
+    const tex = new THREE.VideoTexture(v);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    return { video: v, tex };
+  };
+
+  const clips = {
+    welcome: makeVid(welcomeSrc),
+    present: makeVid(presentSrc)
+  };
+  let activeKey = 'welcome';
+
+  const material = new THREE.ShaderMaterial({
+    vertexShader: HOLO_VIDEO_VERT,
+    fragmentShader: HOLO_VIDEO_FRAG,
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    uniforms: {
+      uMap: { value: clips.welcome.tex },
+      uTime: { value: 0 },
+      uSpeech: { value: 0 },
+      uPointerLocal: { value: new THREE.Vector3() },
+      uPointerActive: { value: 0 }
+    }
+  });
+
+  const screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.75, 1.55), material);
+  screenMesh.position.y = 0.08;
+  group.add(screenMesh);
+
+  // Glowing Holographic Emitter Ring & Projection Cone on Center Stage
+  const ringMat = new THREE.MeshBasicMaterial({
+    color: '#38BDF8',
+    transparent: true,
+    opacity: 0.78,
+    side: THREE.DoubleSide
+  });
+  const emitterRing = new THREE.Mesh(new THREE.RingGeometry(0.68, 0.8, 48), ringMat);
+  emitterRing.rotation.x = -Math.PI / 2;
+  emitterRing.position.y = -0.78;
+  group.add(emitterRing);
+
+  const coneMesh = new THREE.Mesh(
+    new THREE.ConeGeometry(0.82, 0.88, 32, 1, true),
+    new THREE.MeshBasicMaterial({
+      color: '#38BDF8',
+      transparent: true,
+      opacity: 0.1,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    })
+  );
+  coneMesh.position.y = -0.34;
+  coneMesh.rotation.x = Math.PI;
+  group.add(coneMesh);
+
+  const hitProxy = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.75, 1.65),
+    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide })
+  );
+  hitProxy.position.y = 0.05;
+  group.add(hitProxy);
+
+  const setGesture = (mood = 'welcome') => {
+    const nextKey = mood === 'pointLeft' || mood === 'pointRight' || mood === 'walk' ? 'present' : 'welcome';
+    if (nextKey !== activeKey) {
+      activeKey = nextKey;
+      material.uniforms.uMap.value = clips[activeKey].tex;
+    }
+    clips[activeKey].video.play().catch(() => {});
+  };
+
+  let speechSmooth = 0;
+  const setMouthLevel = (lvl = 0) => {
+    speechSmooth += (lvl - speechSmooth) * 0.25;
+    material.uniforms.uSpeech.value = speechSmooth;
+    const s = 1 + speechSmooth * 0.16;
+    emitterRing.scale.set(s, s, 1);
+    ringMat.opacity = 0.58 + speechSmooth * 0.4;
+  };
+
+  const update = (t) => {
+    material.uniforms.uTime.value = t;
+    screenMesh.position.y = 0.08 + Math.sin(t * 1.6) * 0.025;
+  };
+
+  const dispose = () => {
+    Object.values(clips).forEach(({ video, tex }) => {
+      video.pause();
+      video.src = '';
+      tex.dispose();
+    });
+    material.dispose();
+  };
+
+  return { group, hitProxy, material, setGesture, setMouthLevel, update, dispose };
+}
 
 const DODECAGON_CORNERS = 12;
 const CORNER_ANGLE = (Math.PI * 2) / DODECAGON_CORNERS;
@@ -754,15 +903,13 @@ export class VRCorridorStage {
     stageDeck.position.set(0, 0.22, 0);
     this.scene.add(stageDeck);
 
-    this.assistantBot = createDottedCharacterBot('./assets/flow-host/vinod_real_studio.jpg', {
-      gridW: 148,
-      gridH: 176,
-      scale: 1.28,
-      showPedestal: true
+    this.assistantBot = createHologramVideoPresenter({
+      welcomeSrc: './assets/cinematic/vinod_vr_welcome_loop.mp4',
+      presentSrc: './assets/cinematic/vinod_vr_presenter_loop.mp4'
     });
-    this.assistantBot.group.position.set(0, 1.3, 0);
+    this.assistantBot.group.position.set(0, 1.24, 0);
     this.assistantBot.hitProxy.userData = {
-      label: 'Center Stage Guide · Click to hear Generalist overview & ask questions',
+      label: 'Vinod · Live Google Flow Hologram Guide (Click to switch gesture & ask questions)',
       onToggleSculpture: () => {
         const moods = ['welcome', 'pointRight', 'celebrate', 'pointLeft'];
         const pick = moods[Math.floor(Math.random() * moods.length)];
@@ -1944,6 +2091,7 @@ export class VRCorridorStage {
 
   dispose() {
     this.disposed = true;
+    this.assistantBot?.dispose?.();
     this.cosmic?.dispose();
     window.removeEventListener('resize', this.onResize);
     window.removeEventListener('keydown', this.onKeyDown);

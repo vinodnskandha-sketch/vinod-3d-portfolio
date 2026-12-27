@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/OrbitControls.js';
-import { createDottedCharacterBot } from './dottedPortrait.js?v=20261226v';
-import { createCosmicBackdrop } from './cosmicBackdrop.js?v=20261226v';
+import { createDottedCharacterBot } from './dottedPortrait.js?v=20261227a';
+import { createCosmicBackdrop } from './cosmicBackdrop.js?v=20261227a';
 
 const CHAPTER_CAMERA = {
   systems: { pos: [0.25, 1.35, 9.2], target: [-0.7, 0.05, 0] },
