@@ -411,8 +411,8 @@ export class VRAssistantBot {
         : clipId;
     const spokenText = this.getLocalizedCaption(clipId, text);
 
-    if (resolvedClipId && typeof Audio !== 'undefined' && (this.language === 'en' || AUDIO_TRANSLATED_CLIPS.has(clipId))) {
-      const audio = new Audio(`./assets/audio/${resolvedClipId}.mp3?v=20261227d`);
+    if (resolvedClipId && typeof Audio !== 'undefined') {
+      const audio = new Audio(`./assets/audio/${resolvedClipId}.mp3?v=20261227e`);
       audio.crossOrigin = 'anonymous';
       audio.preload = 'auto';
       this.currentAudio = audio;
@@ -524,11 +524,18 @@ export class VRAssistantBot {
           utter.lang = this.selectedVoice.lang || 'en-IN';
           this.activeEngine = 'Prabhat · Male';
         } else {
-          // Avoid jarring OS female fallback voices; finish cleanly with active visual captions
-          this.isSpeaking = false;
-          this.activeUtterance = null;
+          // Avoid jarring OS female fallback voices; pulse live visual speaking wave cleanly while user reads caption
+          this.isSpeaking = true;
+          this.activeEngine = 'Caption · Live';
           this.emitState();
-          onDone?.();
+          const readMs = Math.min(4800, Math.max(2200, phrase.length * 36));
+          this.clauseTimer = setTimeout(() => {
+            if (sessionId !== this.speechSessionId) return;
+            this.isSpeaking = false;
+            this.activeUtterance = null;
+            this.emitState();
+            onDone?.();
+          }, readMs);
           return;
         }
 
@@ -631,35 +638,46 @@ export class VRAssistantBot {
 
   answer(query) {
     const q = String(query || '').trim().toLowerCase();
-    const extCount = (this.pipeline.extensions || []).length;
-    const appCount = (this.pipeline.apps || []).length;
+    const extCount = (this.pipeline.extensions || []).length || 2;
+    const appCount = (this.pipeline.apps || []).length || 5;
 
-    if (!q || q.includes('about') || q.includes('who') || q.includes('summary') || q.includes('hire') || q.includes('farm') || q.includes('generalist')) {
+    if (!q || /^(hi|hello|hey|namaste|vanakkam|namaskara)\b/.test(q) || q.includes('about') || q.includes('who') || q.includes('intro') || q.includes('summary') || q.includes('generalist') || q.includes('farm')) {
       return {
         roomId: 'aboutme',
-        gesture: 'celebrate',
+        gesture: 'welcome',
         tone: 'warm',
         clipId: 'qa-summary',
         reply:
-          'Hi, I’m Vinod — a multidisciplinary designer and tech generalist combining 8+ years in UX and WCAG Accessibility with AI learning, video creation/YouTube, mechanical CAD, ergonomics, and managing a farm.'
+          'Hi, I’m Vinod — a multidisciplinary designer and tech generalist combining 8+ years in UX and WCAG Accessibility with AI learning, video creation, YouTube, mechanical CAD, ergonomics, and managing a farm.'
       };
     }
 
-    if (q.includes('a11y') || q.includes('stgi') || q.includes('wcag') || q.includes('508') || q.includes('usda') || q.includes('access')) {
+    if (q.includes('grow') || q.includes('skill') || q.includes('tool') || q.includes('stack') || q.includes('trend') || q.includes('pentagon') || q.includes('ai ') || q === 'ai' || q.includes('workflow') || q.includes('agent') || q.includes('figma')) {
+      return {
+        roomId: 'atrium',
+        gesture: 'present',
+        tone: 'curious',
+        clipId: 'tour-ai-learning',
+        reply:
+          'I grow with AI every day across five pillars: shipping AI-integrated coded fixes and Figma Make workflows in UX, building local-first Chrome extensions and agentic apps, automating YouTube and Suno AI media pipelines, and prototyping 3D/VR shaders.'
+      };
+    }
+
+    if (q.includes('a11y') || q.includes('stgi') || q.includes('wcag') || q.includes('508') || q.includes('usda') || q.includes('access') || q.includes('federal') || q.includes('voiceover') || q.includes('ux')) {
       return {
         roomId: 'enterprise',
-        gesture: 'pointLeft',
+        gesture: 'present',
         tone: 'proud',
         clipId: 'qa-a11y',
         reply:
-          'At STGI, I lead release-scale accessibility—WCAG 2.1 AA, Section 508, and VoiceOver in Chrome across all federal programs, USDA, Perkins & ProsperUS Borrower—plus 100+ AI-assisted enablement assets paired with Peak Design System.'
+          'At STGI, I lead release-scale accessibility—WCAG 2.1 AA, Section 508, and VoiceOver in Chrome across all federal programs, USDA, Perkins, and ProsperUS Borrower—plus AI-integrated coded fixes and Peak Design System automation.'
       };
     }
 
-    if (q.includes('adp') || q.includes('temenos') || q.includes('kony') || q.includes('bank') || q.includes('tax')) {
+    if (q.includes('adp') || q.includes('temenos') || q.includes('kony') || q.includes('bank') || q.includes('tax') || q.includes('fintech') || q.includes('experience') || q.includes('work')) {
       return {
         roomId: 'enterprise',
-        gesture: 'pointRight',
+        gesture: 'cad',
         tone: 'calm',
         clipId: 'qa-adp',
         reply:
@@ -667,10 +685,10 @@ export class VRAssistantBot {
       };
     }
 
-    if (q.includes('app') || q.includes('build') || q.includes('extension') || q.includes('pqc') || q.includes('unplug') || q.includes('zerodha') || q.includes('veilguard')) {
+    if (q.includes('app') || q.includes('build') || q.includes('extension') || q.includes('project') || q.includes('pqc') || q.includes('leanprompt') || q.includes('unplug') || q.includes('zerodha') || q.includes('veilguard') || q.includes('ipad') || q.includes('zip') || q.includes('chrome')) {
       return {
         roomId: 'pipeline',
-        gesture: 'walk',
+        gesture: 'present',
         tone: 'curious',
         clipId: 'qa-builds',
         reply:
@@ -678,10 +696,10 @@ export class VRAssistantBot {
       };
     }
 
-    if (q.includes('video') || q.includes('youtube') || q.includes('suno') || q.includes('chemistry') || q.includes('audio') || q.includes('clueso')) {
+    if (q.includes('video') || q.includes('youtube') || q.includes('suno') || q.includes('chemistry') || q.includes('audio') || q.includes('clueso') || q.includes('creator') || q.includes('edit')) {
       return {
         roomId: 'spatial',
-        gesture: 'pointLeft',
+        gesture: 'creative',
         tone: 'warm',
         clipId: 'qa-video',
         reply:
@@ -689,10 +707,10 @@ export class VRAssistantBot {
       };
     }
 
-    if (q.includes('cad') || q.includes('vr') || q.includes('unity') || q.includes('kpit') || q.includes('grabcad') || q.includes('edu') || q.includes('degree')) {
+    if (q.includes('cad') || q.includes('vr') || q.includes('unity') || q.includes('kpit') || q.includes('grabcad') || q.includes('edu') || q.includes('degree') || q.includes('ergonom') || q.includes('mechan') || q.includes('3d')) {
       return {
         roomId: 'spatial',
-        gesture: 'pointRight',
+        gesture: 'cad',
         tone: 'proud',
         clipId: 'qa-cad',
         reply:
@@ -700,24 +718,24 @@ export class VRAssistantBot {
       };
     }
 
-    if (q.includes('contact') || q.includes('email') || q.includes('resume') || q.includes('linkedin') || q.includes('reach')) {
+    if (q.includes('contact') || q.includes('email') || q.includes('resume') || q.includes('linkedin') || q.includes('reach') || q.includes('hire') || q.includes('job') || q.includes('available')) {
       return {
         roomId: 'atrium',
-        gesture: 'welcome',
+        gesture: 'celebrate',
         tone: 'warm',
         clipId: 'qa-contact',
         reply:
-          'You can connect directly via LinkedIn Messenger (/in/vinodnskandha), email vinodnskandha@gmail.com, or open his Resume PDF right from the top navigation bar.'
+          'You can connect with me directly via LinkedIn (/in/vinodnskandha), email vinodnskandha@gmail.com, or open my Resume PDF right from the top navigation bar.'
       };
     }
 
     return {
-      roomId: null,
-      gesture: 'welcome',
+      roomId: 'atrium',
+      gesture: 'present',
       tone: 'warm',
-      clipId: null,
+      clipId: 'qa-summary',
       reply:
-        'Vinod bridges 8+ years of Enterprise UX & WCAG AA leadership (STGI, ADP, Temenos) with local-first AI tools, Python media pipelines, and 3D CAD/VR prototyping. Pick any room chip or try “STGI & Accessibility”!'
+        'Hi, I’m Vinod — I bridge 8+ years of Enterprise UX & WCAG AA leadership (STGI, ADP, Temenos) with daily AI workflows, local-first apps, YouTube media systems, and 3D CAD/VR prototyping. Tap any topic chip or ask about my Grow with AI skills!'
     };
   }
 }

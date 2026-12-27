@@ -20,7 +20,7 @@
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles/main.css?v=20261227d" />
+  <link rel="stylesheet" href="./styles/main.css?v=20261227e" />
   <script type="importmap">
     {
       "imports": {
@@ -45,33 +45,23 @@
       </a>
 
       <nav class="main-nav" aria-label="Primary Navigation">
-        <a href="#chapters" class="nav-link">Journey</a>
-        <a href="#works" class="nav-link">Selected Work</a>
-        <a href="#studio-layers" class="nav-link">Inner Labs</a>
+        <a href="#cinema-reel" class="nav-link">Reel</a>
+        <a href="#grow-with-ai" class="nav-link">Grow with AI</a>
+        <a href="#works" class="nav-link">Work</a>
+        <a href="#studio-layers" class="nav-link">Labs</a>
         <a href="#contact" class="nav-link">Contact</a>
       </nav>
 
       <div class="header-actions">
-        <div class="resume-pill-group" role="group" aria-label="Resume PDF actions">
-          <a
-            href="./assets/Vinod_N_Resume.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="resume-link-btn"
-            id="open-resume-btn"
-          >
-            Resume PDF ↗
-          </a>
-          <button
-            type="button"
-            class="resume-copy-btn"
-            id="copy-resume-btn"
-            title="Copy Resume PDF URL"
-            aria-label="Copy Resume PDF link"
-          >
-            Copy Link
-          </button>
-        </div>
+        <a
+          href="./assets/Vinod_N_Resume.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-ghost btn-sm"
+          id="open-resume-btn"
+        >
+          Resume ↗
+        </a>
 
         <button
           type="button"
@@ -82,7 +72,7 @@
           title="Toggle Light / Dark theme"
         >
           <span id="theme-icon" aria-hidden="true">☀️</span>
-          <span id="theme-label">Light</span>
+          <span id="theme-label" class="sr-only">Light</span>
         </button>
 
         <a
@@ -110,7 +100,8 @@
     <div class="nav-copy-toast" id="nav-copy-toast" role="status" aria-live="polite" hidden></div>
 
     <div class="mobile-drawer" id="mobile-drawer" hidden>
-      <a href="#chapters">Journey</a>
+      <a href="#cinema-reel">Reel</a>
+      <a href="#grow-with-ai">Grow with AI</a>
       <a href="#works">Selected Work</a>
       <a href="#studio-layers">Inner Labs &amp; CAD</a>
       <a href="#contact">Contact</a>
@@ -277,6 +268,50 @@
               <p>KPIT Electric Bus · 41 GrabCAD Models · Unity VR</p>
             </div>
           </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01C · GROW WITH AI — REAL-TIME PENTAGON SKILL EVOLUTION -->
+    <section class="section grow-ai-section" id="grow-with-ai" aria-labelledby="grow-ai-heading">
+      <div class="container">
+        <div class="section-header grow-ai-header">
+          <div>
+            <span class="section-eyebrow">PERSONAL BRAND · DAILY AI LEVERAGE</span>
+            <h2 id="grow-ai-heading" class="section-title">
+              Grow with AI. <span class="gradient-text">Real-Time Skill Evolution</span>.
+            </h2>
+            <p class="section-lead">
+              How I compound five multidisciplinary pillars day-to-day using frontier AI models, agentic workflows, and local-first automation.
+            </p>
+          </div>
+          <div class="ai-era-toggle" id="ai-era-toggle" role="group" aria-label="Select AI evolution stage">
+            <button type="button" class="ai-era-btn" data-era="baseline">Core Baseline</button>
+            <button type="button" class="ai-era-btn" data-era="assisted">2025 AI-Assisted</button>
+            <button type="button" class="ai-era-btn active" data-era="agentic">2026 Live AI</button>
+          </div>
+        </div>
+
+        <div class="grow-ai-grid">
+          <div class="ai-radar-card">
+            <div class="ai-radar-top">
+              <span class="ai-live-pill"><span class="pulse-dot" aria-hidden="true"></span> LIVE PENTAGON TELEMETRY</span>
+              <strong class="ai-radar-avg" id="ai-radar-avg">95.4% AI-Compounded</strong>
+            </div>
+            <svg
+              id="ai-pentagon-svg"
+              class="ai-pentagon-svg"
+              viewBox="0 0 480 390"
+              role="img"
+              aria-label="Interactive pentagon radar graph showing Vinod's skill improvement across UX, AI Engineering, Video, 3D CAD, and Ergonomics"
+            ></svg>
+            <div class="ai-radar-legend">
+              <span><i class="legend-dot base"></i> Core Craft Baseline</span>
+              <span><i class="legend-dot live"></i> AI-Accelerated Active</span>
+            </div>
+          </div>
+
+          <div class="ai-pillars-col" id="ai-pillars-list" aria-label="Daily AI Leverage Pillars"></div>
         </div>
       </div>
     </section>
@@ -542,7 +577,7 @@
       aria-expanded="false"
       aria-controls="web-chatbot-panel"
     >
-      <video src="./assets/cinematic/vinod_portrait_loop.mp4" poster="./assets/flow-host/vinod_real_studio.jpg" autoplay muted loop playsinline aria-hidden="true"></video>
+      <video src="./assets/cinematic/vinod_chat_steady.mp4" poster="./assets/flow-host/vinod_real_studio.jpg" autoplay muted loop playsinline aria-hidden="true"></video>
       <span>🎙 Ask Vinod</span>
     </button>
 
@@ -564,7 +599,7 @@
       <div class="qa-character-stage web-qa-stage" id="web-qa-stage">
         <video
           id="web-qa-video"
-          src="./assets/cinematic/vinod_portrait_loop.mp4"
+          src="./assets/cinematic/vinod_chat_steady.mp4"
           poster="./assets/flow-host/vinod_real_studio.jpg"
           autoplay
           muted
@@ -630,30 +665,28 @@
           Welcome to Vinod’s VR Studio. Drag to look, click sculptures, or start the Guided Tour with Vinod’s 3D dotted assistant.
         </p>
 
-        <div class="vr-room-exhibits" id="vr-room-exhibits" aria-label="Exhibits in Current Room"></div>
-
         <div class="vr-tour-controls">
-          <button type="button" class="vr-tour-btn primary" id="vr-tour-toggle-btn" aria-pressed="false">▶ Guided Tour</button>
-          <button type="button" class="vr-tour-btn" id="vr-tour-next-btn" hidden>Next Stop →</button>
-          <span class="vr-script-progress" id="vr-script-progress" hidden>0% · 1 / 12</span>
-          <button type="button" class="vr-tour-btn" id="vr-sound-pause-btn" aria-pressed="false" title="Pause or resume walkthrough voice narration">⏸ Pause Sound</button>
-          <button type="button" class="vr-tour-btn" id="vr-voice-toggle-btn" aria-pressed="true" title="Toggle system voiceover ON or OFF">🔊 Sound: ON</button>
-          <button type="button" class="vr-tour-btn primary" id="vr-music-toggle-btn" aria-pressed="true" title="Toggle spatial background music">🎵 Music: ON</button>
-          <button type="button" class="vr-tour-btn" id="vr-qa-toggle-btn" aria-expanded="false">💬 Ask Vinod</button>
+          <button type="button" class="vr-tour-btn primary" id="vr-tour-toggle-btn" aria-pressed="false">▶ Tour</button>
+          <button type="button" class="vr-tour-btn" id="vr-tour-next-btn" hidden>Next →</button>
+          <span class="vr-script-progress" id="vr-script-progress" hidden>0% · 1/12</span>
+          <button type="button" class="vr-tour-btn" id="vr-qa-toggle-btn" aria-expanded="false">💬 Ask</button>
           <div class="vr-lang-switch" id="vr-lang-switch" role="group" aria-label="Narrator Language">
             <button type="button" class="vr-lang-btn active" data-lang="en" title="English (Default)">EN</button>
             <button type="button" class="vr-lang-btn" data-lang="hi" title="Hindi voice package">HI</button>
             <button type="button" class="vr-lang-btn" data-lang="te" title="Telugu voice package">TE</button>
             <button type="button" class="vr-lang-btn" data-lang="kn" title="Kannada voice package">KN</button>
           </div>
-          <button type="button" class="vr-voice-badge" id="vr-voice-status" title="Consistent energetic Prabhat male narrator across all 4 languages (English default)">Prabhat · EN</button>
+          <button type="button" class="vr-tour-btn vr-icon-btn" id="vr-sound-pause-btn" aria-pressed="false" title="Pause or resume narration">⏸</button>
+          <button type="button" class="vr-tour-btn vr-icon-btn" id="vr-voice-toggle-btn" aria-pressed="true" title="Toggle voice narration">🔊</button>
+          <button type="button" class="vr-tour-btn vr-icon-btn primary" id="vr-music-toggle-btn" aria-pressed="true" title="Toggle ambient music">🎵</button>
+          <button type="button" class="vr-voice-badge" id="vr-voice-status" title="Prabhat male narrator">Prabhat · EN</button>
         </div>
 
         <div class="vr-qa-panel" id="vr-qa-panel" hidden>
           <div class="qa-character-stage" id="vr-qa-stage">
             <video
               id="vr-qa-video"
-              src="./assets/cinematic/vinod_portrait_loop.mp4"
+              src="./assets/cinematic/vinod_chat_steady.mp4"
               poster="./assets/flow-host/vinod_real_studio.jpg"
               autoplay
               muted
@@ -662,6 +695,9 @@
             ></video>
             <div class="qa-wave-bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
           </div>
+          <p class="web-chatbot-reply vr-qa-reply" id="vr-qa-reply" aria-live="polite">
+            Ask me anything about my UX work, AI tools, GrabCAD, or Grow with AI journey.
+          </p>
           <div class="vr-qa-chips" id="vr-qa-chips"></div>
           <form class="vr-qa-form" id="vr-qa-form">
             <input
@@ -729,6 +765,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=20261227d"></script>
+  <script type="module" src="./js/app.js?v=20261227e"></script>
 </body>
 </html>

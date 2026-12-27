@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { createDottedCharacterBot } from './dottedPortrait.js?v=20261227d';
-import { createCosmicBackdrop } from './cosmicBackdrop.js?v=20261227d';
+import { createDottedCharacterBot } from './dottedPortrait.js?v=20261227e';
+import { createCosmicBackdrop } from './cosmicBackdrop.js?v=20261227e';
 
 const HOLO_VIDEO_VERT = `
   varying vec2 vUv;
@@ -14,10 +14,14 @@ const HOLO_VIDEO_FRAG = `
   uniform sampler2D uMap;
   uniform float uTime;
   uniform float uSpeech;
+  uniform float uFlipX;
+  uniform float uFade;
+  uniform float uReveal;
   varying vec2 vUv;
 
   void main() {
-    vec4 tex = texture2D(uMap, vUv);
+    vec2 uv = vec2(uFlipX < 0.0 ? (1.0 - vUv.x) : vUv.x, vUv.y);
+    vec4 tex = texture2D(uMap, uv);
     vec3 col = tex.rgb;
     float luma = dot(col, vec3(0.299, 0.587, 0.114));
 
@@ -25,20 +29,25 @@ const HOLO_VIDEO_FRAG = `
     float keyAlpha = smoothstep(0.032, 0.135, luma);
 
     // Soft feathered border cropping far-left/right studio edges cleanly so ONLY full-body Vinod appears in 3D space
-    float edgeX = smoothstep(0.20, 0.30, vUv.x) * smoothstep(0.84, 0.74, vUv.x);
-    float edgeY = smoothstep(0.01, 0.08, vUv.y) * smoothstep(0.99, 0.92, vUv.y);
-    float alpha = keyAlpha * edgeX * edgeY;
+    float edgeX = smoothstep(0.20, 0.30, uv.x) * smoothstep(0.84, 0.74, uv.x);
+    float edgeY = smoothstep(0.01, 0.08, uv.y) * smoothstep(0.99, 0.92, uv.y);
+
+    // Volumetric bottom-to-top holographic materialization sweep (uReveal 0 -> 1)
+    float revealMask = smoothstep(uv.y - 0.06, uv.y + 0.02, uReveal);
+    float scanBeam = smoothstep(0.08, 0.0, abs(uv.y - uReveal)) * (1.0 - smoothstep(0.96, 1.0, uReveal));
+
+    float alpha = keyAlpha * edgeX * edgeY * uFade * revealMask;
     if (alpha < 0.02) discard;
 
-    // Subtle cinematic holographic scanline & speech-reactive cyan rim
-    float scan = 0.97 + 0.03 * sin(vUv.y * 210.0 - uTime * 3.4);
-    float rim = (1.0 - edgeX) * 0.35 + smoothstep(0.12, 0.0, vUv.y) * 0.3;
-    vec3 holoTint = vec3(0.22, 0.74, 0.97) * (rim * (0.24 + uSpeech * 0.4));
+    // Subtle cinematic holographic scanline, materialization beam & speech-reactive cyan rim
+    float scan = 0.97 + 0.03 * sin(uv.y * 210.0 - uTime * 3.4);
+    float rim = (1.0 - edgeX) * 0.35 + smoothstep(0.12, 0.0, uv.y) * 0.3;
+    vec3 holoTint = vec3(0.22, 0.74, 0.97) * (rim * (0.24 + uSpeech * 0.4) + scanBeam * 1.45);
     gl_FragColor = vec4(col * scan + holoTint, alpha * 0.98);
   }
 `;
 
-function createHologramVideoPresenter({ welcomeSrc, presentSrc, walkSrc, creativeSrc, cadSrc, celebrateSrc }) {
+function createHologramVideoPresenter({ welcomeSrc, presentSrc, aiPresentSrc, walkSrc, creativeSrc, cadSrc, celebrateSrc }) {
   const group = new THREE.Group();
 
   const makeVid = (src) => {
@@ -59,6 +68,7 @@ function createHologramVideoPresenter({ welcomeSrc, presentSrc, walkSrc, creativ
   const clips = {
     welcome: makeVid(welcomeSrc),
     present: makeVid(presentSrc),
+    aiPresent: makeVid(aiPresentSrc || presentSrc),
     walk: makeVid(walkSrc || welcomeSrc),
     creative: makeVid(creativeSrc || presentSrc),
     cad: makeVid(cadSrc || presentSrc),
@@ -77,6 +87,9 @@ function createHologramVideoPresenter({ welcomeSrc, presentSrc, walkSrc, creativ
       uMap: { value: clips.welcome.tex },
       uTime: { value: 0 },
       uSpeech: { value: 0 },
+      uFlipX: { value: 1.0 },
+      uFade: { value: 1.0 },
+      uReveal: { value: 1.0 },
       uPointerLocal: { value: new THREE.Vector3() },
       uPointerActive: { value: 0 }
     }
@@ -139,7 +152,9 @@ function createHologramVideoPresenter({ welcomeSrc, presentSrc, walkSrc, creativ
         ? 'creative'
         : mood === 'cad'
         ? 'cad'
-        : mood === 'pointLeft' || mood === 'pointRight'
+        : mood === 'aiPresent'
+        ? 'aiPresent'
+        : mood === 'present' || mood === 'pointLeft' || mood === 'pointRight'
         ? 'present'
         : 'welcome';
     if (nextKey !== activeKey) {
@@ -147,7 +162,17 @@ function createHologramVideoPresenter({ welcomeSrc, presentSrc, walkSrc, creativ
       activeKey = nextKey;
       material.uniforms.uMap.value = clips[activeKey].tex;
     }
+    if (nextKey !== 'walk') {
+      material.uniforms.uFlipX.value = 1.0;
+      material.uniforms.uFade.value = 1.0;
+    }
     clips[activeKey].video.play().catch(() => {});
+  };
+
+  const setWalkVisual = (flipX = 1.0, fade = 1.0, reveal = 1.0) => {
+    material.uniforms.uFlipX.value = flipX;
+    material.uniforms.uFade.value = fade;
+    material.uniforms.uReveal.value = reveal;
   };
 
   let speechSmooth = 0;
@@ -172,7 +197,7 @@ function createHologramVideoPresenter({ welcomeSrc, presentSrc, walkSrc, creativ
     material.dispose();
   };
 
-  return { group, hitProxy, material, setGesture, setMouthLevel, update, dispose };
+  return { group, hitProxy, material, setGesture, setWalkVisual, setMouthLevel, update, dispose };
 }
 
 const DODECAGON_CORNERS = 12;
@@ -579,13 +604,18 @@ export class VRCorridorStage {
     this.disposed = false;
     this.reducedMotion = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 
-    this.camPos = new THREE.Vector3(0, 1.76, 5.2);
+    this.camPos = new THREE.Vector3(0, 13.2, 16.2);
     this.targetCamPos = new THREE.Vector3(0, 1.76, 5.2);
-    this.prevCamPos = new THREE.Vector3(0, 1.76, 5.2);
+    this.prevCamPos = new THREE.Vector3(0, 13.2, 16.2);
     this.yaw = 0;
     this.targetYaw = 0;
-    this.pitch = -0.02;
+    this.pitch = -0.58;
     this.targetPitch = -0.02;
+    this.entryAnimElapsed = 0;
+    this.entryAnimDuration = this.reducedMotion ? 0.01 : 2.15;
+    this.entryAnimActive = !this.reducedMotion;
+    this.entryStartCam = new THREE.Vector3(0, 13.2, 16.2);
+    this.entryEndCam = new THREE.Vector3(0, 1.76, 5.2);
     this.walkPhase = 0;
     this.isAutoGliding = false;
 
@@ -616,7 +646,10 @@ export class VRCorridorStage {
     this.hoveredEntry = null;
     this.activeRoomId = 'atrium';
     this.assistantBot = null;
-    this.botTargetPos = new THREE.Vector3(0, 1.24, 0);
+    this.botStartPos = new THREE.Vector3(0, 1.06, 0);
+    this.botTargetPos = new THREE.Vector3(0, 1.06, 0);
+    this.botWalkElapsed = 1.0;
+    this.botWalkDuration = 1.15;
     this.botArriveGesture = 'welcome';
     this.botIsWalking = false;
     this.exhibitVideos = [];
@@ -641,12 +674,13 @@ export class VRCorridorStage {
   initScene() {
     const w = this.canvas.clientWidth || window.innerWidth;
     const h = this.canvas.clientHeight || window.innerHeight;
+    const aspect = w / Math.max(1, h);
 
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color('#06080d');
     this.scene.fog = new THREE.FogExp2('#06080d', 0.013);
 
-    this.camera = new THREE.PerspectiveCamera(62, w / Math.max(1, h), 0.1, 180);
+    this.camera = new THREE.PerspectiveCamera(aspect < 1.0 ? 76 : 62, aspect, 0.1, 180);
     this.camera.position.copy(this.camPos);
 
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, powerPreference: 'high-performance' });
@@ -1041,14 +1075,18 @@ export class VRCorridorStage {
 
     this.assistantBot = createHologramVideoPresenter({
       welcomeSrc: './assets/cinematic/vinod_fb_welcome.mp4',
-      presentSrc: './assets/cinematic/vinod_fb_ai_present.mp4',
-      walkSrc: './assets/cinematic/vinod_fb_walk.mp4',
+      presentSrc: './assets/cinematic/vinod_fb_present_steady.mp4',
+      aiPresentSrc: './assets/cinematic/vinod_fb_ai_present.mp4',
+      walkSrc: './assets/cinematic/vinod_fb_walk_steady.mp4',
       creativeSrc: './assets/cinematic/vinod_fb_creative.mp4',
       cadSrc: './assets/cinematic/vinod_fb_cad.mp4',
       celebrateSrc: './assets/cinematic/vinod_fb_closing.mp4'
     });
     this.assistantBot.group.position.set(0, 1.06, 0);
     this.botTargetPos.set(0, 1.06, 0);
+    if (this.entryAnimActive) {
+      this.assistantBot.setWalkVisual?.(1.0, 1.0, 0.0);
+    }
     this.assistantBot.hitProxy.userData = {
       label: 'Vinod · Live Google Flow Hologram Guide (Click to switch gesture & ask questions)',
       onToggleSculpture: () => {
@@ -1698,6 +1736,9 @@ export class VRCorridorStage {
     this.addExhibitFrame({
       roomId: 'enterprise',
       sectorIdx: 4,
+      videoSrc: './assets/cinematic/ai_systems_core.mp4',
+      width: 2.95,
+      height: 1.66,
       plaque: {
         eyebrow: 'ROAD 04 · BEYOND PLAYBOOKS',
         title: 'AI-Integrated Coded Fixes & Peak DS',
@@ -1746,7 +1787,7 @@ export class VRCorridorStage {
     this.addExhibitFrame({
       roomId: 'pipeline',
       sectorIdx: 7,
-      texPath: './assets/pipeline/unplug_me.jpg',
+      videoSrc: './assets/cinematic/vr_apps_xr_screen.mp4',
       width: 2.95,
       height: 1.66,
       plaque: {
@@ -1797,7 +1838,7 @@ export class VRCorridorStage {
     this.addExhibitFrame({
       roomId: 'spatial',
       sectorIdx: 10,
-      texPath: './assets/images/ux_ar_glass.jpg',
+      videoSrc: './assets/cinematic/vr_apps_xr_screen.mp4',
       width: 2.95,
       height: 1.66,
       plaque: {
@@ -1914,24 +1955,29 @@ export class VRCorridorStage {
     this.targetPitch = -0.02;
     this.isAutoGliding = true;
 
-    // Walk full-body Vinod naturally beside each corner board (feet planted on floor, offset right so he NEVER blocks!)
+    // Walk full-body Vinod to the LEFT side of every corner board (-0.28 rad),
+    // keeping ALL 3D corner sculptures cleanly on the RIGHT side (+0.24 rad) — ZERO overlap!
     if (index === 0) {
       this.botTargetPos.set(0, 1.06, 0);
     } else {
-      const sidePos = sectorCoords((stop.sectorIdx ?? index) + 0.3, 12.1);
+      const sidePos = sectorCoords((stop.sectorIdx ?? index) - 0.28, 11.7);
       this.botTargetPos.set(sidePos.x, 0.98, sidePos.z);
     }
     const stopGestureMap = [
-      'welcome', 'present', 'creative', 'creative',
-      'present', 'cad', 'present', 'present',
-      'cad', 'cad', 'creative', 'celebrate'
+      'welcome', 'present', 'creative', 'aiPresent',
+      'present', 'cad', 'present', 'aiPresent',
+      'cad', 'present', 'creative', 'celebrate'
     ];
     this.botArriveGesture = stopGestureMap[index] || stop.gesture || 'present';
     if (this.assistantBot && this.assistantBot.group.position.distanceTo(this.botTargetPos) > 0.65) {
+      this.botStartPos.copy(this.assistantBot.group.position);
+      this.botWalkElapsed = 0;
+      this.botWalkDuration = this.reducedMotion ? 0.01 : 1.15;
       this.botIsWalking = true;
       this.assistantBot.setGesture('walk', 1.0);
     } else {
       this.botIsWalking = false;
+      this.botWalkElapsed = this.botWalkDuration;
       this.assistantBot?.setGesture(this.botArriveGesture, 1.0);
     }
     this.emitRoomChange(stop.roomId, true);
@@ -1969,8 +2015,10 @@ export class VRCorridorStage {
       if (!this.renderer || !this.camera) return;
       const w = this.canvas.clientWidth || window.innerWidth;
       const h = this.canvas.clientHeight || window.innerHeight;
+      const aspect = w / Math.max(1, h);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      this.camera.aspect = w / Math.max(1, h);
+      this.camera.fov = aspect < 1.0 ? 76 : 62;
+      this.camera.aspect = aspect;
       this.camera.updateProjectionMatrix();
       this.renderer.setPixelRatio(dpr);
       this.renderer.setSize(w, h, false);
@@ -2179,10 +2227,38 @@ export class VRCorridorStage {
 
     this.clampPosition(this.targetCamPos);
 
-    const posLerp = this.isAutoGliding ? 0.068 : 0.18;
-    this.camPos.lerp(this.targetCamPos, this.reducedMotion ? 1 : posLerp);
-    this.yaw += shortestAngleDelta(this.targetYaw, this.yaw) * (this.reducedMotion ? 1 : 0.12);
-    this.pitch += (this.targetPitch - this.pitch) * (this.reducedMotion ? 1 : 0.14);
+    if (this.entryAnimActive) {
+      this.entryAnimElapsed = Math.min(this.entryAnimDuration, this.entryAnimElapsed + 0.016);
+      const u = this.entryAnimElapsed / Math.max(0.01, this.entryAnimDuration);
+      // Cinematic top-down dome descent (easeOutCubic)
+      const ease = 1 - Math.pow(1 - u, 3);
+      this.camPos.lerpVectors(this.entryStartCam, this.entryEndCam, ease);
+      this.pitch = THREE.MathUtils.lerp(-0.58, -0.02, ease);
+      this.yaw = THREE.MathUtils.lerp(0.24, 0, ease);
+
+      // Volumetric bottom-to-top holographic beam assembly right on Center Stage (grounded, zero floating drop!)
+      if (this.assistantBot) {
+        const beamU = THREE.MathUtils.clamp((u - 0.22) / 0.74, 0, 1);
+        const beamEase = 1 - Math.pow(1 - beamU, 3);
+        this.assistantBot.setWalkVisual?.(1.0, 1.0, beamEase);
+        if (Math.abs(u - 0.26) < 0.016) {
+          this.spawnFloorRipple(0, 0, '#38BDF8');
+        }
+      }
+      if (u >= 1.0) {
+        this.entryAnimActive = false;
+        this.camPos.copy(this.entryEndCam);
+        this.pitch = -0.02;
+        this.yaw = 0;
+        this.assistantBot?.setWalkVisual?.(1.0, 1.0, 1.0);
+        this.spawnFloorRipple(0, 0, '#F59E0B');
+      }
+    } else {
+      const posLerp = this.isAutoGliding ? 0.068 : 0.18;
+      this.camPos.lerp(this.targetCamPos, this.reducedMotion ? 1 : posLerp);
+      this.yaw += shortestAngleDelta(this.targetYaw, this.yaw) * (this.reducedMotion ? 1 : 0.12);
+      this.pitch += (this.targetPitch - this.pitch) * (this.reducedMotion ? 1 : 0.14);
+    }
     this.prevCamPos.copy(this.camPos);
 
     if (this.isAutoGliding && this.camPos.distanceTo(this.targetCamPos) < 0.08) {
@@ -2298,13 +2374,28 @@ export class VRCorridorStage {
     }
 
     if (this.assistantBot) {
-      if (this.botTargetPos) {
-        const distToStop = this.assistantBot.group.position.distanceTo(this.botTargetPos);
-        if (distToStop > 0.12) {
-          this.assistantBot.group.position.lerp(this.botTargetPos, this.reducedMotion ? 1 : 0.048);
-        } else if (this.botIsWalking) {
+      if (this.botIsWalking && this.botTargetPos) {
+        this.botWalkElapsed = Math.min(this.botWalkDuration, this.botWalkElapsed + 0.016);
+        const u = this.botWalkElapsed / Math.max(0.01, this.botWalkDuration);
+        // Smooth easeInOutCubic stride (crisp 1.15s arrival, zero endless sideways creeping)
+        const ease = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+        this.assistantBot.group.position.lerpVectors(this.botStartPos, this.botTargetPos, ease);
+
+        // Mirror walking stride horizontally to match true left/right travel direction relative to camera!
+        const moveX = this.botTargetPos.x - this.botStartPos.x;
+        const moveZ = this.botTargetPos.z - this.botStartPos.z;
+        const camRightX = Math.cos(this.yaw);
+        const camRightZ = -Math.sin(this.yaw);
+        const lateral = moveX * camRightX + moveZ * camRightZ;
+        const flipX = lateral >= -0.05 ? 1.0 : -1.0;
+        const holoShimmer = 1.0 - 0.16 * Math.sin(u * Math.PI);
+        this.assistantBot.setWalkVisual?.(flipX, holoShimmer);
+
+        if (u >= 1.0) {
           this.botIsWalking = false;
-          this.assistantBot.setGesture(this.botArriveGesture || 'pointLeft', 1.0);
+          this.assistantBot.group.position.copy(this.botTargetPos);
+          this.assistantBot.setWalkVisual?.(1.0, 1.0);
+          this.assistantBot.setGesture(this.botArriveGesture || 'present', 1.0);
         }
       }
       const lookAtAngle = Math.atan2(
@@ -2312,7 +2403,7 @@ export class VRCorridorStage {
         this.camPos.z - this.assistantBot.group.position.z
       );
       this.assistantBot.group.rotation.y +=
-        shortestAngleDelta(lookAtAngle, this.assistantBot.group.rotation.y) * 0.08;
+        shortestAngleDelta(lookAtAngle, this.assistantBot.group.rotation.y) * 0.1;
       this.assistantBot.setMouthLevel(this.callbacks.getSpeechLevel?.() || 0);
       this.assistantBot.update(t, 0.016);
     }

@@ -6,15 +6,15 @@ import {
   SKILLS_MATRIX,
   CREDENTIALS
 } from '../data/portfolio.js';
-import { PortfolioStage } from './portfolioStage.js?v=20261227d';
+import { PortfolioStage } from './portfolioStage.js?v=20261227e';
 import { BuildTelemetryBar } from './buildTelemetryBar.js';
-import { InspectorDrawer } from './inspectorDrawer.js?v=20261227d';
-import { FlowHostGuide } from './flowHostGuide.js?v=20261227d';
+import { InspectorDrawer } from './inspectorDrawer.js?v=20261227e';
+import { FlowHostGuide } from './flowHostGuide.js?v=20261227e';
 import { StoryScrubber } from './storyScrubber.js';
-import { VRCorridorStage, VR_ROOMS, TOUR_STOPS } from './vrCorridorStage.js?v=20261227d';
-import { VRAssistantBot } from './vrAssistantBot.js?v=20261227d';
-import { DottedPortraitViewer } from './dottedPortrait.js?v=20261227d';
-import { AmbientMusicEngine } from './ambientMusic.js?v=20261227d';
+import { VRCorridorStage, VR_ROOMS, TOUR_STOPS } from './vrCorridorStage.js?v=20261227e';
+import { VRAssistantBot } from './vrAssistantBot.js?v=20261227e';
+import { DottedPortraitViewer } from './dottedPortrait.js?v=20261227e';
+import { AmbientMusicEngine } from './ambientMusic.js?v=20261227e';
 import { CADLabViewer } from './cadViewer.js';
 import { analytics } from './analytics.js';
 
@@ -854,43 +854,44 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
   const syncMusicButton = () => {
     if (!musicToggleBtn) return;
     musicToggleBtn.setAttribute('aria-pressed', String(ambientMusic.enabled));
-    musicToggleBtn.textContent = `🎵 Music: ${ambientMusic.enabled ? 'ON' : 'OFF'}`;
+    musicToggleBtn.textContent = ambientMusic.enabled ? '🎵' : '🔇';
+    musicToggleBtn.title = `Spatial ambient music: ${ambientMusic.enabled ? 'ON' : 'OFF'}`;
   };
 
   const syncSoundButtons = ({ enabled, paused, speaking, voiceName }) => {
     ambientMusic.setDuck(Boolean(enabled && speaking && !paused));
     if (voiceToggleBtn) {
       voiceToggleBtn.setAttribute('aria-pressed', String(enabled));
-      voiceToggleBtn.textContent = `🔊 Sound: ${enabled ? 'ON' : 'OFF'}`;
+      voiceToggleBtn.textContent = enabled ? '🔊' : '🔇';
+      voiceToggleBtn.title = `Voice narration: ${enabled ? 'ON' : 'OFF'}`;
     }
     if (soundPauseBtn) {
       soundPauseBtn.setAttribute('aria-pressed', String(paused));
       soundPauseBtn.classList.toggle('is-paused', paused);
-      soundPauseBtn.textContent = paused ? '▶ Resume Sound' : '⏸ Pause Sound';
+      soundPauseBtn.textContent = paused ? '▶' : '⏸';
+      soundPauseBtn.title = paused ? 'Resume narration' : 'Pause narration';
     }
     if (voiceStatusEl) {
       voiceStatusEl.classList.toggle('is-speaking', Boolean(speaking));
-      const shortVoice = String(voiceName || 'Male Voice').replace(/\s*\(English.*\)/i, '');
-      if (!enabled) voiceStatusEl.textContent = 'Voice: Muted';
-      else if (paused) voiceStatusEl.textContent = 'Voice: Paused';
-      else if (speaking) voiceStatusEl.textContent = `🎙 Speaking · ${shortVoice}`;
-      else voiceStatusEl.textContent = `🔊 ${shortVoice}`;
+      const shortVoice = String(voiceName || 'Prabhat').replace(/\s*\(English.*\)/i, '');
+      if (!enabled) voiceStatusEl.textContent = 'Muted';
+      else if (paused) voiceStatusEl.textContent = 'Paused';
+      else if (speaking) voiceStatusEl.textContent = `🎙 ${shortVoice}`;
+      else voiceStatusEl.textContent = shortVoice;
     }
 
-    // Sync live Google Flow speaking video & audio waveform bars on BOTH webpage & VR chatbots
+    // Sync steady-head Google Flow speaking video & waveform bars on BOTH webpage & VR chatbots
     const isActivelySpeaking = Boolean(enabled && speaking && !paused);
     const webStage = $('#web-qa-stage');
     const vrStage = $('#vr-qa-stage');
     const webStatus = $('#web-qa-status');
-    const targetSrc = isActivelySpeaking
-      ? './assets/cinematic/vinod_vr_welcome_loop.mp4'
-      : './assets/cinematic/vinod_vr_welcome_loop.mp4';
+    const targetSrc = './assets/cinematic/vinod_chat_steady.mp4';
 
     [webStage, vrStage].forEach((stage) => {
       if (!stage) return;
       stage.classList.toggle('is-speaking', isActivelySpeaking);
       const vid = $('video', stage);
-      if (vid && !vid.getAttribute('src')?.endsWith(targetSrc.slice(2))) {
+      if (vid && !vid.getAttribute('src')?.endsWith('vinod_chat_steady.mp4')) {
         vid.src = targetSrc;
         vid.play().catch(() => {});
       }
@@ -918,6 +919,9 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
 
   const handleBotQuestion = (text) => {
     assistantBot.unlockAudio();
+    if (assistantBot.soundPaused) assistantBot.soundPaused = false;
+    if (!assistantBot.voiceEnabled) assistantBot.voiceEnabled = true;
+
     const res = assistantBot.answer(text);
     if (vrCorridorInstance && !overlay.hidden) {
       vrCorridorInstance.pauseTour();
@@ -926,9 +930,13 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
     }
     const hostEl = $('#vr-host-caption');
     const webReplyEl = $('#web-chatbot-reply');
+    const vrReplyEl = $('#vr-qa-reply');
     const localized = assistantBot.getLocalizedCaption(res.clipId, res.reply);
+    const cleanQ = String(text || '').trim();
+    const formatted = cleanQ ? `“${cleanQ}” — ${localized}` : localized;
     if (hostEl) hostEl.textContent = localized;
-    if (webReplyEl) webReplyEl.textContent = localized;
+    if (webReplyEl) webReplyEl.textContent = formatted;
+    if (vrReplyEl) vrReplyEl.textContent = formatted;
     announceScene(localized);
     assistantBot.playChime(600);
     assistantBot.speak(res.reply, { tone: res.tone || 'warm', clipId: res.clipId || null });
@@ -961,9 +969,13 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
             handleBotQuestion(spoken);
           }
         };
-        rec.onerror = () => {
+        rec.onerror = (err) => {
           btn.classList.remove('is-listening');
-          if (webStatus) webStatus.textContent = 'Listening · Ready';
+          if (webStatus) webStatus.textContent = 'Type or tap a topic below';
+          const replyEl = $('#web-chatbot-reply');
+          if (replyEl && (err?.error === 'not-allowed' || err?.error === 'service-not-allowed')) {
+            replyEl.textContent = 'Microphone access is blocked in this browser — type your question or tap any topic chip below and I will answer aloud!';
+          }
         };
         rec.onend = () => {
           btn.classList.remove('is-listening');
@@ -1176,7 +1188,7 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
     if (labelEl) labelEl.textContent = 'VR Room: OFF';
     if (tourToggleBtn) {
       tourToggleBtn.setAttribute('aria-pressed', 'false');
-      tourToggleBtn.textContent = '▶ Guided Tour';
+      tourToggleBtn.textContent = '▶ Tour';
     }
     if (tourNextBtn) tourNextBtn.hidden = true;
     if (scriptProgressEl) scriptProgressEl.hidden = true;
@@ -1213,7 +1225,7 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
         onTourStateChange: ({ active, index, stop, completed }) => {
           if (tourToggleBtn) {
             tourToggleBtn.setAttribute('aria-pressed', String(active));
-            tourToggleBtn.textContent = active ? '⏸ Pause Tour' : completed ? '↻ Replay 0–100%' : '▶ Guided Tour';
+            tourToggleBtn.textContent = active ? '⏸ Pause' : completed ? '↻ Replay' : '▶ Tour';
           }
           if (tourNextBtn) tourNextBtn.hidden = !active;
           if (scriptProgressEl) {
@@ -1504,12 +1516,204 @@ function initInteractions() {
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 }
 
+function initGrowWithAIRadar() {
+  const svg = $('#ai-pentagon-svg');
+  const pillarsEl = $('#ai-pillars-list');
+  const avgEl = $('#ai-radar-avg');
+  const toggleGroup = $('#ai-era-toggle');
+  if (!svg || !pillarsEl) return;
+
+  const PILLARS = [
+    {
+      id: 'ux',
+      short: 'UX & A11y',
+      title: 'Enterprise UX & WCAG Accessibility',
+      baseline: 82,
+      assisted: 91,
+      agentic: 97,
+      delta: '+15%',
+      daily: 'AI-integrated coded fixes, Figma Make prototypes, automated WCAG 2.1 AA & VoiceOver audits across federal programs.'
+    },
+    {
+      id: 'ai',
+      short: 'AI & Agents',
+      title: 'AI Engineering & Local-First Tools',
+      baseline: 46,
+      assisted: 78,
+      agentic: 95,
+      delta: '+49%',
+      daily: 'Daily agentic coding workflows shipping PQC Alert, LeanPrompt, Zerodha HMM + LightGBM, and VeilGuard privacy tools.'
+    },
+    {
+      id: 'media',
+      short: 'Video & Audio',
+      title: 'YouTube, Film & Suno AI Pipelines',
+      baseline: 68,
+      assisted: 85,
+      agentic: 94,
+      delta: '+26%',
+      daily: 'Python YouTube Data API daemons, Premiere/AE + Clueso guides, Google Flow Veo 3.1 studio renders & EN/KN Suno AI.'
+    },
+    {
+      id: 'cad',
+      short: '3D CAD & VR',
+      title: 'Mechanical CAD & Spatial XR',
+      baseline: 80,
+      assisted: 89,
+      agentic: 96,
+      delta: '+16%',
+      daily: '41 GrabCAD models & KPIT EV roots extended into real-time Three.js shaders, Unity VR rooms & volumetric avatars.'
+    },
+    {
+      id: 'ergo',
+      short: 'Ergonomics',
+      title: 'Human Factors & Systems Clarity',
+      baseline: 84,
+      assisted: 90,
+      agentic: 95,
+      delta: '+11%',
+      daily: 'IIITDMJ M.Des human-factors rigor applied daily to simplify cognitive load, focus UX, and grounded product decisions.'
+    }
+  ];
+
+  let currentEra = 'agentic';
+  let activeIdx = 0;
+  let pulsePhase = 0;
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+  const cx = 240;
+  const cy = 198;
+  const maxR = 122;
+
+  const pt = (idx, val) => {
+    const angle = -Math.PI / 2 + (idx * Math.PI * 2) / 5;
+    const r = (val / 100) * maxR;
+    return [cx + Math.cos(angle) * r, cy + Math.sin(angle) * r];
+  };
+
+  const polyPoints = (vals) => vals.map((v, i) => pt(i, v).map((n) => n.toFixed(1)).join(',')).join(' ');
+
+  const renderCards = () => {
+    pillarsEl.innerHTML = PILLARS.map((p, idx) => {
+      const val = p[currentEra];
+      const gain = val - p.baseline;
+      return `
+        <article class="ai-pillar-card${idx === activeIdx ? ' active' : ''}" data-pillar-idx="${idx}" tabindex="0">
+          <div class="ai-pillar-top">
+            <strong>${p.title}</strong>
+            <span class="ai-pillar-score">${val}% <em>${gain > 0 ? `+${gain}% AI` : 'Base'}</em></span>
+          </div>
+          <div class="ai-pillar-bar" aria-hidden="true">
+            <span class="ai-bar-base" style="width:${p.baseline}%"></span>
+            <span class="ai-bar-live" style="width:${val}%"></span>
+          </div>
+          <p>${p.daily}</p>
+        </article>
+      `;
+    }).join('');
+  };
+
+  const renderSVG = (pulse = 0) => {
+    const baseVals = PILLARS.map((p) => p.baseline);
+    const liveVals = PILLARS.map((p, idx) => {
+      const target = p[currentEra];
+      const wave = currentEra === 'agentic' && !reduced ? Math.sin(pulse + idx * 1.15) * 1.1 : 0;
+      return Math.min(100, Math.max(20, target + wave));
+    });
+
+    const rings = [25, 50, 75, 100]
+      .map((lvl) => `<polygon class="radar-grid-ring" points="${polyPoints([lvl, lvl, lvl, lvl, lvl])}" />`)
+      .join('');
+
+    const spokes = PILLARS.map((_, i) => {
+      const [x, y] = pt(i, 100);
+      return `<line class="radar-spoke" x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" />`;
+    }).join('');
+
+    const dots = liveVals
+      .map((v, i) => {
+        const [x, y] = pt(i, v);
+        const isSel = i === activeIdx;
+        return `<circle class="radar-node${isSel ? ' active' : ''}" data-pillar-idx="${i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isSel ? 7 : 5}" />`;
+      })
+      .join('');
+
+    const labels = PILLARS.map((p, i) => {
+      const [x, y] = pt(i, 121);
+      const anchor = i === 0 ? 'middle' : i === 1 || i === 2 ? 'start' : 'end';
+      const val = p[currentEra];
+      return `
+        <text class="radar-label${i === activeIdx ? ' active' : ''}" data-pillar-idx="${i}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}">
+          ${p.short} · ${val}%
+        </text>
+      `;
+    }).join('');
+
+    svg.innerHTML = `
+      <defs>
+        <linearGradient id="aiRadarFill" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.42" />
+          <stop offset="100%" stop-color="#F59E0B" stop-opacity="0.24" />
+        </linearGradient>
+      </defs>
+      ${rings}
+      ${spokes}
+      <polygon class="radar-poly-base" points="${polyPoints(baseVals)}" />
+      <polygon class="radar-poly-live" points="${polyPoints(liveVals)}" />
+      ${dots}
+      ${labels}
+    `;
+
+    if (avgEl) {
+      const avg = (PILLARS.reduce((s, p) => s + p[currentEra], 0) / PILLARS.length).toFixed(1);
+      const label = currentEra === 'baseline' ? 'Core Foundation' : currentEra === 'assisted' ? '2025 AI-Assisted' : 'AI-Compounded';
+      avgEl.textContent = `${avg}% ${label}`;
+    }
+  };
+
+  toggleGroup?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.ai-era-btn');
+    if (!btn) return;
+    currentEra = btn.dataset.era || 'agentic';
+    $$('.ai-era-btn', toggleGroup).forEach((b) => b.classList.toggle('active', b === btn));
+    renderCards();
+    renderSVG(pulsePhase);
+  });
+
+  pillarsEl.addEventListener('click', (e) => {
+    const card = e.target.closest('.ai-pillar-card');
+    if (!card) return;
+    activeIdx = Number(card.dataset.pillarIdx) || 0;
+    renderCards();
+    renderSVG(pulsePhase);
+  });
+
+  svg.addEventListener('click', (e) => {
+    const hit = e.target.closest('[data-pillar-idx]');
+    if (!hit) return;
+    activeIdx = Number(hit.dataset.pillarIdx) || 0;
+    renderCards();
+    renderSVG(pulsePhase);
+  });
+
+  renderCards();
+  renderSVG(0);
+
+  if (!reduced) {
+    setInterval(() => {
+      pulsePhase += 0.16;
+      renderSVG(pulsePhase);
+    }, 140);
+  }
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
   initHeroMetrics();
   initLatestImpact();
   initProjects('featured');
   initTimelineAndSidebar();
   initInnerLayers();
+  initGrowWithAIRadar();
   const pipeline = await loadPipelineData();
   initHeroStudio(pipeline);
   initThemeSwitcher();
