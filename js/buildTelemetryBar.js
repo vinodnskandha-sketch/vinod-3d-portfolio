@@ -1,7 +1,7 @@
 /**
- * Integrated Build Telemetry Bar (<= 56px desktop, collapsible on mobile).
- * Displays auto-synced Extensions (2), Apps in Pipeline (5), AI & Video Lab pills,
- * and the Local-First: ON badge without external analytics.
+ * Spacious Architectural Showcase for Extensions (2), Active Apps (5), and AI & Video Pipelines.
+ * Replaces the cramped top header micro-tag bar with clean, generous interactive cards
+ * that open the live Build Inspector drawer & interactive micro-demos on click.
  */
 
 export class BuildTelemetryBar {
@@ -10,7 +10,6 @@ export class BuildTelemetryBar {
     this.data = pipelineData || { extensions: [], apps: [], videoLab: [] };
     this.callbacks = callbacks;
     this.activeId = null;
-    this.mobileExpanded = false;
     this.itemMap = new Map();
 
     if (!this.root) return;
@@ -25,29 +24,36 @@ export class BuildTelemetryBar {
     });
   }
 
-  renderGroup(label, items, groupKey) {
-    const pills = (items || [])
+  renderGroup(eyebrow, title, items, groupKey) {
+    const cards = (items || [])
       .map(
         (item) => `
         <button
           type="button"
-          class="telemetry-pill${this.activeId === item.id ? ' active' : ''}"
+          class="build-showcase-card telemetry-pill${this.activeId === item.id ? ' active' : ''}"
           data-build-id="${item.id}"
           data-group="${groupKey}"
           aria-pressed="${this.activeId === item.id ? 'true' : 'false'}"
-          title="${item.name} — ${item.status}"
         >
-          <span class="pill-dot" style="--pill-accent:${item.accent || '#38BDF8'}" aria-hidden="true"></span>
-          <span>${item.shortLabel || item.name}</span>
+          <div class="build-card-head">
+            <span class="pill-dot" style="--pill-accent:${item.accent || '#38BDF8'}" aria-hidden="true"></span>
+            <strong>${item.name || item.shortLabel}</strong>
+            <span class="build-card-arrow" aria-hidden="true">↗</span>
+          </div>
+          <p class="build-card-desc">${item.tagline || item.summary || item.status || 'Interactive build details'}</p>
+          <span class="build-card-status">${item.status || 'Local-First Build'}</span>
         </button>
       `
       )
       .join('');
 
     return `
-      <div class="telemetry-group" role="group" aria-label="${label}">
-        <span class="telemetry-group-label">${label}</span>
-        <div class="telemetry-pills-row">${pills}</div>
+      <div class="builds-category-col" role="group" aria-label="${title}">
+        <div class="builds-category-head">
+          <span class="builds-category-eyebrow">${eyebrow}</span>
+          <h3>${title}</h3>
+        </div>
+        <div class="builds-cards-stack">${cards}</div>
       </div>
     `;
   }
@@ -55,72 +61,36 @@ export class BuildTelemetryBar {
   render() {
     const extCount = (this.data.extensions || []).length;
     const appCount = (this.data.apps || []).length;
+    const labCount = (this.data.videoLab || []).length;
 
     this.root.innerHTML = `
-      <div class="telemetry-bar-inner">
-        <div class="telemetry-mobile-header">
-          <button
-            type="button"
-            class="telemetry-collapse-btn"
-            id="telemetry-collapse-btn"
-            aria-expanded="false"
-            aria-controls="telemetry-scroll-track"
-          >
-            <span class="pulse-dot" aria-hidden="true"></span>
-            <span>Build Pipeline (${extCount} Ext · ${appCount} Apps · AI Lab)</span>
-            <span class="collapse-chevron" aria-hidden="true">▾</span>
-          </button>
-          <span class="local-first-badge" title="Zero external analytics or tracking scripts">
-            <span class="local-dot" aria-hidden="true"></span>
-            Local-First: ON
-          </span>
-        </div>
-
-        <div class="telemetry-scroll-track" id="telemetry-scroll-track">
-          ${this.renderGroup(`Ext (${extCount})`, this.data.extensions, 'extensions')}
-          <span class="telemetry-divider" aria-hidden="true"></span>
-          ${this.renderGroup(`Apps (${appCount})`, this.data.apps, 'apps')}
-          <span class="telemetry-divider" aria-hidden="true"></span>
-          ${this.renderGroup('AI & Video', this.data.videoLab, 'videolab')}
-        </div>
-
-        <div class="telemetry-bar-meta">
-          <span class="local-first-badge desktop-only-badge" title="Zero external analytics, telemetry, or tracking beacons">
-            <span class="local-dot" aria-hidden="true"></span>
-            Local-First: ON
-          </span>
-        </div>
+      <div class="builds-showcase-grid">
+        ${this.renderGroup(`${extCount} PRIVACY EXTENSIONS`, 'Chrome Extensions', this.data.extensions, 'extensions')}
+        ${this.renderGroup(`${appCount} ACTIVE APPS`, 'Pipeline Applications', this.data.apps, 'apps')}
+        ${this.renderGroup(`${labCount} MEDIA & AI LABS`, 'AI & Video Pipelines', this.data.videoLab, 'videolab')}
       </div>
     `;
   }
 
   bindEvents() {
     this.root.addEventListener('click', (e) => {
-      const collapseBtn = e.target.closest('#telemetry-collapse-btn');
-      if (collapseBtn) {
-        this.mobileExpanded = !this.mobileExpanded;
-        collapseBtn.setAttribute('aria-expanded', String(this.mobileExpanded));
-        this.root.classList.toggle('mobile-open', this.mobileExpanded);
-        return;
-      }
-
-      const pill = e.target.closest('.telemetry-pill');
-      if (!pill) return;
-      const id = pill.dataset.buildId;
+      const card = e.target.closest('.telemetry-pill');
+      if (!card) return;
+      const id = card.dataset.buildId;
       const item = this.itemMap.get(id);
       if (!item) return;
 
       this.setActive(id);
-      this.callbacks.onSelectBuild?.(item, pill);
+      this.callbacks.onSelectBuild?.(item, card);
     });
   }
 
   setActive(id) {
     this.activeId = id || null;
     this.root.querySelectorAll('.telemetry-pill').forEach((btn) => {
-      const isMatch = btn.dataset.buildId === this.activeId;
-      btn.classList.toggle('active', isMatch);
-      btn.setAttribute('aria-pressed', String(isMatch));
+      const isActive = btn.dataset.buildId === this.activeId;
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-pressed', String(isActive));
     });
   }
 }

@@ -20,7 +20,7 @@
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles/main.css?v=20261227g" />
+  <link rel="stylesheet" href="./styles/main.css?v=20261227i" />
   <script type="importmap">
     {
       "imports": {
@@ -47,6 +47,7 @@
       <nav class="main-nav" aria-label="Primary Navigation">
         <a href="#cinema-reel" class="nav-link">Reel</a>
         <a href="#grow-with-ai" class="nav-link">Grow with AI</a>
+        <a href="#live-builds" class="nav-link">Builds</a>
         <a href="#works" class="nav-link">Work</a>
         <a href="#studio-layers" class="nav-link">Labs</a>
         <a href="#contact" class="nav-link">Contact</a>
@@ -114,10 +115,8 @@
   </header>
 
   <main id="main-content">
-    <!-- DOCKED TELEMETRY FILTER BAR (<= 56px DESKTOP, COLLAPSIBLE MOBILE) -->
-    <div class="telemetry-dock" id="hero">
-      <nav class="telemetry-bar" id="telemetry-bar" aria-label="Integrated Build Telemetry Filter Bar"></nav>
-    </div>
+    <!-- CLEAN HERO ANCHOR (ZERO HEADER TAG CLUTTER) -->
+    <div id="hero"></div>
 
     <!-- CINEMATIC STICKY 4-ACT SCROLL PIPELINE OVER LIVE DARK PARTICLE WEBGL STAGE -->
     <section class="journey-pipeline-section" id="journey-pipeline" aria-label="Interactive Dark Particle 4-Act Story">
@@ -318,6 +317,25 @@
 
           <div class="ai-pillars-col" id="ai-pillars-list" aria-label="Daily AI Leverage Pillars"></div>
         </div>
+      </div>
+    </section>
+
+    <!-- 01D · BIGGER DEDICATED LIVE BUILDS SHOWCASE (EXTENSIONS, APPS & AI PIPELINES) -->
+    <section class="section live-builds-section" id="live-builds" aria-labelledby="live-builds-heading">
+      <div class="container">
+        <div class="section-header live-builds-header">
+          <div>
+            <span class="section-eyebrow">LOCAL-FIRST PIPELINE · CLICK ANY BUILD TO TRY LIVE DEMO</span>
+            <h2 id="live-builds-heading" class="section-title">
+              Extensions, Apps &amp; <span class="gradient-text-warm">AI Pipelines</span>.
+            </h2>
+          </div>
+          <span class="local-first-badge" title="Zero external analytics, telemetry, or tracking beacons">
+            <span class="local-dot" aria-hidden="true"></span>
+            Local-First: ON
+          </span>
+        </div>
+        <div class="builds-showcase-root" id="telemetry-bar" aria-label="Interactive Extensions, Apps and AI Pipelines"></div>
       </div>
     </section>
 
@@ -770,6 +788,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=20261227h"></script>
+  <script type="module" src="./js/app.js?v=20261227i"></script>
 </body>
 </html>

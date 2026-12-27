@@ -7,7 +7,7 @@ import {
   CREDENTIALS
 } from '../data/portfolio.js';
 import { PortfolioStage } from './portfolioStage.js?v=20261227e';
-import { BuildTelemetryBar } from './buildTelemetryBar.js';
+import { BuildTelemetryBar } from './buildTelemetryBar.js?v=20261227i';
 import { InspectorDrawer } from './inspectorDrawer.js?v=20261227e';
 import { FlowHostGuide } from './flowHostGuide.js?v=20261227e';
 import { StoryScrubber } from './storyScrubber.js';
