@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { createDottedCharacterBot } from './dottedPortrait.js?v=20261227c';
-import { createCosmicBackdrop } from './cosmicBackdrop.js?v=20261227c';
+import { createDottedCharacterBot } from './dottedPortrait.js?v=20261227d';
+import { createCosmicBackdrop } from './cosmicBackdrop.js?v=20261227d';
 
 const HOLO_VIDEO_VERT = `
   varying vec2 vUv;
@@ -24,21 +24,21 @@ const HOLO_VIDEO_FRAG = `
     // Cleanly key out pure-black Flow backdrop while keeping rich skin/jacket tones
     float keyAlpha = smoothstep(0.032, 0.135, luma);
 
-    // Soft feathered border so zero rectangular video edges appear in 3D space
-    float edgeX = smoothstep(0.02, 0.22, vUv.x) * smoothstep(0.98, 0.78, vUv.x);
-    float edgeY = smoothstep(0.0, 0.18, vUv.y) * smoothstep(1.0, 0.90, vUv.y);
+    // Soft feathered border cropping far-left/right studio edges cleanly so ONLY full-body Vinod appears in 3D space
+    float edgeX = smoothstep(0.20, 0.30, vUv.x) * smoothstep(0.84, 0.74, vUv.x);
+    float edgeY = smoothstep(0.01, 0.08, vUv.y) * smoothstep(0.99, 0.92, vUv.y);
     float alpha = keyAlpha * edgeX * edgeY;
     if (alpha < 0.02) discard;
 
     // Subtle cinematic holographic scanline & speech-reactive cyan rim
-    float scan = 0.96 + 0.04 * sin(vUv.y * 190.0 - uTime * 3.8);
-    float rim = (1.0 - edgeX) * 0.45 + smoothstep(0.18, 0.0, vUv.y) * 0.35;
-    vec3 holoTint = vec3(0.22, 0.74, 0.97) * (rim * (0.28 + uSpeech * 0.42));
-    gl_FragColor = vec4(col * scan + holoTint, alpha * 0.96);
+    float scan = 0.97 + 0.03 * sin(vUv.y * 210.0 - uTime * 3.4);
+    float rim = (1.0 - edgeX) * 0.35 + smoothstep(0.12, 0.0, vUv.y) * 0.3;
+    vec3 holoTint = vec3(0.22, 0.74, 0.97) * (rim * (0.24 + uSpeech * 0.4));
+    gl_FragColor = vec4(col * scan + holoTint, alpha * 0.98);
   }
 `;
 
-function createHologramVideoPresenter({ welcomeSrc, presentSrc, walkSrc, celebrateSrc }) {
+function createHologramVideoPresenter({ welcomeSrc, presentSrc, walkSrc, creativeSrc, cadSrc, celebrateSrc }) {
   const group = new THREE.Group();
 
   const makeVid = (src) => {
@@ -60,6 +60,8 @@ function createHologramVideoPresenter({ welcomeSrc, presentSrc, walkSrc, celebra
     welcome: makeVid(welcomeSrc),
     present: makeVid(presentSrc),
     walk: makeVid(walkSrc || welcomeSrc),
+    creative: makeVid(creativeSrc || presentSrc),
+    cad: makeVid(cadSrc || presentSrc),
     celebrate: makeVid(celebrateSrc || welcomeSrc)
   };
   let activeKey = 'welcome';
@@ -80,42 +82,51 @@ function createHologramVideoPresenter({ welcomeSrc, presentSrc, walkSrc, celebra
     }
   });
 
-  const screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.75, 1.55), material);
-  screenMesh.position.y = 0.08;
+  // Full-body 16:9 locked-camera hologram plane planted cleanly on the floor emitter disc
+  const screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.45, 1.94), material);
+  screenMesh.position.y = 0.04;
   group.add(screenMesh);
 
-  // Glowing Holographic Emitter Ring & Projection Cone on Center Stage
+  // Realistic soft floor contact shadow + Glowing Holographic Emitter Ring
+  const contactShadow = new THREE.Mesh(
+    new THREE.CircleGeometry(0.62, 32),
+    new THREE.MeshBasicMaterial({ color: '#020408', transparent: true, opacity: 0.65, side: THREE.DoubleSide, depthWrite: false })
+  );
+  contactShadow.rotation.x = -Math.PI / 2;
+  contactShadow.position.y = -0.92;
+  group.add(contactShadow);
+
   const ringMat = new THREE.MeshBasicMaterial({
     color: '#38BDF8',
     transparent: true,
-    opacity: 0.78,
+    opacity: 0.82,
     side: THREE.DoubleSide
   });
-  const emitterRing = new THREE.Mesh(new THREE.RingGeometry(0.68, 0.8, 48), ringMat);
+  const emitterRing = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.72, 48), ringMat);
   emitterRing.rotation.x = -Math.PI / 2;
-  emitterRing.position.y = -0.78;
+  emitterRing.position.y = -0.91;
   group.add(emitterRing);
 
   const coneMesh = new THREE.Mesh(
-    new THREE.ConeGeometry(0.82, 0.88, 32, 1, true),
+    new THREE.ConeGeometry(0.75, 0.85, 32, 1, true),
     new THREE.MeshBasicMaterial({
       color: '#38BDF8',
       transparent: true,
-      opacity: 0.1,
+      opacity: 0.08,
       side: THREE.DoubleSide,
       depthWrite: false,
       blending: THREE.AdditiveBlending
     })
   );
-  coneMesh.position.y = -0.34;
+  coneMesh.position.y = -0.48;
   coneMesh.rotation.x = Math.PI;
   group.add(coneMesh);
 
   const hitProxy = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.75, 1.65),
+    new THREE.PlaneGeometry(1.45, 1.9),
     new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide })
   );
-  hitProxy.position.y = 0.05;
+  hitProxy.position.y = 0.04;
   group.add(hitProxy);
 
   const setGesture = (mood = 'welcome') => {
@@ -124,6 +135,10 @@ function createHologramVideoPresenter({ welcomeSrc, presentSrc, walkSrc, celebra
         ? 'walk'
         : mood === 'celebrate'
         ? 'celebrate'
+        : mood === 'creative'
+        ? 'creative'
+        : mood === 'cad'
+        ? 'cad'
         : mood === 'pointLeft' || mood === 'pointRight'
         ? 'present'
         : 'welcome';
@@ -146,7 +161,6 @@ function createHologramVideoPresenter({ welcomeSrc, presentSrc, walkSrc, celebra
 
   const update = (t) => {
     material.uniforms.uTime.value = t;
-    screenMesh.position.y = 0.08 + Math.sin(t * 1.6) * 0.025;
   };
 
   const dispose = () => {
@@ -1026,12 +1040,15 @@ export class VRCorridorStage {
     this.scene.add(stageDeck);
 
     this.assistantBot = createHologramVideoPresenter({
-      welcomeSrc: './assets/cinematic/vinod_vr_welcome_loop.mp4',
-      presentSrc: './assets/cinematic/vinod_vr_presenter_loop.mp4',
-      walkSrc: './assets/cinematic/vinod_vr_walk_loop.mp4',
-      celebrateSrc: './assets/cinematic/vinod_vr_celebrate_loop.mp4'
+      welcomeSrc: './assets/cinematic/vinod_fb_welcome.mp4',
+      presentSrc: './assets/cinematic/vinod_fb_ai_present.mp4',
+      walkSrc: './assets/cinematic/vinod_fb_walk.mp4',
+      creativeSrc: './assets/cinematic/vinod_fb_creative.mp4',
+      cadSrc: './assets/cinematic/vinod_fb_cad.mp4',
+      celebrateSrc: './assets/cinematic/vinod_fb_closing.mp4'
     });
-    this.assistantBot.group.position.set(0, 1.24, 0);
+    this.assistantBot.group.position.set(0, 1.06, 0);
+    this.botTargetPos.set(0, 1.06, 0);
     this.assistantBot.hitProxy.userData = {
       label: 'Vinod · Live Google Flow Hologram Guide (Click to switch gesture & ask questions)',
       onToggleSculpture: () => {
@@ -1897,14 +1914,19 @@ export class VRCorridorStage {
     this.targetPitch = -0.02;
     this.isAutoGliding = true;
 
-    // Walk Vinod naturally beside each corner board (offset cleanly to the right so he NEVER blocks the exhibit!)
+    // Walk full-body Vinod naturally beside each corner board (feet planted on floor, offset right so he NEVER blocks!)
     if (index === 0) {
-      this.botTargetPos.set(0, 1.24, 0);
+      this.botTargetPos.set(0, 1.06, 0);
     } else {
       const sidePos = sectorCoords((stop.sectorIdx ?? index) + 0.3, 12.1);
-      this.botTargetPos.set(sidePos.x, 1.24, sidePos.z);
+      this.botTargetPos.set(sidePos.x, 0.98, sidePos.z);
     }
-    this.botArriveGesture = stop.gesture || 'pointLeft';
+    const stopGestureMap = [
+      'welcome', 'present', 'creative', 'creative',
+      'present', 'cad', 'present', 'present',
+      'cad', 'cad', 'creative', 'celebrate'
+    ];
+    this.botArriveGesture = stopGestureMap[index] || stop.gesture || 'present';
     if (this.assistantBot && this.assistantBot.group.position.distanceTo(this.botTargetPos) > 0.65) {
       this.botIsWalking = true;
       this.assistantBot.setGesture('walk', 1.0);

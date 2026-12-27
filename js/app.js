@@ -6,15 +6,15 @@ import {
   SKILLS_MATRIX,
   CREDENTIALS
 } from '../data/portfolio.js';
-import { PortfolioStage } from './portfolioStage.js?v=20261227c';
+import { PortfolioStage } from './portfolioStage.js?v=20261227d';
 import { BuildTelemetryBar } from './buildTelemetryBar.js';
-import { InspectorDrawer } from './inspectorDrawer.js';
-import { FlowHostGuide } from './flowHostGuide.js?v=20261227c';
+import { InspectorDrawer } from './inspectorDrawer.js?v=20261227d';
+import { FlowHostGuide } from './flowHostGuide.js?v=20261227d';
 import { StoryScrubber } from './storyScrubber.js';
-import { VRCorridorStage, VR_ROOMS, TOUR_STOPS } from './vrCorridorStage.js?v=20261227c';
-import { VRAssistantBot } from './vrAssistantBot.js?v=20261227c';
-import { DottedPortraitViewer } from './dottedPortrait.js?v=20261227c';
-import { AmbientMusicEngine } from './ambientMusic.js?v=20261227c';
+import { VRCorridorStage, VR_ROOMS, TOUR_STOPS } from './vrCorridorStage.js?v=20261227d';
+import { VRAssistantBot } from './vrAssistantBot.js?v=20261227d';
+import { DottedPortraitViewer } from './dottedPortrait.js?v=20261227d';
+import { AmbientMusicEngine } from './ambientMusic.js?v=20261227d';
 import { CADLabViewer } from './cadViewer.js';
 import { analytics } from './analytics.js';
 
@@ -884,7 +884,7 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
     const webStatus = $('#web-qa-status');
     const targetSrc = isActivelySpeaking
       ? './assets/cinematic/vinod_vr_welcome_loop.mp4'
-      : './assets/cinematic/vinod_portrait_loop.mp4';
+      : './assets/cinematic/vinod_vr_welcome_loop.mp4';
 
     [webStage, vrStage].forEach((stage) => {
       if (!stage) return;

@@ -793,6 +793,113 @@ a {
   }
 }
 
+/* INTERACTIVE LIVE APP MICRO-DEMOS INSIDE INSPECTOR DRAWER */
+.inspector-demo-box {
+  background: rgba(15, 23, 36, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+
+.demo-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.demo-header h3 {
+  margin: 0 !important;
+  font-size: 0.78rem !important;
+  color: #e0f2fe !important;
+}
+
+.demo-badge {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.demo-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.demo-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #cbd5e1;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  cursor: pointer;
+}
+
+.demo-chip.active {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: #38bdf8;
+  color: #f8fafc;
+}
+
+.demo-textarea {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(6, 9, 14, 0.85);
+  color: #f1f5f9;
+  padding: 8px 10px;
+  font-size: 0.78rem;
+  resize: vertical;
+}
+
+.demo-output {
+  margin: 6px 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: #bae6fd;
+  line-height: 1.45;
+}
+
+.demo-canvas {
+  width: 100%;
+  height: 104px;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.demo-zip-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.demo-zip-cell {
+  padding: 10px 0;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(8, 12, 20, 0.85);
+  color: #f8fafc;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.demo-zip-cell.solved {
+  background: rgba(56, 189, 248, 0.28);
+  border-color: #38bdf8;
+  color: #e0f2fe;
+}
+
 .cinema-reel-section {
   padding: 54px 0 36px;
   background: linear-gradient(180deg, #07090d 0%, var(--bg-deep) 100%);

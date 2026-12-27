@@ -412,7 +412,7 @@ export class VRAssistantBot {
     const spokenText = this.getLocalizedCaption(clipId, text);
 
     if (resolvedClipId && typeof Audio !== 'undefined' && (this.language === 'en' || AUDIO_TRANSLATED_CLIPS.has(clipId))) {
-      const audio = new Audio(`./assets/audio/${resolvedClipId}.mp3?v=20261227c`);
+      const audio = new Audio(`./assets/audio/${resolvedClipId}.mp3?v=20261227d`);
       audio.crossOrigin = 'anonymous';
       audio.preload = 'auto';
       this.currentAudio = audio;
