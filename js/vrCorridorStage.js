@@ -21,8 +21,19 @@ const HOLO_VIDEO_FRAG = `
 
   void main() {
     vec2 uv = vec2(uFlipX < 0.0 ? (1.0 - vUv.x) : vUv.x, vUv.y);
-    vec4 tex = texture2D(uMap, uv);
+
+    // Real-time audio-driven photographic mouth articulation on full-body Vinod (mouth at x=0.50, y=0.818)
+    vec2 mDelta = uv - vec2(0.50, 0.818);
+    vec2 mNorm = vec2(mDelta.x / 0.018, mDelta.y / 0.014);
+    float mMask = exp(-dot(mNorm, mNorm) * 1.8);
+    float lowerJaw = smoothstep(0.004, -0.006, mDelta.y) * mMask;
+    vec2 sampleUv = uv;
+    sampleUv.y += lowerJaw * clamp(uSpeech, 0.0, 1.0) * 0.0065;
+
+    vec4 tex = texture2D(uMap, clamp(sampleUv, 0.001, 0.999));
     vec3 col = tex.rgb;
+    float cavity = exp(-(mNorm.x * mNorm.x * 2.5 + mNorm.y * mNorm.y * 4.5)) * smoothstep(0.1, 0.65, uSpeech);
+    col *= (1.0 - cavity * 0.45);
     float luma = dot(col, vec3(0.299, 0.587, 0.114));
 
     // Cleanly key out pure-black Flow backdrop while keeping rich skin/jacket tones

@@ -11,8 +11,9 @@ import { BuildTelemetryBar } from './buildTelemetryBar.js';
 import { InspectorDrawer } from './inspectorDrawer.js?v=20261227e';
 import { FlowHostGuide } from './flowHostGuide.js?v=20261227e';
 import { StoryScrubber } from './storyScrubber.js';
-import { VRCorridorStage, VR_ROOMS, TOUR_STOPS } from './vrCorridorStage.js?v=20261227e';
-import { VRAssistantBot } from './vrAssistantBot.js?v=20261227e';
+import { VRCorridorStage, VR_ROOMS, TOUR_STOPS } from './vrCorridorStage.js?v=20261227f';
+import { VRAssistantBot } from './vrAssistantBot.js?v=20261227f';
+import { LipSyncPortraitStage } from './lipSyncStage.js?v=20261227f';
 import { DottedPortraitViewer } from './dottedPortrait.js?v=20261227e';
 import { AmbientMusicEngine } from './ambientMusic.js?v=20261227e';
 import { CADLabViewer } from './cadViewer.js';
@@ -908,6 +909,11 @@ function initVRRoomMode(pipeline, onInspectPipeline) {
     callbacks: { onSoundStateChange: syncSoundButtons }
   });
   window.__vinodBot = assistantBot;
+
+  // Mount real-time Web Audio FFT lip-sync WebGL stage on BOTH Webpage & VR chatbots (EN / HI / TE / KN)
+  const webLipSync = new LipSyncPortraitStage($('#web-qa-stage'), () => assistantBot.getSpeechMetrics());
+  const vrLipSync = new LipSyncPortraitStage($('#vr-qa-stage'), () => assistantBot.getSpeechMetrics());
+  window.__vinodLipSync = { webLipSync, vrLipSync };
 
   const chipsHtml = assistantBot
     .getQuickPrompts()

@@ -4213,6 +4213,33 @@ body.inspector-open .flow-host-guide {
   }
 }
 
+/* Real-Time WebGL Audio Lip-Sync Canvas for Ask Vinod Chatbots */
+.qa-lipsync-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  z-index: 1;
+}
+
+.qa-character-stage.has-lipsync-canvas video {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.qa-character-stage .qa-stage-overlay,
+.qa-character-stage .qa-wave-bars {
+  z-index: 2;
+}
+
+.qa-character-stage.has-lipsync-canvas .qa-wave-bars span {
+  animation: none !important;
+  transform-origin: bottom center;
+  transition: transform 60ms linear;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

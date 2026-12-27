@@ -145,9 +145,12 @@ export class VRAssistantBot {
     this.selectedVoice = null;
     this.activeEngine = 'Prabhat · EN';
     this.currentAudio = null;
+    this.sharedAudio = null;
+    this.sharedAudioSource = null;
     this.audioOnDone = null;
     this.analyser = null;
     this.analyserData = null;
+    this.freqData = null;
     this.activeUtterance = null;
     this.speakTimer = null;
     this.clauseTimer = null;
@@ -255,11 +258,13 @@ export class VRAssistantBot {
   }
 
   /**
-   * Returns real-time 0..1 syllable amplitude from Web Audio AnalyserNode (or natural fallback wave)
-   * so the 3D avatar's mouth and jaw stay synchronized while explaining.
+   * Returns real-time 0..1 syllable amplitude + 5 frequency bands from Web Audio AnalyserNode
+   * so both the 2D/VR chatbot portrait lip-sync and the 3D hologram stay locked to every syllable.
    */
-  getSpeechLevel() {
-    if (!this.voiceEnabled || this.soundPaused || !this.isSpeaking) return 0;
+  getSpeechMetrics() {
+    if (!this.voiceEnabled || this.soundPaused || !this.isSpeaking) {
+      return { speaking: false, level: 0, bands: [0, 0, 0, 0, 0] };
+    }
     if (this.analyser && this.analyserData && this.currentAudio && !this.currentAudio.paused) {
       try {
         this.analyser.getByteTimeDomainData(this.analyserData);
@@ -269,14 +274,72 @@ export class VRAssistantBot {
           sum += v * v;
         }
         const rms = Math.sqrt(sum / this.analyserData.length);
-        return Math.min(1, Math.max(0, (rms - 0.012) * 5.2));
+        const level = Math.min(1, Math.max(0, (rms - 0.01) * 5.8));
+
+        let bands = [level * 0.7, level * 0.95, level, level * 0.85, level * 0.6];
+        if (this.freqData) {
+          this.analyser.getByteFrequencyData(this.freqData);
+          const pick = (a, b) => {
+            let acc = 0;
+            const end = Math.min(this.freqData.length, b);
+            for (let k = a; k < end; k++) acc += this.freqData[k];
+            return Math.min(1, acc / Math.max(1, (end - a) * 185));
+          };
+          bands = [pick(1, 5), pick(5, 11), pick(11, 20), pick(20, 32), pick(32, 48)];
+        }
+        return { speaking: true, level, bands };
       } catch {
         // fallback below
       }
     }
     const t = performance.now() * 0.001;
-    const syll = 0.42 + 0.35 * Math.sin(t * 14.5) + 0.2 * Math.sin(t * 23.0 + 1.1);
-    return Math.min(1, Math.max(0.08, syll));
+    const syll = Math.min(1, Math.max(0.06, 0.42 + 0.34 * Math.sin(t * 15.2) + 0.22 * Math.sin(t * 24.4 + 1.1)));
+    return {
+      speaking: true,
+      level: syll,
+      bands: [
+        Math.min(1, syll * (0.7 + 0.25 * Math.sin(t * 11.0))),
+        Math.min(1, syll * (0.95 + 0.2 * Math.cos(t * 14.0))),
+        syll,
+        Math.min(1, syll * (0.85 + 0.2 * Math.sin(t * 17.0))),
+        Math.min(1, syll * (0.65 + 0.25 * Math.cos(t * 19.0)))
+      ]
+    };
+  }
+
+  getSpeechLevel() {
+    return this.getSpeechMetrics().level;
+  }
+
+  ensureAudioPipeline() {
+    if (typeof window === 'undefined' || typeof Audio === 'undefined') return null;
+    if (!this.sharedAudio) {
+      this.sharedAudio = new Audio();
+      this.sharedAudio.crossOrigin = 'anonymous';
+      this.sharedAudio.preload = 'auto';
+    }
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx && !this.audioCtx) {
+        this.audioCtx = new Ctx();
+      }
+      if (this.audioCtx && !this.sharedAudioSource) {
+        this.sharedAudioSource = this.audioCtx.createMediaElementSource(this.sharedAudio);
+        this.analyser = this.audioCtx.createAnalyser();
+        this.analyser.fftSize = 128;
+        this.analyser.smoothingTimeConstant = 0.55;
+        this.sharedAudioSource.connect(this.analyser);
+        this.analyser.connect(this.audioCtx.destination);
+        this.analyserData = new Uint8Array(this.analyser.frequencyBinCount);
+        this.freqData = new Uint8Array(this.analyser.frequencyBinCount);
+      }
+      if (this.audioCtx?.state === 'suspended') {
+        this.audioCtx.resume().catch(() => {});
+      }
+    } catch {
+      // Fallback safely if AudioContext blocked
+    }
+    return this.sharedAudio;
   }
 
   unlockAudio() {
@@ -412,9 +475,9 @@ export class VRAssistantBot {
     const spokenText = this.getLocalizedCaption(clipId, text);
 
     if (resolvedClipId && typeof Audio !== 'undefined') {
-      const audio = new Audio(`./assets/audio/${resolvedClipId}.mp3?v=20261227e`);
-      audio.crossOrigin = 'anonymous';
-      audio.preload = 'auto';
+      const audio = this.ensureAudioPipeline() || new Audio();
+      audio.src = `./assets/audio/${resolvedClipId}.mp3?v=20261227f`;
+      audio.currentTime = 0;
       this.currentAudio = audio;
       this.audioOnDone = onDone || null;
       this.activeEngine = (LANG_META[this.language] || LANG_META.en).voiceLabel;
@@ -422,27 +485,9 @@ export class VRAssistantBot {
       this.isSpeaking = true;
       this.emitState();
 
-      // Wire Web Audio AnalyserNode when AudioContext is running for real-time lip-sync
-      try {
-        if (this.audioCtx && this.audioCtx.state === 'running') {
-          const src = this.audioCtx.createMediaElementSource(audio);
-          const analyser = this.audioCtx.createAnalyser();
-          analyser.fftSize = 128;
-          src.connect(analyser);
-          analyser.connect(this.audioCtx.destination);
-          this.analyser = analyser;
-          this.analyserData = new Uint8Array(analyser.frequencyBinCount);
-        } else {
-          this.analyser = null;
-          this.analyserData = null;
-        }
-      } catch {
-        this.analyser = null;
-        this.analyserData = null;
-      }
-
       audio.onplay = () => {
         if (sessionId !== this.speechSessionId) return;
+        if (this.audioCtx?.state === 'suspended') this.audioCtx.resume().catch(() => {});
         this.isSpeaking = true;
         this.emitState();
       };
@@ -594,15 +639,15 @@ export class VRAssistantBot {
   }
 
   clearAudioOnly() {
-    this.analyser = null;
-    this.analyserData = null;
     if (this.currentAudio) {
       try {
         this.currentAudio.onplay = null;
         this.currentAudio.onended = null;
         this.currentAudio.onerror = null;
         this.currentAudio.pause();
-        this.currentAudio.src = '';
+        if (this.currentAudio !== this.sharedAudio) {
+          this.currentAudio.src = '';
+        }
       } catch {
         // ignore
       }
