@@ -3934,6 +3934,46 @@ body.inspector-open .flow-host-guide {
   color: #F3F5F7;
 }
 
+.ai-timeline-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 4px;
+}
+
+.ai-timeline-step {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.ai-timeline-step.active {
+  color: var(--cyan);
+  font-weight: 700;
+}
+
+.ai-timeline-track {
+  flex: 1;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.18);
+  overflow: hidden;
+  display: block;
+}
+
+.ai-timeline-track i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38BDF8, #F59E0B);
+  transition: width 120ms linear;
+}
+
+.ai-replay-btn {
+  color: var(--amber) !important;
+}
+
 .ai-pentagon-svg {
   width: 100%;
   height: auto;

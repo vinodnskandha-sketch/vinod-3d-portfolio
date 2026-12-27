@@ -286,17 +286,22 @@
             </p>
           </div>
           <div class="ai-era-toggle" id="ai-era-toggle" role="group" aria-label="Select AI evolution stage">
-            <button type="button" class="ai-era-btn" data-era="baseline">Core Baseline</button>
-            <button type="button" class="ai-era-btn" data-era="assisted">2025 AI-Assisted</button>
-            <button type="button" class="ai-era-btn active" data-era="agentic">2026 Live AI</button>
+            <button type="button" class="ai-era-btn" data-era="baseline">Earlier Foundation</button>
+            <button type="button" class="ai-era-btn active" data-era="agentic">Live 2026 AI</button>
+            <button type="button" class="ai-era-btn ai-replay-btn" id="ai-replay-btn" title="Replay skill evolution from Earlier Foundation to Live 2026 AI">▶ Evolve</button>
           </div>
         </div>
 
         <div class="grow-ai-grid">
           <div class="ai-radar-card">
             <div class="ai-radar-top">
-              <span class="ai-live-pill"><span class="pulse-dot" aria-hidden="true"></span> LIVE PENTAGON TELEMETRY</span>
+              <span class="ai-live-pill"><span class="pulse-dot" aria-hidden="true"></span> <span id="ai-era-badge">2026 LIVE AI EVOLUTION</span></span>
               <strong class="ai-radar-avg" id="ai-radar-avg">95.4% AI-Compounded</strong>
+            </div>
+            <div class="ai-timeline-bar" aria-hidden="true">
+              <span class="ai-timeline-step" data-step="0">Earlier</span>
+              <span class="ai-timeline-track"><i id="ai-timeline-fill" style="width:100%"></i></span>
+              <span class="ai-timeline-step active" data-step="1">2026 Live</span>
             </div>
             <svg
               id="ai-pentagon-svg"

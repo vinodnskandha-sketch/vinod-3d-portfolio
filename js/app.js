@@ -1526,7 +1526,11 @@ function initGrowWithAIRadar() {
   const svg = $('#ai-pentagon-svg');
   const pillarsEl = $('#ai-pillars-list');
   const avgEl = $('#ai-radar-avg');
+  const badgeEl = $('#ai-era-badge');
+  const fillEl = $('#ai-timeline-fill');
   const toggleGroup = $('#ai-era-toggle');
+  const replayBtn = $('#ai-replay-btn');
+  const sectionEl = $('#grow-with-ai');
   if (!svg || !pillarsEl) return;
 
   const PILLARS = [
@@ -1535,9 +1539,7 @@ function initGrowWithAIRadar() {
       short: 'UX & A11y',
       title: 'Enterprise UX & WCAG Accessibility',
       baseline: 82,
-      assisted: 91,
       agentic: 97,
-      delta: '+15%',
       daily: 'AI-integrated coded fixes, Figma Make prototypes, automated WCAG 2.1 AA & VoiceOver audits across federal programs.'
     },
     {
@@ -1545,9 +1547,7 @@ function initGrowWithAIRadar() {
       short: 'AI & Agents',
       title: 'AI Engineering & Local-First Tools',
       baseline: 46,
-      assisted: 78,
       agentic: 95,
-      delta: '+49%',
       daily: 'Daily agentic coding workflows shipping PQC Alert, LeanPrompt, Zerodha HMM + LightGBM, and VeilGuard privacy tools.'
     },
     {
@@ -1555,9 +1555,7 @@ function initGrowWithAIRadar() {
       short: 'Video & Audio',
       title: 'YouTube, Film & Suno AI Pipelines',
       baseline: 68,
-      assisted: 85,
       agentic: 94,
-      delta: '+26%',
       daily: 'Python YouTube Data API daemons, Premiere/AE + Clueso guides, Google Flow Veo 3.1 studio renders & EN/KN Suno AI.'
     },
     {
@@ -1565,9 +1563,7 @@ function initGrowWithAIRadar() {
       short: '3D CAD & VR',
       title: 'Mechanical CAD & Spatial XR',
       baseline: 80,
-      assisted: 89,
       agentic: 96,
-      delta: '+16%',
       daily: '41 GrabCAD models & KPIT EV roots extended into real-time Three.js shaders, Unity VR rooms & volumetric avatars.'
     },
     {
@@ -1575,16 +1571,17 @@ function initGrowWithAIRadar() {
       short: 'Ergonomics',
       title: 'Human Factors & Systems Clarity',
       baseline: 84,
-      assisted: 90,
       agentic: 95,
-      delta: '+11%',
       daily: 'IIITDMJ M.Des human-factors rigor applied daily to simplify cognitive load, focus UX, and grounded product decisions.'
     }
   ];
 
-  let currentEra = 'agentic';
+  // Progress t: 0.0 = Earlier Foundation, 1.0 = Live 2026 AI
+  let progress = 1.0;
+  let targetProgress = 1.0;
   let activeIdx = 0;
   let pulsePhase = 0;
+  let hasAutoEvolved = false;
   const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
   const cx = 240;
@@ -1598,10 +1595,11 @@ function initGrowWithAIRadar() {
   };
 
   const polyPoints = (vals) => vals.map((v, i) => pt(i, v).map((n) => n.toFixed(1)).join(',')).join(' ');
+  const interpVal = (p, t) => p.baseline + (p.agentic - p.baseline) * t;
 
-  const renderCards = () => {
+  const renderCards = (t) => {
     pillarsEl.innerHTML = PILLARS.map((p, idx) => {
-      const val = p[currentEra];
+      const val = Math.round(interpVal(p, t));
       const gain = val - p.baseline;
       return `
         <article class="ai-pillar-card${idx === activeIdx ? ' active' : ''}" data-pillar-idx="${idx}" tabindex="0">
@@ -1619,11 +1617,11 @@ function initGrowWithAIRadar() {
     }).join('');
   };
 
-  const renderSVG = (pulse = 0) => {
+  const renderSVG = (t, pulse = 0) => {
     const baseVals = PILLARS.map((p) => p.baseline);
     const liveVals = PILLARS.map((p, idx) => {
-      const target = p[currentEra];
-      const wave = currentEra === 'agentic' && !reduced ? Math.sin(pulse + idx * 1.15) * 1.1 : 0;
+      const target = interpVal(p, t);
+      const wave = t > 0.85 && !reduced ? Math.sin(pulse + idx * 1.15) * 1.1 : 0;
       return Math.min(100, Math.max(20, target + wave));
     });
 
@@ -1647,7 +1645,7 @@ function initGrowWithAIRadar() {
     const labels = PILLARS.map((p, i) => {
       const [x, y] = pt(i, 121);
       const anchor = i === 0 ? 'middle' : i === 1 || i === 2 ? 'start' : 'end';
-      const val = p[currentEra];
+      const val = Math.round(interpVal(p, t));
       return `
         <text class="radar-label${i === activeIdx ? ' active' : ''}" data-pillar-idx="${i}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}">
           ${p.short} · ${val}%
@@ -1671,45 +1669,92 @@ function initGrowWithAIRadar() {
     `;
 
     if (avgEl) {
-      const avg = (PILLARS.reduce((s, p) => s + p[currentEra], 0) / PILLARS.length).toFixed(1);
-      const label = currentEra === 'baseline' ? 'Core Foundation' : currentEra === 'assisted' ? '2025 AI-Assisted' : 'AI-Compounded';
-      avgEl.textContent = `${avg}% ${label}`;
+      const avg = (PILLARS.reduce((s, p) => s + interpVal(p, t), 0) / PILLARS.length).toFixed(1);
+      const year = Math.round(2022 + t * 4);
+      const label = t < 0.15 ? 'Earlier Foundation' : t < 0.85 ? `${year} Evolving` : '2026 Live AI';
+      avgEl.textContent = `${avg}% · ${label}`;
     }
+    if (badgeEl) {
+      const year = Math.round(2022 + t * 4);
+      badgeEl.textContent = t < 0.15 ? 'EARLIER FOUNDATION' : t < 0.85 ? `EVOLVING · ${year} AI TREND` : '2026 LIVE AI EVOLUTION';
+    }
+    if (fillEl) {
+      fillEl.style.width = `${Math.round(t * 100)}%`;
+    }
+  };
+
+  const setEraButtons = (era) => {
+    $$('.ai-era-btn[data-era]', toggleGroup).forEach((b) => b.classList.toggle('active', b.dataset.era === era));
+  };
+
+  const playEvolution = () => {
+    progress = 0;
+    targetProgress = 1;
+    setEraButtons('agentic');
   };
 
   toggleGroup?.addEventListener('click', (e) => {
     const btn = e.target.closest('.ai-era-btn');
     if (!btn) return;
-    currentEra = btn.dataset.era || 'agentic';
-    $$('.ai-era-btn', toggleGroup).forEach((b) => b.classList.toggle('active', b === btn));
-    renderCards();
-    renderSVG(pulsePhase);
+    if (btn === replayBtn) {
+      playEvolution();
+      return;
+    }
+    const era = btn.dataset.era || 'agentic';
+    targetProgress = era === 'baseline' ? 0 : 1;
+    setEraButtons(era);
   });
 
   pillarsEl.addEventListener('click', (e) => {
     const card = e.target.closest('.ai-pillar-card');
     if (!card) return;
     activeIdx = Number(card.dataset.pillarIdx) || 0;
-    renderCards();
-    renderSVG(pulsePhase);
+    renderCards(progress);
+    renderSVG(progress, pulsePhase);
   });
 
   svg.addEventListener('click', (e) => {
     const hit = e.target.closest('[data-pillar-idx]');
     if (!hit) return;
     activeIdx = Number(hit.dataset.pillarIdx) || 0;
-    renderCards();
-    renderSVG(pulsePhase);
+    renderCards(progress);
+    renderSVG(progress, pulsePhase);
   });
 
-  renderCards();
-  renderSVG(0);
+  // Automatically trigger Earlier -> 2026 Live AI evolution animation when section enters view
+  if (sectionEl && typeof IntersectionObserver !== 'undefined' && !reduced) {
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((en) => en.isIntersecting) && !hasAutoEvolved) {
+          hasAutoEvolved = true;
+          playEvolution();
+        }
+      },
+      { threshold: 0.28 }
+    );
+    obs.observe(sectionEl);
+  }
+
+  renderCards(progress);
+  renderSVG(progress, 0);
 
   if (!reduced) {
+    let lastCardStep = -1;
     setInterval(() => {
       pulsePhase += 0.16;
-      renderSVG(pulsePhase);
-    }, 140);
+      const diff = targetProgress - progress;
+      if (Math.abs(diff) > 0.004) {
+        progress += Math.sign(diff) * Math.min(Math.abs(diff), 0.045);
+      } else {
+        progress = targetProgress;
+      }
+      renderSVG(progress, pulsePhase);
+      const stepKey = Math.round(progress * 20);
+      if (stepKey !== lastCardStep) {
+        lastCardStep = stepKey;
+        renderCards(progress);
+      }
+    }, 60);
   }
 }
 
