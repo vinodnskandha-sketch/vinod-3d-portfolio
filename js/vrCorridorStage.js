@@ -43,9 +43,10 @@ const HOLO_VIDEO_FRAG = `
     float edgeX = smoothstep(0.20, 0.30, uv.x) * smoothstep(0.84, 0.74, uv.x);
     float edgeY = smoothstep(0.01, 0.08, uv.y) * smoothstep(0.99, 0.92, uv.y);
 
-    // Volumetric bottom-to-top holographic materialization sweep (uReveal 0 -> 1)
-    float revealMask = smoothstep(uv.y - 0.06, uv.y + 0.02, uReveal);
-    float scanBeam = smoothstep(0.08, 0.0, abs(uv.y - uReveal)) * (1.0 - smoothstep(0.96, 1.0, uReveal));
+    // Volumetric top-to-down holographic portal load sweep (uReveal 0 -> 1, reveals head -> feet!)
+    float revealEdge = 1.0 - uReveal;
+    float revealMask = smoothstep(revealEdge - 0.04, revealEdge + 0.06, uv.y);
+    float scanBeam = smoothstep(0.08, 0.0, abs(uv.y - revealEdge)) * (1.0 - smoothstep(0.96, 1.0, uReveal));
 
     float alpha = keyAlpha * edgeX * edgeY * uFade * revealMask;
     if (alpha < 0.02) discard;
@@ -615,18 +616,21 @@ export class VRCorridorStage {
     this.disposed = false;
     this.reducedMotion = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 
-    this.camPos = new THREE.Vector3(0, 13.2, 16.2);
+    this.camPos = new THREE.Vector3(0, 22.5, 22.0);
     this.targetCamPos = new THREE.Vector3(0, 1.76, 5.2);
-    this.prevCamPos = new THREE.Vector3(0, 13.2, 16.2);
-    this.yaw = 0;
+    this.prevCamPos = new THREE.Vector3(0, 22.5, 22.0);
+    this.yaw = 0.52;
     this.targetYaw = 0;
-    this.pitch = -0.58;
+    this.pitch = -0.84;
     this.targetPitch = -0.02;
     this.entryAnimElapsed = 0;
-    this.entryAnimDuration = this.reducedMotion ? 0.01 : 2.15;
+    this.entryAnimDuration = this.reducedMotion ? 0.01 : 3.0;
     this.entryAnimActive = !this.reducedMotion;
-    this.entryStartCam = new THREE.Vector3(0, 13.2, 16.2);
+    this.entryStartCam = new THREE.Vector3(0, 22.5, 22.0);
     this.entryEndCam = new THREE.Vector3(0, 1.76, 5.2);
+    this.entryBeamGroup = null;
+    this.entryRipple1Done = false;
+    this.entryRipple2Done = false;
     this.walkPhase = 0;
     this.isAutoGliding = false;
 
@@ -1093,10 +1097,41 @@ export class VRCorridorStage {
       cadSrc: './assets/cinematic/vinod_fb_cad.mp4',
       celebrateSrc: './assets/cinematic/vinod_fb_closing.mp4'
     });
-    this.assistantBot.group.position.set(0, 1.06, 0);
+    this.assistantBot.group.position.set(0, this.entryAnimActive ? 3.8 : 1.06, 0);
     this.botTargetPos.set(0, 1.06, 0);
     if (this.entryAnimActive) {
-      this.assistantBot.setWalkVisual?.(1.0, 1.0, 0.0);
+      this.assistantBot.setWalkVisual?.(1.0, 0.0, 0.0);
+
+      // Dramatic Top-Down Volumetric Portal Shaft + 3 Descending Halo Rings
+      this.entryBeamGroup = new THREE.Group();
+      const shaftMat = new THREE.MeshBasicMaterial({
+        color: '#38BDF8',
+        transparent: true,
+        opacity: 0.24,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 1.75, 14.5, 32, 1, true), shaftMat);
+      shaft.position.y = 7.25;
+      this.entryBeamGroup.add(shaft);
+      this.entryBeamGroup.userData = { shaftMat, rings: [] };
+      [0, 1, 2].forEach((idx) => {
+        const rMat = new THREE.MeshBasicMaterial({
+          color: idx === 1 ? '#F59E0B' : '#7DD3FC',
+          transparent: true,
+          opacity: 0.78,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        });
+        const ring = new THREE.Mesh(new THREE.RingGeometry(0.9 + idx * 0.22, 1.04 + idx * 0.22, 48), rMat);
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.y = 11.0 - idx * 2.4;
+        this.entryBeamGroup.add(ring);
+        this.entryBeamGroup.userData.rings.push({ mesh: ring, mat: rMat, offset: idx });
+      });
+      this.scene.add(this.entryBeamGroup);
     }
     this.assistantBot.hitProxy.userData = {
       label: 'Vinod · Live Google Flow Hologram Guide (Click to switch gesture & ask questions)',
@@ -2241,28 +2276,55 @@ export class VRCorridorStage {
     if (this.entryAnimActive) {
       this.entryAnimElapsed = Math.min(this.entryAnimDuration, this.entryAnimElapsed + 0.016);
       const u = this.entryAnimElapsed / Math.max(0.01, this.entryAnimDuration);
-      // Cinematic top-down dome descent (easeOutCubic)
-      const ease = 1 - Math.pow(1 - u, 3);
+      // Dramatic bird's-eye top-down aerial swoop from dome into Center Stage
+      const ease = 1 - Math.pow(1 - u, 3.4);
+      const orbitalArc = Math.sin(u * Math.PI) * 3.2;
       this.camPos.lerpVectors(this.entryStartCam, this.entryEndCam, ease);
-      this.pitch = THREE.MathUtils.lerp(-0.58, -0.02, ease);
-      this.yaw = THREE.MathUtils.lerp(0.24, 0, ease);
+      this.camPos.x += orbitalArc;
+      this.pitch = THREE.MathUtils.lerp(-0.84, -0.02, ease);
+      this.yaw = THREE.MathUtils.lerp(0.52, 0, ease);
 
-      // Volumetric bottom-to-top holographic beam assembly right on Center Stage (grounded, zero floating drop!)
+      // Animate Top-Down Volumetric Portal Shaft + Descending Rings
+      if (this.entryBeamGroup) {
+        const { shaftMat, rings } = this.entryBeamGroup.userData;
+        const beamFade = u < 0.75 ? Math.min(1, u * 3.0) : Math.max(0, 1 - (u - 0.75) / 0.25);
+        shaftMat.opacity = 0.28 * beamFade;
+        rings.forEach(({ mesh, mat, offset }) => {
+          const drop = (u * 1.45 + offset * 0.22) % 1.0;
+          mesh.position.y = THREE.MathUtils.lerp(11.5, 0.12, drop);
+          mesh.scale.setScalar(1.35 - drop * 0.45);
+          mat.opacity = 0.8 * beamFade * Math.sin(drop * Math.PI);
+        });
+      }
+
+      // Top-down vertical character descent & holographic load onto Center Stage plinth
       if (this.assistantBot) {
-        const beamU = THREE.MathUtils.clamp((u - 0.22) / 0.74, 0, 1);
-        const beamEase = 1 - Math.pow(1 - beamU, 3);
-        this.assistantBot.setWalkVisual?.(1.0, 1.0, beamEase);
-        if (Math.abs(u - 0.26) < 0.016) {
+        const charU = THREE.MathUtils.clamp((u - 0.18) / 0.78, 0, 1);
+        const charEase = 1 - Math.pow(1 - charU, 3);
+        this.assistantBot.group.position.set(0, THREE.MathUtils.lerp(3.8, 1.06, charEase), 0);
+        this.assistantBot.setWalkVisual?.(1.0, Math.min(1, charEase * 1.35), charEase);
+        if (!this.entryRipple1Done && u >= 0.35) {
+          this.entryRipple1Done = true;
           this.spawnFloorRipple(0, 0, '#38BDF8');
         }
+        if (!this.entryRipple2Done && u >= 0.72) {
+          this.entryRipple2Done = true;
+          this.spawnFloorRipple(0, 0, '#F59E0B');
+        }
       }
+
       if (u >= 1.0) {
         this.entryAnimActive = false;
         this.camPos.copy(this.entryEndCam);
         this.pitch = -0.02;
         this.yaw = 0;
+        this.assistantBot?.group.position.set(0, 1.06, 0);
         this.assistantBot?.setWalkVisual?.(1.0, 1.0, 1.0);
-        this.spawnFloorRipple(0, 0, '#F59E0B');
+        this.spawnFloorRipple(0, 0, '#38BDF8');
+        if (this.entryBeamGroup) {
+          this.scene.remove(this.entryBeamGroup);
+          this.entryBeamGroup = null;
+        }
       }
     } else {
       const posLerp = this.isAutoGliding ? 0.068 : 0.18;

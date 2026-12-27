@@ -4240,6 +4240,56 @@ body.inspector-open .flow-host-guide {
   transition: transform 60ms linear;
 }
 
+/* Global Silky-Smooth Transitions Across Overlays, Panels & Interactive Cards */
+@keyframes smoothPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes smoothFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.vr-room-overlay:not([hidden]) {
+  animation: smoothFadeIn 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.web-chatbot-panel:not([hidden]),
+.vr-qa-panel:not([hidden]),
+.layer-panel:not([hidden]),
+.inspector-drawer-panel:not([hidden]),
+.modal-backdrop:not([hidden]) .modal-dialog {
+  animation: smoothPanelIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.btn,
+.vr-tour-btn,
+.vr-room-pill,
+.vr-lang-btn,
+.vr-qa-chip,
+.cinema-core-card,
+.project-card,
+.layer-tab-btn,
+.filter-btn {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 200ms ease,
+              border-color 200ms ease,
+              box-shadow 240ms ease,
+              color 180ms ease;
+}
+
+.cinema-core-card:hover,
+.project-card:hover {
+  transform: translateY(-4px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

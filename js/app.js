@@ -11,7 +11,7 @@ import { BuildTelemetryBar } from './buildTelemetryBar.js';
 import { InspectorDrawer } from './inspectorDrawer.js?v=20261227e';
 import { FlowHostGuide } from './flowHostGuide.js?v=20261227e';
 import { StoryScrubber } from './storyScrubber.js';
-import { VRCorridorStage, VR_ROOMS, TOUR_STOPS } from './vrCorridorStage.js?v=20261227f';
+import { VRCorridorStage, VR_ROOMS, TOUR_STOPS } from './vrCorridorStage.js?v=20261227g';
 import { VRAssistantBot } from './vrAssistantBot.js?v=20261227f';
 import { LipSyncPortraitStage } from './lipSyncStage.js?v=20261227f';
 import { DottedPortraitViewer } from './dottedPortrait.js?v=20261227e';
