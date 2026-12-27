@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { createDottedCharacterBot } from './dottedPortrait.js?v=20261227a';
-import { createCosmicBackdrop } from './cosmicBackdrop.js?v=20261227a';
+import { createDottedCharacterBot } from './dottedPortrait.js?v=20261227b';
+import { createCosmicBackdrop } from './cosmicBackdrop.js?v=20261227b';
 
 const HOLO_VIDEO_VERT = `
   varying vec2 vUv;
@@ -219,7 +219,7 @@ export const TOUR_STOPS = [
     tone: 'proud',
     chime: 622,
     title: '27% · Corner 03 · Senior UX & Accessibility (STGI)',
-    speech: 'Taking a recent accomplishment at STGI here at Road Three—I lead release-scale WCAG 2.1 AA, Section 508, and Apple VoiceOver audits across USDA, DOD, Perkins, and ProsperUS Borrower.'
+    speech: 'Taking a recent accomplishment at STGI here at Road Three—I lead release-scale WCAG 2.1 AA, Section 508, and Apple VoiceOver audits across all federal programs, USDA, Perkins, and ProsperUS Borrower.'
   },
   {
     id: 'tour-enablement',
@@ -584,6 +584,9 @@ export class VRCorridorStage {
     this.animatedObjects = [];
     this.parallaxRings = [];
     this.roadStrips = [];
+    this.roadPulses = [];
+    this.drones = [];
+    this.floorRipples = [];
     this.uxMatrixSlabs = [];
     this.uxMatrixExploded = false;
     this.hoveredEntry = null;
@@ -593,6 +596,8 @@ export class VRCorridorStage {
     this.navArrow = null;
     this.cosmic = null;
     this.dustMat = null;
+    this.centerLight = null;
+    this.targetLightColor = new THREE.Color('#38BDF8');
 
     this.initScene();
     this.buildDodecagonHall();
@@ -622,9 +627,9 @@ export class VRCorridorStage {
 
     this.scene.add(new THREE.AmbientLight('#9ec5e8', 1.0));
 
-    const centerLight = new THREE.PointLight('#38BDF8', 2.8, 28);
-    centerLight.position.set(0, 5.2, 0);
-    this.scene.add(centerLight);
+    this.centerLight = new THREE.PointLight('#38BDF8', 3.0, 32);
+    this.centerLight.position.set(0, 5.2, 0);
+    this.scene.add(this.centerLight);
 
     [0, 3, 6, 9].forEach((idx, i) => {
       const p = sectorCoords(idx, 12.2);
@@ -654,11 +659,67 @@ export class VRCorridorStage {
     this.scene.add(this.pointerReticle);
   }
 
+  createObservatoryFloorTexture() {
+    const c = document.createElement('canvas');
+    c.width = 1024;
+    c.height = 1024;
+    const ctx = c.getContext('2d');
+    const cx = 512;
+    const cy = 512;
+
+    const grad = ctx.createRadialGradient(cx, cy, 40, cx, cy, 512);
+    grad.addColorStop(0, '#0f1b2e');
+    grad.addColorStop(0.35, '#0b1220');
+    grad.addColorStop(0.75, '#070b14');
+    grad.addColorStop(1, '#04060a');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 1024, 1024);
+
+    // Concentric compass telemetry rings
+    [95, 165, 255, 345, 430, 485].forEach((r, idx) => {
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.strokeStyle = idx % 2 === 0 ? 'rgba(56, 189, 248, 0.22)' : 'rgba(129, 140, 248, 0.14)';
+      ctx.lineWidth = idx === 0 ? 2.5 : 1.2;
+      ctx.stroke();
+    });
+
+    // 72 fine compass degree tick marks + 12 bold corner spokes
+    for (let i = 0; i < 72; i++) {
+      const a = (i / 72) * Math.PI * 2;
+      const major = i % 6 === 0;
+      const r0 = major ? 95 : 420;
+      const r1 = 485;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+      ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+      ctx.strokeStyle = major ? 'rgba(56, 189, 248, 0.26)' : 'rgba(148, 163, 184, 0.12)';
+      ctx.lineWidth = major ? 1.8 : 0.8;
+      ctx.stroke();
+    }
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  spawnFloorRipple(x, z, color = '#38BDF8') {
+    const mesh = new THREE.Mesh(
+      new THREE.RingGeometry(0.18, 0.26, 36),
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false })
+    );
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.set(x, 0.04, z);
+    this.scene.add(mesh);
+    this.floorRipples.push({ mesh, age: 0, maxAge: 0.95 });
+  }
+
   buildDodecagonHall() {
-    // 12-Corner Monumental 360° Hall Floor (R = 23m)
+    // 12-Corner Monumental 360° Hall Floor (R = 23m) with Procedural Observatory Compass Texture
+    const floorTex = this.createObservatoryFloorTexture();
     const floor = new THREE.Mesh(
-      new THREE.CircleGeometry(23.5, 48),
-      new THREE.MeshStandardMaterial({ color: '#0a0f18', roughness: 0.22, metalness: 0.76 })
+      new THREE.CircleGeometry(23.5, 64),
+      new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.24, metalness: 0.72 })
     );
     floor.rotation.x = -Math.PI / 2;
     this.scene.add(floor);
@@ -706,6 +767,15 @@ export class VRCorridorStage {
       roadStrip.rotation.y = roadPos.outwardYaw;
       this.scene.add(roadStrip);
       this.roadStrips.push({ mesh: roadStrip, baseColor: color });
+
+      // Streaming Energy Data Pulse gliding continuously outward along each spoke road
+      const pulseMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(0.22, 0.03, 0.95),
+        new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9 })
+      );
+      pulseMesh.rotation.y = roadPos.outwardYaw;
+      this.scene.add(pulseMesh);
+      this.roadPulses.push({ mesh: pulseMesh, sectorIdx: i, phase: i * 0.37, color });
 
       const pillarP = sectorCoords(i + 0.5, 18.4);
       const nextPillarP = sectorCoords(i + 1.5, 18.4);
@@ -872,6 +942,44 @@ export class VRCorridorStage {
       };
       target.group.add(hitSphere);
       this.interactiveMeshes.push(hitSphere);
+    });
+
+    // 2 Interactive Patrolling Observatory Holo-Drones
+    [
+      { r: 9.8, y: 3.7, speed: 0.28, phase: 0.5, color: '#38BDF8', label: 'Telemetry Drone Alpha · Scanning 12-Corner Hall' },
+      { r: 12.4, y: 4.5, speed: -0.22, phase: 3.6, color: '#F59E0B', label: 'Accessibility Scanner Drone Beta · WCAG Contrast Live' }
+    ].forEach((cfg) => {
+      const dGroup = new THREE.Group();
+      const core = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.22, 1),
+        new THREE.MeshStandardMaterial({ color: '#e2e8f0', emissive: cfg.color, emissiveIntensity: 0.55, metalness: 0.8, roughness: 0.2 })
+      );
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(0.36, 0.025, 10, 28),
+        new THREE.MeshBasicMaterial({ color: cfg.color, transparent: true, opacity: 0.85 })
+      );
+      ring.rotation.x = Math.PI / 2;
+      const scanCone = new THREE.Mesh(
+        new THREE.ConeGeometry(0.45, 1.35, 16, 1, true),
+        new THREE.MeshBasicMaterial({ color: cfg.color, transparent: true, opacity: 0.08, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })
+      );
+      scanCone.position.y = -0.75;
+      const hit = new THREE.Mesh(
+        new THREE.SphereGeometry(0.52, 10, 10),
+        new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+      );
+      hit.userData = {
+        label: cfg.label,
+        onToggleSculpture: () => {
+          this.spawnFloorRipple(dGroup.position.x, dGroup.position.z, cfg.color);
+          this.assistantBot?.setGesture('pointRight', 1.0);
+          this.callbacks.onSculpturePulse?.(cfg.label);
+        }
+      };
+      dGroup.add(core, ring, scanCone, hit);
+      this.scene.add(dGroup);
+      this.interactiveMeshes.push(hit);
+      this.drones.push({ group: dGroup, ring, cfg });
     });
   }
 
@@ -1525,7 +1633,7 @@ export class VRCorridorStage {
       plaque: {
         eyebrow: 'ROAD 03 · STGI SENIOR UX',
         title: 'Accessibility & Inclusive UX',
-        body: 'Recent STGI accessibility foundation across USDA, DOD, Perkins & ProsperUS Borrower via WCAG 2.1 AA.',
+        body: 'Recent STGI accessibility foundation across all federal programs, USDA, Perkins & ProsperUS Borrower via WCAG 2.1 AA.',
         badge: 'OPEN CASE DEEP DIVE →'
       },
       action: { type: 'project', id: 'stgi-lending-accessibility' },
@@ -1928,7 +2036,17 @@ export class VRCorridorStage {
     this.raycaster.setFromCamera(this.pointerNDC, this.camera);
     const hits = this.raycaster.intersectObjects(this.interactiveMeshes, false);
     const topObj = hits[0]?.object;
-    if (!topObj) return;
+    if (!topObj) {
+      const floorHit = new THREE.Vector3();
+      if (this.raycaster.ray.intersectPlane(this.floorPlane, floorHit) && Math.hypot(floorHit.x, floorHit.z) < 20.5) {
+        this.spawnFloorRipple(floorHit.x, floorHit.z, '#38BDF8');
+      }
+      return;
+    }
+
+    if (hits[0]?.point) {
+      this.spawnFloorRipple(hits[0].point.x, hits[0].point.z, '#F59E0B');
+    }
 
     if (topObj.userData?.onToggleSculpture) {
       topObj.userData.onToggleSculpture();
@@ -2030,7 +2148,45 @@ export class VRCorridorStage {
     // Highlight active radiating spoke road & glide glowing 3D Navigator Arrow along active spoke
     this.roadStrips.forEach((road, idx) => {
       road.mesh.material.opacity = idx === this.activeSectorIdx ? 0.92 : 0.28;
+      if (idx === this.activeSectorIdx) {
+        this.targetLightColor.set(road.baseColor);
+      }
     });
+    if (this.centerLight) {
+      this.centerLight.color.lerp(this.targetLightColor, 0.05);
+    }
+
+    // Stream glowing data pulses along all 12 radiating spoke roads
+    if (!this.reducedMotion) {
+      for (const p of this.roadPulses) {
+        const prog = (t * 0.45 + p.phase) % 1.0;
+        const distR = 3.2 + prog * 12.0;
+        const pos = sectorCoords(p.sectorIdx, distR);
+        p.mesh.position.set(pos.x, 0.036, pos.z);
+        p.mesh.material.opacity = Math.sin(prog * Math.PI) * (p.sectorIdx === this.activeSectorIdx ? 0.95 : 0.42);
+      }
+      for (const d of this.drones) {
+        const a = t * d.cfg.speed + d.cfg.phase;
+        d.group.position.set(Math.cos(a) * d.cfg.r, d.cfg.y + Math.sin(t * 2.1 + d.cfg.phase) * 0.28, Math.sin(a) * d.cfg.r);
+        d.ring.rotation.z = t * 2.4;
+      }
+    }
+
+    // Animate tactile expanding floor shockwave ripples
+    for (let i = this.floorRipples.length - 1; i >= 0; i--) {
+      const rip = this.floorRipples[i];
+      rip.age += 0.016;
+      const p = rip.age / rip.maxAge;
+      if (p >= 1) {
+        this.scene.remove(rip.mesh);
+        rip.mesh.geometry.dispose();
+        rip.mesh.material.dispose();
+        this.floorRipples.splice(i, 1);
+      } else {
+        rip.mesh.scale.setScalar(1 + p * 6.5);
+        rip.mesh.material.opacity = (1 - p) * 0.8;
+      }
+    }
     if (this.navArrow) {
       const glidePulse = this.reducedMotion ? 8.8 : 7.6 + ((t * 1.4) % 1.0) * 3.8;
       const arrowPos = sectorCoords(this.activeSectorIdx, glidePulse);

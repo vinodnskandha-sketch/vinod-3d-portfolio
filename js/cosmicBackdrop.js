@@ -456,7 +456,43 @@ export function createCosmicBackdrop(
     return { ...built, cfg, prevPos: new THREE.Vector3(), curPos: new THREE.Vector3() };
   });
 
-  // 2b. Orbiting International Space Station (ISS), Space Center Command Hub & Multi-Stage Rockets
+  // 2b. Luminous Atmospheric Earth Horizon Crescent + Orbiting ISS, Space Center & Rockets
+  const earthGroup = new THREE.Group();
+  const earthMat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: {
+      uLightDir: { value: new THREE.Vector3(0.55, 0.45, 0.7).normalize() }
+    },
+    vertexShader: `
+      varying vec3 vNormal;
+      varying vec3 vViewDir;
+      void main() {
+        vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+        vNormal = normalize(normalMatrix * normal);
+        vViewDir = normalize(-mvPos.xyz);
+        gl_Position = projectionMatrix * mvPos;
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uLightDir;
+      varying vec3 vNormal;
+      varying vec3 vViewDir;
+      void main() {
+        float ndl = max(0.0, dot(vNormal, uLightDir));
+        float fresnel = pow(1.0 - max(0.0, dot(vNormal, vViewDir)), 3.2);
+        vec3 ocean = vec3(0.03, 0.08, 0.16) * (0.25 + ndl * 0.65);
+        vec3 limb = mix(vec3(0.22, 0.74, 0.97), vec3(0.96, 0.62, 0.04), 0.18) * fresnel * (0.55 + ndl * 0.9);
+        float alpha = clamp(0.18 + fresnel * 0.85 + ndl * 0.25, 0.0, 0.92);
+        gl_FragColor = vec4(ocean + limb, alpha);
+      }
+    `
+  });
+  const earthMesh = new THREE.Mesh(new THREE.SphereGeometry(16.5 * orbitScale, 42, 32), earthMat);
+  earthGroup.add(earthMesh);
+  earthGroup.position.set(22 * orbitScale, 20 * orbitScale, -48 * orbitScale);
+  root.add(earthGroup);
+
   const iss = createISSMesh(0.95 * orbitScale, '#38BDF8');
   iss.group.position.set(14.5 * orbitScale, 9.6 * orbitScale, -20.5 * orbitScale);
   iss.group.rotation.set(0.28, -0.5, 0.14);
@@ -535,8 +571,9 @@ export function createCosmicBackdrop(
       panel.rotation.x = Math.sin(t * 0.3 + idx * 0.2) * 0.14;
     });
 
-    // Spin Space Center Command Ring cleanly on its zero-G axis
+    // Spin Space Center Command Ring & Earth Horizon slowly
     spaceCenter.ringGroup.rotation.y = t * 0.24;
+    earthGroup.rotation.y = t * 0.015;
 
     // Ascend & arc Multi-Stage Rockets along deep orbital loops
     rockets.forEach((rk) => {
@@ -568,6 +605,7 @@ export function createCosmicBackdrop(
   const dispose = () => {
     galaxyGeo.dispose();
     galaxyMat.dispose();
+    earthMat.dispose();
   };
 
   return { root, shuttles, stations: [iss, spaceCenter], rockets, interactiveTargets, update, dispose };

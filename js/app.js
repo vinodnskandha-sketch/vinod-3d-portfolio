@@ -6,15 +6,15 @@ import {
   SKILLS_MATRIX,
   CREDENTIALS
 } from '../data/portfolio.js';
-import { PortfolioStage } from './portfolioStage.js?v=20261227a';
+import { PortfolioStage } from './portfolioStage.js?v=20261227b';
 import { BuildTelemetryBar } from './buildTelemetryBar.js';
 import { InspectorDrawer } from './inspectorDrawer.js';
-import { FlowHostGuide } from './flowHostGuide.js?v=20261227a';
+import { FlowHostGuide } from './flowHostGuide.js?v=20261227b';
 import { StoryScrubber } from './storyScrubber.js';
-import { VRCorridorStage, VR_ROOMS, TOUR_STOPS } from './vrCorridorStage.js?v=20261227a';
-import { VRAssistantBot } from './vrAssistantBot.js?v=20261227a';
-import { DottedPortraitViewer } from './dottedPortrait.js?v=20261227a';
-import { AmbientMusicEngine } from './ambientMusic.js?v=20261227a';
+import { VRCorridorStage, VR_ROOMS, TOUR_STOPS } from './vrCorridorStage.js?v=20261227b';
+import { VRAssistantBot } from './vrAssistantBot.js?v=20261227b';
+import { DottedPortraitViewer } from './dottedPortrait.js?v=20261227b';
+import { AmbientMusicEngine } from './ambientMusic.js?v=20261227b';
 import { CADLabViewer } from './cadViewer.js';
 import { analytics } from './analytics.js';
 

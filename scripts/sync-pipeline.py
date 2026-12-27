@@ -380,13 +380,13 @@ def main() -> None:
             "hostCaption": "Drag across the scanline particle grid to probe WCAG 2.1 AA contrast & VoiceOver focus rings.",
             "summary": (
                 "WCAG 2.1 AA, Section 508, and ADA audits tested with Apple VoiceOver in Chrome across "
-                "USDA, DOD, Perkins, and ProsperUS Borrower — anchored by the Peak Design System and Figma Make."
+                "federal programs, USDA, Perkins, and ProsperUS Borrower — anchored by the Peak Design System and Figma Make."
             ),
             "voiceOverSummary": (
                 "Act 1: Signal and Shield. Featuring STGI Senior UX work, WCAG 2.1 AA and Section 508 "
-                "audits with Apple VoiceOver in Chrome across USDA, DOD, Perkins, and ProsperUS Borrower."
+                "audits with Apple VoiceOver in Chrome across federal programs, USDA, Perkins, and ProsperUS Borrower."
             ),
-            "tags": ["WCAG 2.1 AA / Section 508", "Apple VoiceOver + Chrome", "USDA · DOD · Perkins · ProsperUS", "Peak Design System"],
+            "tags": ["WCAG 2.1 AA / Section 508", "Apple VoiceOver + Chrome", "Federal Programs · USDA · Perkins · ProsperUS", "Peak Design System"],
             "accent": "#38BDF8",
         },
         {

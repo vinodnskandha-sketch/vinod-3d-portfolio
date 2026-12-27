@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T07:24:41Z",
+  "generatedAt": "2026-12-27T00:35:31Z",
   "localFirst": true,
   "externalTelemetry": false,
   "extensions": [
@@ -277,12 +277,12 @@
       "kicker": "STGI Senior UX Specialist \u00b7 UX since 2008",
       "hostPose": "./assets/flow-host/host_act1.jpg",
       "hostCaption": "Drag across the scanline particle grid to probe WCAG 2.1 AA contrast & VoiceOver focus rings.",
-      "summary": "WCAG 2.1 AA, Section 508, and ADA audits tested with Apple VoiceOver in Chrome across USDA, DOD, Perkins, and ProsperUS Borrower \u2014 anchored by the Peak Design System and Figma Make.",
-      "voiceOverSummary": "Act 1: Signal and Shield. Featuring STGI Senior UX work, WCAG 2.1 AA and Section 508 audits with Apple VoiceOver in Chrome across USDA, DOD, Perkins, and ProsperUS Borrower.",
+      "summary": "WCAG 2.1 AA, Section 508, and ADA audits tested with Apple VoiceOver in Chrome across federal programs, USDA, Perkins, and ProsperUS Borrower \u2014 anchored by the Peak Design System and Figma Make.",
+      "voiceOverSummary": "Act 1: Signal and Shield. Featuring STGI Senior UX work, WCAG 2.1 AA and Section 508 audits with Apple VoiceOver in Chrome across federal programs, USDA, Perkins, and ProsperUS Borrower.",
       "tags": [
         "WCAG 2.1 AA / Section 508",
         "Apple VoiceOver + Chrome",
-        "USDA \u00b7 DOD \u00b7 Perkins \u00b7 ProsperUS",
+        "Federal Programs \u00b7 USDA \u00b7 Perkins \u00b7 ProsperUS",
         "Peak Design System"
       ],
       "accent": "#38BDF8"
