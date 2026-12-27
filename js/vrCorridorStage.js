@@ -280,7 +280,7 @@ export const TOUR_STOPS = [
     tone: 'proud',
     chime: 622,
     title: '27% · Corner 03 · Senior UX & Accessibility (STGI)',
-    speech: 'Taking a recent accomplishment at STGI here at Road Three—I lead release-scale WCAG 2.1 AA, Section 508, and Apple VoiceOver audits across all federal programs, USDA, Perkins, and ProsperUS Borrower.'
+    speech: 'At Road Three is my end-to-end design scope at STGI—leading UX design and WCAG 2.1 AA accessibility across federal programs, plus complex design automation, executive visual storytelling decks, Clueso guides, event print media, and marketing collateral.'
   },
   {
     id: 'tour-enablement',
@@ -1782,7 +1782,7 @@ export class VRCorridorStage {
       plaque: {
         eyebrow: 'ROAD 03 · STGI SENIOR UX',
         title: 'Accessibility & Inclusive UX',
-        body: 'Recent STGI accessibility foundation across all federal programs, USDA, Perkins & ProsperUS Borrower via WCAG 2.1 AA.',
+        body: 'End-to-end STGI design scope across federal programs: UX, WCAG 2.1 AA, automation, executive PPTs, Clueso, print & event media.',
         badge: 'OPEN CASE DEEP DIVE →'
       },
       action: { type: 'project', id: 'stgi-lending-accessibility' },

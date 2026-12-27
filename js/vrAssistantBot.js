@@ -85,7 +85,7 @@ const LOCALIZED_TEXT = {
     'tour-atrium': 'नमस्ते! मैं विनोद हूँ, एक मल्टी-डिसिप्लिनरी टेक प्रोफेशनल और डिज़ाइन जनरलिस्ट। मैंने मैकेनिकल इंजीनियरिंग और एर्गोनॉमिक्स से शुरुआत की, फिर एंटरप्राइज़ UX डिज़ाइन, वीडियो क्रिएशन और यूट्यूब में विस्तार किया, और आज इन सभी को निरंतर AI लर्निंग के साथ इस 12-कोनों वाले 360° स्टूडियो में जोड़ता हूँ।',
     'tour-ai-learning': 'रोड 01: मेरी वर्तमान टेक और AI लर्निंग यात्रा — मुझे नए AI मॉडल्स एक्सप्लोर करना, एजेंटिक वर्कफ़्लो और पायथन ऑटोमेशन पाइपलाइन बनाना पसंद है।',
     'tour-creator': 'रोड 02: मेरा वीडियो क्रिएटर और यूट्यूबर रूप — मैं Chemistry Simplified और Global Shift Daily चलाता हूँ, Premiere व After Effects में एडिटिंग करता हूँ और Suno AI संगीत बनाता हूँ।',
-    'tour-stgi-a11y': 'रोड 03: STGI में मेरी हालिया उपलब्धि — जहाँ मैं सभी फ़ेडरल प्रोजेक्ट्स, USDA, Perkins और ProsperUS के लिए WCAG 2.1 AA और Apple VoiceOver ऑडिट लीड करता हूँ।',
+    'tour-stgi-a11y': 'रोड 03: STGI में मेरा एंड-टू-एंड डिज़ाइन दायरा — जहाँ मैं सभी फ़ेडरल प्रोग्राम्स के लिए UX और WCAG 2.1 AA एक्सेसिबिलिटी के साथ-साथ डिज़ाइन ऑटोमेशन, विज़ुअल स्टोरी PPTs, Clueso गाइड्स, इवेंट प्रिंट मीडिया और मार्केटिंग कोलैटरल संभालता हूँ।',
     'tour-enablement': 'रोड 04: हालिया प्लेबुक से आगे बढ़कर अब मैं लाइव AI इंटीग्रेटेड कोडेड फ़िक्स, Figma Make और Peak डिज़ाइन सिस्टम ऑटोमेशन पर काम कर रहा हूँ।',
     'tour-adp-temenos': 'रोड 05: मेरा FinTech अनुभव — ADP में मैंने पेरोल टैक्स व वेज गार्निशमेंट वर्कफ़्लो सुधारे, और उससे पहले Temenos में Customer 360 बैंकिंग मॉड्यूल्स डिज़ाइन किए।',
     'tour-extensions': 'रोड 06: मैंने दैनिक ज़रूरतों के लिए ज़ीरो-टेलीमेट्री क्रोम एक्सटेंशन्स बनाए — क्वांटम सुरक्षा के लिए PQC Alert और प्राइवेट टोकन ट्रिमिंग के लिए LeanPrompt।',
@@ -100,7 +100,7 @@ const LOCALIZED_TEXT = {
     'tour-atrium': 'నమస్కారం! నేను వినోద్‌ను, మల్టీ-డిసిప్లినరీ టెక్ ప్రొఫెషనల్ & డిజైన్ జనరలిస్ట్‌ను. మెకానికల్ ఇంజనీరింగ్ & ఎర్గోనామిక్స్‌తో ప్రారంభించి, ఎంటర్‌ప్రైజ్ UX డిజైన్, వీడియో క్రియేషన్ మరియు యూట్యూబ్ ద్వారా ఇప్పుడు నిరంతర AI లెర్నింగ్‌తో వీటన్నింటినీ ఈ 12 కోణాల 360° స్టూడియోలో కలుపుతున్నాను.',
     'tour-ai-learning': 'రోడ్ 01: నా ప్రస్తుత టెక్ & AI లెర్నింగ్ ప్రయాణం — ఏజెంటిక్ వర్క్‌ఫ్లోలు, పైథాన్ ఆటోమేషన్ మరియు లోకల్-ఫస్ట్ టూల్స్ నిర్మించడం నాకు ఎంతో ఇష్టం.',
     'tour-creator': 'రోడ్ 02: వీడియో క్రియేటర్, ఎడిటర్ & యూట్యూబర్‌గా నా పని — Chemistry Simplified, Global Shift Daily ఛానెల్స్, Premiere ఎడిట్స్ మరియు Suno AI మ్యూజిక్ ఇక్కడ ఉన్నాయి.',
-    'tour-stgi-a11y': 'రోడ్ 03: STGI లో నా ఇటీవలి విజయం — అన్ని ఫెడరల్ ప్రాజెక్టులు, USDA మరియు Perkins కోసం WCAG 2.1 AA & Apple VoiceOver ఆడిట్లు నేను లీడ్ చేస్తున్నాను.',
+    'tour-stgi-a11y': 'రోడ్ 03: STGI లో నా ఎండ్-టు-ఎండ్ డిజైన్ బాధ్యత — అన్ని ఫెడరల్ ప్రోగ్రామ్స్ కోసం UX & WCAG 2.1 AA యాక్సెసిబిలిటీతో పాటు డిజైన్ ఆటోమేషన్, విజువల్ PPTs, Clueso గైడ్స్, ప్రింట్ మీడియా మరియు మార్కెటింగ్ కొలేటరల్ నిర్వహిస్తున్నాను.',
     'tour-enablement': 'రోడ్ 04: ప్లేబుక్ పునాది నుండి ముందుకు వెళ్లి లైవ్ AI కోడెడ్ ఫిక్సులు, Figma Make మరియు Peak డిజైన్ సిస్టమ్ ఆటోమేషన్ చేస్తున్నాను.',
     'tour-adp-temenos': 'రోడ్ 05: నా FinTech అనుభవం — ADP లో పేరోల్ టాక్స్ ప్రక్రియలు సులభం చేశాను, మరియు Temenos లో Customer 360 బ్యాంకింగ్ మాడ్యూల్స్ డిజైన్ చేశాను.',
     'tour-extensions': 'రోడ్ 06: నేను నిర్మించిన ప్రైవసీ క్రోమ్ ఎక్స్‌టెన్షన్లు — క్వాంటం రక్షణకు PQC Alert మరియు టోకెన్ ట్రిమ్మింగ్‌కు LeanPrompt.',
@@ -115,7 +115,7 @@ const LOCALIZED_TEXT = {
     'tour-atrium': 'ನಮಸ್ಕಾರ! ನಾನು ವಿನೋದ್, ಮಲ್ಟಿ-ಡಿಸಿಪ್ಲಿನರಿ ಟೆಕ್ ಪ್ರೊಫೆಷನಲ್ ಮತ್ತು ಡಿಸೈನ್ ಜನರಲಿಸ್ಟ್. ಮೆಕ್ಯಾನಿಕಲ್ ಎಂಜಿನಿಯರಿಂಗ್ ಮತ್ತು ಎರ್ಗೋನಾಮಿಕ್ಸ್‌ನಿಂದ ಆರಂಭಿಸಿ, ಎಂಟರ್‌ಪ್ರೈಸ್ UX ಡಿಸೈನ್, ವಿಡಿಯೋ ಕ್ರಿಯೇಷನ್ ಹಾಗೂ ಯೂಟ್ಯೂಬ್ ಮೂಲಕ ಇಂದು ನಿರಂತರ AI ಕಲಿಕೆಯೊಂದಿಗೆ ಇವೆಲ್ಲವನ್ನೂ ಈ 12 ಮೂಲೆಗಳ 360° ಸ್ಟುಡಿಯೋದಲ್ಲಿ ಸೇರಿಸುತ್ತಿದ್ದೇನೆ.',
     'tour-ai-learning': 'ಮಾರ್ಗ 01: ನನ್ನ ಈಗಿನ ಟೆಕ್ ಮತ್ತು AI ಕಲಿಕೆ — ಏಜೆಂಟಿಕ್ ವರ್ಕ್‌ಫ್ಲೋಗಳು, ಪೈಥಾನ್ ಆಟೋಮೇಷನ್ ಹಾಗೂ ಲೋಕಲ್-ಫಸ್ಟ್ ಟೂಲ್‌ಗಳನ್ನು ನಿರ್ಮಿಸುವುದು ನನ್ನ ಆಸಕ್ತಿ.',
     'tour-creator': 'ಮಾರ್ಗ 02: ವಿಡಿಯೋ ಕ್ರಿಯೇಟರ್, ಎಡಿಟರ್ ಮತ್ತು ಯೂಟ್ಯೂಬರ್ ಆಗಿ ನನ್ನ ಕೆಲಸ — Chemistry Simplified, Global Shift Daily, Premiere ಎಡಿಟ್‌ಗಳು ಮತ್ತು Suno AI ಸಂಗೀತ.',
-    'tour-stgi-a11y': 'ಮಾರ್ಗ 03: STGI ನಲ್ಲಿ ನನ್ನ ಇತ್ತೀಚಿನ ಸಾಧನೆ — ಎಲ್ಲಾ ಫೆಡರಲ್ ಯೋಜನೆಗಳು, USDA ಮತ್ತು Perkins ಗಾಗಿ WCAG 2.1 AA ಹಾಗೂ Apple VoiceOver ಆಡಿಟ್‌ಗಳನ್ನು ನಾನು ಲೀಡ್ ಮಾಡುತ್ತಿದ್ದೇನೆ.',
+    'tour-stgi-a11y': 'ಮಾರ್ಗ 03: STGI ನಲ್ಲಿ ನನ್ನ ಎಂಡ್-ಟು-ಎಂಡ್ ಡಿಸೈನ್ ಜವಾಬ್ದಾರಿ — ಎಲ್ಲಾ ಫೆಡರಲ್ ಪ್ರೋಗ್ರಾಮ್‌ಗಳಿಗಾಗಿ UX ಮತ್ತು WCAG 2.1 AA ಆಕ್ಸೆಸಿಬಿಲಿಟಿ ಜೊತೆಗೆ ಡಿಸೈನ್ ಆಟೋಮೇಷನ್, ವಿಜುವಲ್ PPTs, Clueso ಗೈಡ್‌ಗಳು, ಪ್ರಿಂಟ್ ಮೀಡಿಯಾ ಮತ್ತು ಮಾರ್ಕೆಟಿಂಗ್ ಕೊಲ್ಯಾಟರಲ್ ನಿರ್ವಹಿಸುತ್ತೇನೆ.',
     'tour-enablement': 'ಮಾರ್ಗ 04: ಪ್ಲೇಬುಕ್ ಹಂತದಿಂದ ಮುಂದೆ ಸಾಗಿ ಲೈವ್ AI ಕೋಡೆಡ್ ಫಿಕ್ಸ್‌ಗಳು, Figma Make ಮತ್ತು Peak ಡಿಸೈನ್ ಸಿಸ್ಟಮ್ ಆಟೋಮೇಷನ್ ಮಾಡುತ್ತಿದ್ದೇನೆ.',
     'tour-adp-temenos': 'ಮಾರ್ಗ 05: ನನ್ನ FinTech ಅನುಭವ — ADP ನಲ್ಲಿ ಪೇರೋಲ್ ಟ್ಯಾಕ್ಸ್ ಪ್ರಕ್ರಿಯೆಗಳನ್ನು ಸರಳಗೊಳಿಸಿದೆ ಮತ್ತು Temenos ನಲ್ಲಿ Customer 360 ಬ್ಯಾಂಕಿಂಗ್ ಮಾಡ್ಯೂಲ್‌ಗಳನ್ನು ವಿನ್ಯಾಸಗೊಳಿಸಿದೆ.',
     'tour-extensions': 'ಮಾರ್ಗ 06: ನಾನು ನಿರ್ಮಿಸಿದ ಪ್ರೈವಸಿ ಕ್ರೋಮ್ ಎಕ್ಸ್‌ಟೆನ್ಷನ್‌ಗಳಾದ PQC Alert ಮತ್ತು LeanPrompt.',
@@ -476,7 +476,7 @@ export class VRAssistantBot {
 
     if (resolvedClipId && typeof Audio !== 'undefined') {
       const audio = this.ensureAudioPipeline() || new Audio();
-      audio.src = `./assets/audio/${resolvedClipId}.mp3?v=20261227f`;
+      audio.src = `./assets/audio/${resolvedClipId}.mp3?v=20261227j`;
       audio.currentTime = 0;
       this.currentAudio = audio;
       this.audioOnDone = onDone || null;
@@ -715,7 +715,7 @@ export class VRAssistantBot {
         tone: 'proud',
         clipId: 'qa-a11y',
         reply:
-          'At STGI, I lead release-scale accessibility—WCAG 2.1 AA, Section 508, and VoiceOver in Chrome across all federal programs, USDA, Perkins, and ProsperUS Borrower—plus AI-integrated coded fixes and Peak Design System automation.'
+          'At STGI, I provide end-to-end design support across the organization—from UX design and WCAG 2.1 AA accessibility across federal programs to complex design automation, visual storytelling PPTs, Clueso guides, event print media, and marketing collateral.'
       };
     }
 

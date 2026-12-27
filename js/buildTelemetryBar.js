@@ -30,7 +30,7 @@ export class BuildTelemetryBar {
         (item) => `
         <button
           type="button"
-          class="build-showcase-card telemetry-pill${this.activeId === item.id ? ' active' : ''}"
+          class="build-showcase-card${this.activeId === item.id ? ' active' : ''}"
           data-build-id="${item.id}"
           data-group="${groupKey}"
           aria-pressed="${this.activeId === item.id ? 'true' : 'false'}"
@@ -41,7 +41,14 @@ export class BuildTelemetryBar {
             <span class="build-card-arrow" aria-hidden="true">↗</span>
           </div>
           <p class="build-card-desc">${item.tagline || item.summary || item.status || 'Interactive build details'}</p>
-          <span class="build-card-status">${item.status || 'Local-First Build'}</span>
+          <div class="build-card-footer">
+            <span class="build-card-status">${item.stats || item.status || 'Local-First Build'}</span>
+            ${
+              item.storeUrl
+                ? `<a class="build-store-link" href="${item.storeUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Chrome Store ↗</a>`
+                : ''
+            }
+          </div>
         </button>
       `
       )
@@ -65,7 +72,7 @@ export class BuildTelemetryBar {
 
     this.root.innerHTML = `
       <div class="builds-showcase-grid">
-        ${this.renderGroup(`${extCount} PRIVACY EXTENSIONS`, 'Chrome Extensions', this.data.extensions, 'extensions')}
+        ${this.renderGroup(`2 LIVE · 1 IN PROGRESS`, 'Chrome Extensions', this.data.extensions, 'extensions')}
         ${this.renderGroup(`${appCount} ACTIVE APPS`, 'Pipeline Applications', this.data.apps, 'apps')}
         ${this.renderGroup(`${labCount} MEDIA & AI LABS`, 'AI & Video Pipelines', this.data.videoLab, 'videolab')}
       </div>
@@ -74,7 +81,7 @@ export class BuildTelemetryBar {
 
   bindEvents() {
     this.root.addEventListener('click', (e) => {
-      const card = e.target.closest('.telemetry-pill');
+      const card = e.target.closest('.build-showcase-card');
       if (!card) return;
       const id = card.dataset.buildId;
       const item = this.itemMap.get(id);
@@ -87,7 +94,7 @@ export class BuildTelemetryBar {
 
   setActive(id) {
     this.activeId = id || null;
-    this.root.querySelectorAll('.telemetry-pill').forEach((btn) => {
+    this.root.querySelectorAll('.build-showcase-card').forEach((btn) => {
       const isActive = btn.dataset.buildId === this.activeId;
       btn.classList.toggle('active', isActive);
       btn.setAttribute('aria-pressed', String(isActive));

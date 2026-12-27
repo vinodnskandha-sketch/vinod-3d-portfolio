@@ -83,11 +83,20 @@ export class InspectorDrawer {
       </div>
 
       <h2 id="inspector-drawer-title" class="inspector-title">${item.name}</h2>
-      <p class="inspector-version">Build: <code>${item.version || 'v1.0'}</code> · Node #${(item.clusterIndex ?? 0) + 1}</p>
+      <p class="inspector-version">${item.stats ? `<strong>${item.stats}</strong>` : `Build: <code>${item.version || 'v1.0'}</code> · Node #${(item.clusterIndex ?? 0) + 1}`}</p>
 
       ${mediaHtml}
 
       <p class="inspector-summary">${item.summary}</p>
+
+      ${
+        item.problemSolved
+          ? `<div class="inspector-block inspector-callout">
+               <h3>Problem Solved &amp; User Impact</h3>
+               <p>${item.problemSolved}</p>
+             </div>`
+          : ''
+      }
 
       <div class="inspector-block">
         <h3>Stack &amp; Architecture</h3>
@@ -109,9 +118,11 @@ export class InspectorDrawer {
       ${this.renderInteractiveDemo(item)}
 
       <div class="inspector-actions">
-        <button type="button" class="btn btn-primary btn-sm" id="inspector-focus-btn">
-          Re-Center 3D Cluster
-        </button>
+        ${
+          item.storeUrl
+            ? `<a href="${item.storeUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Open on Chrome Web Store ↗</a>`
+            : `<button type="button" class="btn btn-primary btn-sm" id="inspector-focus-btn">Re-Center 3D Cluster</button>`
+        }
         <button type="button" class="btn btn-ghost btn-sm" id="inspector-dismiss-btn">
           Close Panel
         </button>

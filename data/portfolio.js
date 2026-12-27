@@ -7,7 +7,7 @@ export const PROFILE = {
   email: "vinodnskandha@gmail.com",
   portrait: "./assets/flow-host/vinod_real_studio.jpg",
   summary:
-    "Senior UX Designer with 8+ years of UX experience and 11+ years of overall industry experience. Evolved from Mechanical Engineering & 3D CAD into Enterprise FinTech UX, Release-Scale Accessibility Testing (SBA, Perkins, ProsperUS, LOS), Scalable Enablement Systems, Automation Skills, and Hands-On Design-to-Code.",
+    "Senior UX Designer with 8+ years of UX experience and 11+ years of overall industry experience. Evolved from Mechanical Engineering & 3D CAD into Enterprise FinTech UX, Release-Scale Accessibility Testing across federal programs, Scalable Enablement Systems, Automation Skills, and Hands-On Design-to-Code.",
   tagline:
     "Tracing usability problems from the screen right into the code — uniting spatial craft, release-scale accessibility, enablement tooling, and AI-native design.",
   links: {
@@ -20,7 +20,7 @@ export const PROFILE = {
     { value: "8+", label: "Years UX Experience", detail: "Enterprise Lending, Banking, HR, Tax & Gov" },
     { value: "100+", label: "Enablement Assets", detail: "83-Page Playbook, Clueso Guides & Training" },
     { value: "41", label: "3D CAD Models", detail: "5,976+ GrabCAD Downloads · SolidWorks & Rhino" },
-    { value: "2026", label: "HR Award & A11y Lead", detail: "SBA, Perkins, ProsperUS & LOS Audits" }
+    { value: "2026", label: "HR Award & A11y Lead", detail: "Release-Scale Federal Program Audits" }
   ]
 };
 
@@ -28,7 +28,7 @@ export const LATEST_IMPACT = [
   {
     id: "release-scale-a11y",
     badge: "2026 · HR Award & Accessibility Lead",
-    title: "Release-Scale ADA / WCAG Across SBA, Perkins & ProsperUS",
+    title: "Release-Scale ADA / WCAG Across Federal Programs",
     org: "STGI Technologies · Oct 2026 Recognition",
     description:
       "Consolidated 47 scan exports into 67 source-code issue groups, paired axe checks with VoiceOver & BrowserStack, and verified mobile fixes in Dev.",
@@ -65,13 +65,13 @@ export const EXPERIENCE_TIMELINE = [
     location: "Enterprise Lending, Banking & GovTech",
     current: true,
     summary:
-      "Joined learning lending UX from the ground up and scaled into a multidisciplinary practice spanning SBA/LOS/Perkins/ProsperUS product design, release-scale accessibility testing, enablement systems, automation skills, and hands-on frontend verification.",
+      "End-to-end design partner across the organization — handling everything from simple requests to complex design automation, spanning federal programs UX & WCAG accessibility, executive visual storytelling PPTs, Clueso walkthroughs, event & print media, and marketing collateral.",
     achievements: [
-      "2026: Standardized axe + keyboard + VoiceOver testing across SBA, Perkins & ProsperUS; consolidated 47 exports into 67 source-code issue groups; recognized in Oct 2026 HR performance award.",
+      "2026: Standardized axe + keyboard + VoiceOver testing across federal programs; consolidated 47 exports into 67 source-code issue groups; recognized in Oct 2026 HR performance award.",
       "2026: Delivered an 83-page quick-reference playbook, 22-link Clueso video series, Figma Make training template, UX Field Notes, and a 7-tool HR Design Hub pilot.",
       "2026: Built a reusable CSV consolidation skill, completed 47/60 frontend practice actions (HTML/CSS, Vue, Git), and explored an experimental offline Chrome accessibility helper prototype.",
       "2024–2025: Built repeatable LOS audit/revalidation trackers (13 borrower findings verified row-by-row), automation & orientation decks, and design-review handoff checklists.",
-      "2022–2023: Designed SBA Personal Financial Statement, Schedule of Liabilities, Disaster Declaration Lookup, and signer pre-fill workflows; pioneered team screen-reader testing."
+      "2022–2023: Designed complex federal program financial statement, schedule of liabilities, lookup, and signer pre-fill workflows; pioneered team screen-reader testing."
     ],
     stack: ["Figma", "AXE & VoiceOver", "BrowserStack", "Clueso", "HTML/CSS/Vue", "AI Skills"]
   },
@@ -168,7 +168,7 @@ export const EXPERIENCE_TIMELINE = [
 export const PROJECTS = [
   {
     id: "stgi-lending-accessibility",
-    title: "SBA, Perkins, ProsperUS & LOS Accessibility at Release Scale",
+    title: "Federal Programs Accessibility at Release Scale",
     category: "Enterprise UX & AI",
     year: "2022 – 2026",
     role: "Senior UX Designer · Accessibility & Enablement Lead · STGI",
@@ -178,12 +178,12 @@ export const PROJECTS = [
     image: "./assets/images/cover_a11y_lending.svg",
     proceduralType: "accessibility-grid",
     summary:
-      "Scaled from designing complex SBA lending forms into leading release-scale ADA/WCAG testing, 100+ AI-assisted enablement assets, and hands-on frontend defect tracing.",
+      "Scaled from designing complex federal program forms into end-to-end organizational design support, release-scale ADA/WCAG testing, design automation, visual storytelling PPTs, Clueso guides, print/event media, and marketing collateral.",
     challenge:
-      "Multi-role lending portals (Borrower, Lender, University, Back Office) generated raw, noisy scan exports while teams needed repeatable training, accessible patterns, and faster handoff cycles.",
+      "Multi-role enterprise portals generated raw, noisy scan exports while teams needed repeatable training, accessible patterns, and faster handoff cycles.",
     process: [
-      "Mapped complex financial workflows (SBA Personal Financial Statement, Schedule of Liabilities, Disaster Declaration Lookup, signer pre-fill).",
-      "Standardized automated axe checks + manual VoiceOver, keyboard & BrowserStack verification across SBA, Perkins, ProsperUS & LOS.",
+      "Mapped complex federal program financial workflows (financial statements, liability schedules, declaration lookup, and signer pre-fill).",
+      "Standardized automated axe checks + manual VoiceOver, keyboard & BrowserStack verification across federal programs.",
       "Built a reusable CSV consolidation skill to cluster 47 raw exports into 67 actionable source-code groups for engineering.",
       "Completed 47/60 frontend practice actions (HTML/CSS, Vue, DevTools, Git) to trace contrast and focus defects straight into code."
     ],

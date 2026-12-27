@@ -9,21 +9,50 @@
       "name": "PQC Alert",
       "shortLabel": "PQC Alert",
       "status": "Live \u00b7 Chrome Web Store",
-      "sourceMode": "store-placeholder",
-      "version": "MV3",
-      "summary": "Manifest V3 Chrome extension alerting users on quantum-vulnerable key exchange handshakes in real time.",
+      "sourceMode": "chrome-web-store-verified",
+      "version": "v1.0.2",
+      "stats": "v1.0.2 \u00b7 5.0 \u2605 \u00b7 8.14 KiB \u00b7 Updated Dec 5, 2026",
+      "storeUrl": "https://chromewebstore.google.com/detail/pqc-alert/ebblmlehghjiahlnhgpagfoehdbdahhe",
+      "problemSolved": "Standard browsers hide whether a site negotiates quantum-safe TLS 1.3 key exchange, leaving passwords and financial data exposed to 'harvest now, decrypt later' attacks. PQC Alert checks active tabs locally in 8.14 KiB and warns you before submitting sensitive data on classical-only sites.",
+      "summary": "Manifest V3 Chrome extension verifying hybrid Post-Quantum Cryptography (X25519MLKEM768 / NIST ML-KEM) on active tabs and warning before sharing sensitive data on unverified sites.",
       "stack": [
         "Chrome Manifest V3",
         "Service Worker",
-        "TLS / PQC Inspector",
-        "Local Popup UI"
+        "TLS 1.3 / ML-KEM",
+        "8.14 KiB Zero-Telemetry"
       ],
       "privacyPosture": "100% client-side inspection; zero telemetry, zero remote logging.",
       "toggleNote": "ON/OFF Note: Popup Master Toggle pauses inspection per active tab without disabling the extension.",
-      "hostCaption": "PQC Alert watches TLS handshakes locally in MV3 \u2014 toggle inspection OFF per tab anytime.",
+      "hostCaption": "PQC Alert (v1.0.2 · 5.0★ on Chrome Web Store) watches TLS 1.3 post-quantum handshakes locally in 8.14 KiB.",
       "thumbnail": "./assets/pipeline/calm_companion.jpg",
       "clusterIndex": 0,
       "accent": "#38BDF8",
+      "chapter": "pipeline"
+    },
+    {
+      "id": "calm-companion",
+      "group": "extensions",
+      "name": "Calm Companion",
+      "shortLabel": "Calm Companion",
+      "status": "Live \u00b7 Chrome Web Store",
+      "sourceMode": "chrome-web-store-verified",
+      "version": "v3.1.0",
+      "stats": "v3.1.0 \u00b7 3.13 MiB Offline 3D \u00b7 Updated Dec 21, 2026",
+      "storeUrl": "https://chromewebstore.google.com/detail/calm-companion/dboijjpipfdmgiidlmpblhogikhbpokg",
+      "problemSolved": "Intense AI-assisted work sessions cause cognitive fatigue while leaving password and sensitive inputs exposed on-screen. Calm Companion lowers mental load with offline 3D desk avatars (Cozy Cat & Sunny Cloud) that gently pace your session and automatically shield sensitive input fields.",
+      "summary": "Calming 3D desk companion extension (Cozy Cat & Sunny Cloud) built to reduce cognitive load while working with AI and automatically shield sensitive password inputs.",
+      "stack": [
+        "Chrome Manifest V3",
+        "Bundled Offline 3D",
+        "Privacy Shield",
+        "3.13 MiB Local-First"
+      ],
+      "privacyPosture": "Runs strictly offline with locally bundled 3D rendering; never transmits typed or copied text.",
+      "toggleNote": "ON/OFF Note: Switch characters (Cozy Cat / Sunny Cloud), tone (Playful / Gentle / Minimal), and nudge frequency anytime.",
+      "hostCaption": "Calm Companion (v3.1.0 live on Chrome Web Store) pairs interactive 3D desk avatars with automatic password privacy shielding.",
+      "thumbnail": "./assets/pipeline/calm_companion.jpg",
+      "clusterIndex": 1,
+      "accent": "#F59E0B",
       "chapter": "pipeline"
     },
     {
@@ -32,9 +61,11 @@
       "name": "LeanPrompt",
       "shortLabel": "LeanPrompt",
       "status": "In Progress \u00b7 Local Build",
-      "sourceMode": "store-placeholder",
+      "sourceMode": "local-in-progress",
       "version": "MV3 Dev",
-      "summary": "Local prompt & token trimmer reducing verbose LLM context noise before submission (paired with Calm Companion v3.2.0 local MV3 patterns).",
+      "stats": "In Progress \u00b7 Local MV3 Token Trimmer",
+      "problemSolved": "Verbose, repetitive prompts waste LLM token budgets and slow down iterative AI workflows. LeanPrompt compresses redundant phrasing locally in-browser before submission with 1-click Undo.",
+      "summary": "Local prompt & token trimmer in active development to reduce verbose LLM context noise before submission with 1-click undo.",
       "stack": [
         "Chrome Manifest V3",
         "Client Tokenizer",
@@ -43,9 +74,9 @@
       ],
       "privacyPosture": "Strictly local-first: zero prompt text leaves the browser or hits third-party servers.",
       "toggleNote": "ON/OFF Note: Inline pill toggle switches compression ON/OFF with 1-click Undo to restore original prompt.",
-      "hostCaption": "LeanPrompt trims LLM prompt bloat in-browser so zero prompt text ever leaves your machine.",
+      "hostCaption": "LeanPrompt (in progress) trims LLM prompt bloat in-browser so zero prompt text ever leaves your machine.",
       "thumbnail": "./assets/pipeline/calm_companion.jpg",
-      "clusterIndex": 1,
+      "clusterIndex": 2,
       "accent": "#7DD3FC",
       "chapter": "pipeline"
     }
@@ -59,6 +90,7 @@
       "status": "Closed Testing \u00b7 Android",
       "sourceMode": "workspace-verified",
       "version": "Android 16 (API 36)",
+      "problemSolved": "Endless social-feed notifications hijack focus while most detox apps ironically track users with ad SDKs. Unplug Me provides a strictly offline, ad-free breathing mandala and focus timer built for Android 16.",
       "summary": "Minimalist digital detox companion built with Capacitor, procedural SVG focus mandalas, and synthesized Web Audio breathing cues.",
       "stack": [
         "Capacitor",
@@ -83,6 +115,7 @@
       "status": "Active \u00b7 macOS Studio",
       "sourceMode": "workspace-verified",
       "version": "macOS + YouTube v3",
+      "problemSolved": "Recording clean whiteboard lessons on an iPad normally requires tedious OBS scenes, manual trimming, and slow browser uploads. iPad Class Studio captures USB video directly on macOS, composites picture-in-picture, and uploads Private-Draft lessons automatically.",
       "summary": "Excalidraw & iPad whiteboard-to-video rig with CoreMediaIO USB capture, Luma PiP keying, and automated Private-Draft lecture uploads (Chemistry Simplified stitcher)",
       "stack": [
         "SwiftUI",
@@ -107,6 +140,7 @@
       "status": "Active \u00b7 Local Quant Lab",
       "sourceMode": "workspace-verified",
       "version": "Python 3 \u00b7 Local Cockpit",
+      "problemSolved": "Discretionary equities research suffers from regime shifts and emotional bias. zerodha-ai-lab gates signals locally using a 2-state GaussianHMM regime detector, triple-barrier labeling, and calibrated LightGBM with a hard capital-floor kill-switch.",
       "summary": "Local systematic equities research lab pairing a 2-state GaussianHMM regime gate, triple-barrier labeling, and calibrated LightGBM scoring.",
       "stack": [
         "Python",
@@ -131,6 +165,7 @@
       "status": "APK Built \u00b7 Android",
       "sourceMode": "workspace-verified",
       "version": "Kotlin \u00b7 Material 3",
+      "problemSolved": "Users rarely notice which installed Android apps quietly hold high-risk camera, mic, or background permissions. VeilGuard audits declared PackageManager permissions strictly on-device with zero network uploads.",
       "summary": "On-device Android app-permission auditor inspecting declared PackageManager risks cleanly without cloud uploads.",
       "stack": [
         "Kotlin",
@@ -154,6 +189,7 @@
       "status": "Play Store Kit \u00b7 Android + PWA",
       "sourceMode": "workspace-verified",
       "version": "Android + PWA",
+      "problemSolved": "Modern mobile puzzle games bury 2 minutes of play under intrusive video ads and trackers. Zip delivers a fast, deterministic daily Hamiltonian-path logic puzzle with zero ads and full offline PWA play.",
       "summary": "Ad-free Hamiltonian-path daily logic puzzle alongside PlayFirst and CompatibilityX in the ADFreeDeveloper 5-app portfolio.",
       "stack": [
         "TypeScript",
@@ -277,13 +313,13 @@
       "kicker": "STGI Senior UX Specialist \u00b7 UX since 2008",
       "hostPose": "./assets/flow-host/host_act1.jpg",
       "hostCaption": "Drag across the scanline particle grid to probe WCAG 2.1 AA contrast & VoiceOver focus rings.",
-      "summary": "WCAG 2.1 AA, Section 508, and ADA audits tested with Apple VoiceOver in Chrome across federal programs, USDA, Perkins, and ProsperUS Borrower \u2014 anchored by the Peak Design System and Figma Make.",
-      "voiceOverSummary": "Act 1: Signal and Shield. Featuring STGI Senior UX work, WCAG 2.1 AA and Section 508 audits with Apple VoiceOver in Chrome across federal programs, USDA, Perkins, and ProsperUS Borrower.",
+      "summary": "End-to-end design ownership across federal programs — from UX design, WCAG 2.1 AA / Section 508 audits, and design automation to executive PPT visual stories, Clueso guides, event & print media, and marketing collateral.",
+      "voiceOverSummary": "Act 1: Signal and Shield. Featuring end-to-end UX design, WCAG 2.1 AA accessibility across federal programs, visual storytelling decks, Clueso guides, print media, and design automation.",
       "tags": [
         "WCAG 2.1 AA / Section 508",
-        "Apple VoiceOver + Chrome",
-        "Federal Programs \u00b7 USDA \u00b7 Perkins \u00b7 ProsperUS",
-        "Peak Design System"
+        "End-to-End UX & Automation",
+        "Federal Programs · Generic Scope",
+        "PPTs · Clueso · Print & Events"
       ],
       "accent": "#38BDF8"
     },
