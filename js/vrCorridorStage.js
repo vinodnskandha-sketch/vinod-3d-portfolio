@@ -2365,35 +2365,26 @@ export class VRCorridorStage {
       const droneArc = Math.sin(u * Math.PI); // 0 -> 1 at midpoint -> 0 on arrival
 
       if (this.camGlideUsePolar) {
-        // Pull back inward toward center at midpoint for sweeping wide angle, then swoop in
-        const r = Math.max(3.6, THREE.MathUtils.lerp(this.camGlideStartR, this.camGlideEndR, ease) - droneArc * 2.2);
+        // Pure prime-lens physical pull-back & gentle drone lift (zero FOV stretching or flattening!)
+        const r = Math.max(3.8, THREE.MathUtils.lerp(this.camGlideStartR, this.camGlideEndR, ease) - droneArc * 2.1);
         const dTheta = shortestAngleDelta(this.camGlideEndTheta, this.camGlideStartTheta);
         const theta = this.camGlideStartTheta + dTheta * ease;
         const baseY = THREE.MathUtils.lerp(this.camGlideStartPos.y, this.targetCamPos.y, ease);
-        this.camPos.set(Math.sin(theta) * r, baseY + droneArc * 2.25, -Math.cos(theta) * r);
+        this.camPos.set(Math.sin(theta) * r, baseY + droneArc * 0.95, -Math.cos(theta) * r);
       } else {
         this.camPos.lerpVectors(this.camGlideStartPos, this.targetCamPos, ease);
-        this.camPos.y += droneArc * 1.85;
+        this.camPos.y += droneArc * 0.85;
       }
 
       const dYaw = shortestAngleDelta(this.targetYaw, this.camGlideStartYaw);
       this.yaw = this.camGlideStartYaw + dYaw * ease;
-      // Gentle downward drone tilt at peak altitude, leveling cleanly back to eye-level on zoom-in
-      this.pitch = THREE.MathUtils.lerp(this.camGlideStartPitch, this.targetPitch, ease) - droneArc * 0.14;
-
-      // Subtle cinematic dolly-zoom FOV widen on pull-out, tightening back on settle
-      const targetFov = (this.baseFov || 62) + droneArc * 8.5;
-      if (Math.abs(this.camera.fov - targetFov) > 0.05) {
-        this.camera.fov = targetFov;
-        this.camera.updateProjectionMatrix();
-      }
+      // Subtle cinema-drone horizon tilt so vertical exhibits & Vinod stay 100% unflattened
+      this.pitch = THREE.MathUtils.lerp(this.camGlideStartPitch, this.targetPitch, ease) - droneArc * 0.05;
 
       if (u >= 1.0) {
         this.camPos.copy(this.targetCamPos);
         this.yaw = this.targetYaw;
         this.pitch = this.targetPitch;
-        this.camera.fov = this.baseFov || 62;
-        this.camera.updateProjectionMatrix();
         this.isAutoGliding = false;
       }
     } else {
