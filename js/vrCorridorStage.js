@@ -12,16 +12,18 @@ const HOLO_VIDEO_VERT = `
 
 const HOLO_VIDEO_FRAG = `
   uniform sampler2D uMap;
+  uniform sampler2D uPrevMap;
+  uniform float uBlend;
   uniform float uTime;
   uniform float uSpeech;
   uniform float uFlipX;
+  uniform float uPrevFlipX;
   uniform float uFade;
   uniform float uReveal;
   varying vec2 vUv;
 
-  void main() {
-    vec2 uv = vec2(uFlipX < 0.0 ? (1.0 - vUv.x) : vUv.x, vUv.y);
-
+  vec4 sampleClip(sampler2D mapTex, vec2 rawUv, float flipVal) {
+    vec2 uv = vec2(flipVal < 0.0 ? (1.0 - rawUv.x) : rawUv.x, rawUv.y);
     // Real-time audio-driven photographic mouth articulation on full-body Vinod (mouth at x=0.50, y=0.818)
     vec2 mDelta = uv - vec2(0.50, 0.818);
     vec2 mNorm = vec2(mDelta.x / 0.018, mDelta.y / 0.014);
@@ -30,32 +32,40 @@ const HOLO_VIDEO_FRAG = `
     vec2 sampleUv = uv;
     sampleUv.y += lowerJaw * clamp(uSpeech, 0.0, 1.0) * 0.0065;
 
-    vec4 tex = texture2D(uMap, clamp(sampleUv, 0.001, 0.999));
+    vec4 tex = texture2D(mapTex, clamp(sampleUv, 0.001, 0.999));
     vec3 col = tex.rgb;
     float cavity = exp(-(mNorm.x * mNorm.x * 2.5 + mNorm.y * mNorm.y * 4.5)) * smoothstep(0.1, 0.65, uSpeech);
     col *= (1.0 - cavity * 0.45);
     float luma = dot(col, vec3(0.299, 0.587, 0.114));
-
-    // Cleanly key out pure-black Flow backdrop while keeping rich skin/jacket tones
     float keyAlpha = smoothstep(0.032, 0.135, luma);
-
-    // Soft feathered border cropping far-left/right studio edges cleanly so ONLY full-body Vinod appears in 3D space
     float edgeX = smoothstep(0.20, 0.30, uv.x) * smoothstep(0.84, 0.74, uv.x);
     float edgeY = smoothstep(0.01, 0.08, uv.y) * smoothstep(0.99, 0.92, uv.y);
+    return vec4(col, keyAlpha * edgeX * edgeY);
+  }
+
+  void main() {
+    vec4 cur = sampleClip(uMap, vUv, uFlipX);
+    vec4 blended = cur;
+    if (uBlend < 0.999) {
+      vec4 prev = sampleClip(uPrevMap, vUv, uPrevFlipX);
+      blended = mix(prev, cur, uBlend);
+    }
 
     // Volumetric top-to-down holographic portal load sweep (uReveal 0 -> 1, reveals head -> feet!)
     float revealEdge = 1.0 - uReveal;
-    float revealMask = smoothstep(revealEdge - 0.04, revealEdge + 0.06, uv.y);
-    float scanBeam = smoothstep(0.08, 0.0, abs(uv.y - revealEdge)) * (1.0 - smoothstep(0.96, 1.0, uReveal));
+    float revealMask = smoothstep(revealEdge - 0.04, revealEdge + 0.06, vUv.y);
+    float scanBeam = smoothstep(0.08, 0.0, abs(vUv.y - revealEdge)) * (1.0 - smoothstep(0.96, 1.0, uReveal));
 
-    float alpha = keyAlpha * edgeX * edgeY * uFade * revealMask;
+    float alpha = blended.a * uFade * revealMask;
     if (alpha < 0.02) discard;
 
-    // Subtle cinematic holographic scanline, materialization beam & speech-reactive cyan rim
-    float scan = 0.97 + 0.03 * sin(uv.y * 210.0 - uTime * 3.4);
-    float rim = (1.0 - edgeX) * 0.35 + smoothstep(0.12, 0.0, uv.y) * 0.3;
-    vec3 holoTint = vec3(0.22, 0.74, 0.97) * (rim * (0.24 + uSpeech * 0.4) + scanBeam * 1.45);
-    gl_FragColor = vec4(col * scan + holoTint, alpha * 0.98);
+    // Subtle cinematic holographic scanline, crossfade shimmer, materialization beam & speech-reactive cyan rim
+    float scan = 0.97 + 0.03 * sin(vUv.y * 210.0 - uTime * 3.4);
+    float edgeX = smoothstep(0.20, 0.30, vUv.x) * smoothstep(0.84, 0.74, vUv.x);
+    float rim = (1.0 - edgeX) * 0.35 + smoothstep(0.12, 0.0, vUv.y) * 0.3;
+    float crossGlow = sin(clamp(uBlend, 0.0, 1.0) * 3.14159) * 0.16;
+    vec3 holoTint = vec3(0.22, 0.74, 0.97) * (rim * (0.24 + uSpeech * 0.4) + scanBeam * 1.45 + crossGlow);
+    gl_FragColor = vec4(blended.rgb * scan + holoTint, alpha * 0.98);
   }
 `;
 
@@ -87,6 +97,8 @@ function createHologramVideoPresenter({ welcomeSrc, presentSrc, aiPresentSrc, wa
     celebrate: makeVid(celebrateSrc || welcomeSrc)
   };
   let activeKey = 'welcome';
+  let prevKey = 'welcome';
+  let blendProgress = 1.0;
   clips.welcome.video.play().catch(() => {});
 
   const material = new THREE.ShaderMaterial({
@@ -97,9 +109,12 @@ function createHologramVideoPresenter({ welcomeSrc, presentSrc, aiPresentSrc, wa
     side: THREE.DoubleSide,
     uniforms: {
       uMap: { value: clips.welcome.tex },
+      uPrevMap: { value: clips.welcome.tex },
+      uBlend: { value: 1.0 },
       uTime: { value: 0 },
       uSpeech: { value: 0 },
       uFlipX: { value: 1.0 },
+      uPrevFlipX: { value: 1.0 },
       uFade: { value: 1.0 },
       uReveal: { value: 1.0 },
       uPointerLocal: { value: new THREE.Vector3() },
@@ -170,15 +185,25 @@ function createHologramVideoPresenter({ welcomeSrc, presentSrc, aiPresentSrc, wa
         ? 'present'
         : 'welcome';
     if (nextKey !== activeKey) {
-      clips[activeKey]?.video.pause();
+      prevKey = activeKey;
+      material.uniforms.uPrevMap.value = clips[prevKey].tex;
+      material.uniforms.uPrevFlipX.value = material.uniforms.uFlipX.value;
       activeKey = nextKey;
       material.uniforms.uMap.value = clips[activeKey].tex;
+      blendProgress = 0.0;
+      material.uniforms.uBlend.value = 0.0;
     }
     if (nextKey !== 'walk') {
       material.uniforms.uFlipX.value = 1.0;
       material.uniforms.uFade.value = 1.0;
     }
     clips[activeKey].video.play().catch(() => {});
+  };
+
+  const setWalkRate = (rate = 1.0) => {
+    if (clips.walk?.video) {
+      clips.walk.video.playbackRate = Math.min(1.35, Math.max(0.55, rate));
+    }
   };
 
   const setWalkVisual = (flipX = 1.0, fade = 1.0, reveal = 1.0) => {
@@ -196,8 +221,16 @@ function createHologramVideoPresenter({ welcomeSrc, presentSrc, aiPresentSrc, wa
     ringMat.opacity = 0.58 + speechSmooth * 0.4;
   };
 
-  const update = (t) => {
+  const update = (t, dt = 0.016) => {
     material.uniforms.uTime.value = t;
+    if (blendProgress < 1.0) {
+      blendProgress = Math.min(1.0, blendProgress + dt / 0.42);
+      const smooth = blendProgress * blendProgress * (3 - 2 * blendProgress);
+      material.uniforms.uBlend.value = smooth;
+      if (blendProgress >= 1.0 && prevKey !== activeKey) {
+        clips[prevKey]?.video.pause();
+      }
+    }
   };
 
   const dispose = () => {
@@ -209,7 +242,7 @@ function createHologramVideoPresenter({ welcomeSrc, presentSrc, aiPresentSrc, wa
     material.dispose();
   };
 
-  return { group, hitProxy, material, setGesture, setWalkVisual, setMouthLevel, update, dispose };
+  return { group, hitProxy, material, setGesture, setWalkVisual, setWalkRate, setMouthLevel, update, dispose };
 }
 
 const DODECAGON_CORNERS = 12;
@@ -689,6 +722,7 @@ export class VRCorridorStage {
     this.buildDodecagonHall();
     this.buildCenterStageAndNavigator();
     this.buildAll12CornerSculptures();
+    this.buildSculptureLegendsAndPipelines();
     this.buildAll12Exhibits();
     this.buildSimple3DIcons();
     this.bindEvents();
@@ -1513,6 +1547,65 @@ export class VRCorridorStage {
     }
   }
 
+  buildSculptureLegendsAndPipelines() {
+    const legends = [
+      { idx: 0, text: '00 · GENERALIST CORE', color: '#38BDF8' },
+      { idx: 1, text: '01 · AI NEURAL NODE', color: '#7DD3FC' },
+      { idx: 2, text: '02 · MEDIA WAVEFORM', color: '#F59E0B' },
+      { idx: 3, text: '03 · WCAG A11Y MATRIX', color: '#38BDF8' },
+      { idx: 4, text: '04 · AI CODED FIXES', color: '#818CF8' },
+      { idx: 5, text: '05 · FINTECH VAULT', color: '#60A5FA' },
+      { idx: 6, text: '06 · PQC SECURITY', color: '#7DD3FC' },
+      { idx: 7, text: '07 · 5-APP PIPELINE', color: '#38BDF8' },
+      { idx: 8, text: '08 · EV CAD TURBINE', color: '#F59E0B' },
+      { idx: 9, text: '09 · ERGONOMICS', color: '#E6B17A' },
+      { idx: 10, text: '10 · XR SHADER LAB', color: '#38BDF8' },
+      { idx: 11, text: '11 · FARM & ROOTS', color: '#D97757' }
+    ];
+
+    legends.forEach(({ idx, text, color }) => {
+      const sp = sectorCoords(idx + 0.24, 11.4);
+      const ep = sectorCoords(idx, 15.1);
+
+      // Sleek floating spatial legend badge above each interactive 3D sculpture
+      const c = document.createElement('canvas');
+      c.width = 384;
+      c.height = 72;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = 'rgba(8, 12, 20, 0.86)';
+      ctx.beginPath();
+      ctx.roundRect(6, 8, 372, 56, 28);
+      ctx.fill();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.fillStyle = '#F3F5F7';
+      ctx.font = '700 22px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 192, 37);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const badge = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0.92, depthWrite: false }));
+      badge.position.set(sp.x, 1.98, sp.z);
+      badge.scale.set(1.55, 0.29, 1);
+      this.scene.add(badge);
+
+      // Glowing floor-to-exhibit pipeline conduit linking the 3D sculpture directly to its exhibit screen
+      const conduitGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(sp.x, 0.14, sp.z),
+        new THREE.Vector3((sp.x + ep.x) * 0.5, 0.08, (sp.z + ep.z) * 0.5),
+        new THREE.Vector3(ep.x, 1.15, ep.z)
+      ]);
+      const conduit = new THREE.Line(
+        conduitGeo,
+        new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.42 })
+      );
+      this.scene.add(conduit);
+    });
+  }
+
   buildSimple3DIcons() {
     const iconColors = [
       '#38BDF8', '#7DD3FC', '#F59E0B', '#38BDF8', '#818CF8', '#60A5FA',
@@ -2050,6 +2143,7 @@ export class VRCorridorStage {
       this.botWalkElapsed = 0;
       this.botWalkDuration = this.reducedMotion ? 0.01 : 1.45;
       this.botIsWalking = true;
+      this.botArriveBlended = false;
       this.assistantBot.setGesture('walk', 1.0);
     } else {
       this.botIsWalking = false;
@@ -2531,14 +2625,26 @@ export class VRCorridorStage {
         const camRightZ = -Math.sin(this.yaw);
         const lateral = moveX * camRightX + moveZ * camRightZ;
         const flipX = lateral >= -0.05 ? 1.0 : -1.0;
-        const holoShimmer = 1.0 - 0.16 * Math.sin(u * Math.PI);
-        this.assistantBot.setWalkVisual?.(flipX, holoShimmer);
+
+        // Match walk video speed to instantaneous velocity so feet never slide while decelerating
+        const velProfile = Math.sin(u * Math.PI);
+        this.assistantBot.setWalkRate?.(0.62 + velProfile * 0.62);
+
+        // Begin smooth 0.42s holographic crossfade into stand-by pose at u=0.76 as Vinod settles in
+        if (u >= 0.76 && !this.botArriveBlended) {
+          this.botArriveBlended = true;
+          this.assistantBot.setGesture(this.botArriveGesture || 'present', 1.0);
+        } else if (!this.botArriveBlended) {
+          this.assistantBot.setWalkVisual?.(flipX, 0.96, 1.0);
+        }
 
         if (u >= 1.0) {
           this.botIsWalking = false;
+          this.botArriveBlended = false;
           this.assistantBot.group.position.copy(this.botTargetPos);
-          this.assistantBot.setWalkVisual?.(1.0, 1.0);
+          this.assistantBot.setWalkVisual?.(1.0, 1.0, 1.0);
           this.assistantBot.setGesture(this.botArriveGesture || 'present', 1.0);
+          this.spawnFloorRipple(this.botTargetPos.x, this.botTargetPos.z, '#38BDF8');
         }
       }
       const lookAtAngle = Math.atan2(
