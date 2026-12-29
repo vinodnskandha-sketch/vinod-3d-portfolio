@@ -4517,6 +4517,119 @@ body.inspector-open .flow-host-guide {
   }
 }
 
+/* 4-Stage Interactive AI Orchestration Architecture Strip */
+.orchestration-flow {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+  gap: 10px;
+  align-items: stretch;
+  margin: 0 0 14px;
+}
+
+.orch-node {
+  text-align: left;
+  background: rgba(11, 16, 26, 0.86);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 16px;
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 180ms ease,
+              background-color 180ms ease,
+              box-shadow 220ms ease;
+}
+
+.orch-node:hover,
+.orch-node.active {
+  transform: translateY(-2px);
+  border-color: rgba(56, 189, 248, 0.65);
+  background: linear-gradient(145deg, rgba(16, 28, 46, 0.94), rgba(14, 18, 28, 0.94));
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38), inset 0 0 0 1px rgba(56, 189, 248, 0.18);
+}
+
+.orch-step {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--cyan);
+}
+
+.orch-node.active .orch-step {
+  color: var(--amber);
+}
+
+.orch-node strong {
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  color: #F3F5F7;
+}
+
+.orch-node small {
+  font-size: 0.74rem;
+  line-height: 1.38;
+  color: var(--text-muted);
+}
+
+.orch-arrow {
+  align-self: center;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  color: rgba(56, 189, 248, 0.7);
+}
+
+.orch-detail-bar {
+  margin: 0 0 26px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  background: rgba(10, 15, 25, 0.78);
+  font-size: 0.88rem;
+  line-height: 1.48;
+  color: var(--text-secondary);
+}
+
+.orch-detail-bar strong {
+  color: var(--cyan);
+}
+
+[data-theme="light"] .orch-node {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+[data-theme="light"] .orch-node.active {
+  background: rgba(240, 249, 255, 0.98);
+  border-color: #0284c7;
+}
+
+[data-theme="light"] .orch-node strong {
+  color: #0f172a;
+}
+
+[data-theme="light"] .orch-detail-bar {
+  background: rgba(248, 250, 252, 0.95);
+  color: #334155;
+}
+
+@media (max-width: 960px) {
+  .orchestration-flow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .orch-arrow {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .orchestration-flow {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

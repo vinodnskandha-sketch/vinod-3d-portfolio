@@ -2,14 +2,14 @@ export const PROFILE = {
   name: "Vinod N",
   fullName: "Vinod N Nagabhushana",
   handle: "vinodnskandha",
-  headline: "Senior UX Designer · Accessibility & Knowledge Enablement Lead · AI-Assisted Experience Design",
+  headline: "AI Orchestrator · Senior UX Designer · Accessibility & Design Automation Lead",
   location: "Bengaluru, Karnataka, India",
   email: "vinodnskandha@gmail.com",
   portrait: "./assets/flow-host/vinod_real_studio.jpg",
   summary:
-    "Senior UX Designer with 8+ years of UX experience and 11+ years of overall industry experience. Evolved from Mechanical Engineering & 3D CAD into Enterprise FinTech UX, Release-Scale Accessibility Testing across federal programs, Scalable Enablement Systems, Automation Skills, and Hands-On Design-to-Code.",
+    "AI Orchestrator & Senior UX Designer with 8+ years of UX experience and 11+ years overall. Evolved from Mechanical Engineering & 3D CAD into directing multi-agent AI workflows, release-scale accessibility across federal programs, end-to-end design automation, local-first apps, and spatial 3D/VR experiences.",
   tagline:
-    "Tracing usability problems from the screen right into the code — uniting spatial craft, release-scale accessibility, enablement tooling, and AI-native design.",
+    "Directing AI agents, human-factors UX, code, and media pipelines as one orchestrated system — from first concept right into production.",
   links: {
     linkedin: "https://www.linkedin.com/in/vinodnskandha/",
     behance: "https://www.behance.net/Vinodnskandha",
@@ -577,8 +577,8 @@ export const SKILLS_MATRIX = [
     items: ["ADA / WCAG AA", "AXE Deque", "BrowserStack", "Screen Reader Testing", "Keyboard Navigation", "Usability Audits"]
   },
   {
-    group: "AI & Design Operations",
-    items: ["Agentic AI Workflows", "AI-Assisted Prototyping", "Content Automation", "Prompt Engineering", "Clueso", "Wagtail CMS"]
+    group: "AI Orchestration & Automation",
+    items: ["Multi-Agent Orchestration", "Human-in-the-Loop QA", "Prompt Architecture", "Figma Make & Code Fixes", "Content Automation", "Clueso & Python Pipelines"]
   },
   {
     group: "3D CAD, VR & Spatial XR",

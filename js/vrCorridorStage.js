@@ -273,8 +273,8 @@ export const TOUR_STOPS = [
     gesture: 'welcome',
     tone: 'warm',
     chime: 528,
-    title: '0% · Corner 00 · Design & Tech Generalist Center Stage',
-    speech: 'Hi, I’m Vinod, a multidisciplinary tech professional and design generalist. I began in mechanical engineering and ergonomics, expanded into enterprise UX design, video creation, and YouTube, and today unite those disciplines with continuous AI learning inside this 12-corner 360° studio.'
+    title: '0% · Corner 00 · AI Orchestrator Center Stage',
+    speech: 'Hi, I’m Vinod, an AI Orchestrator and Senior UX Designer. I began in mechanical engineering and ergonomics, scaled across enterprise UX and creative media, and today direct multi-agent AI workflows, automation pipelines, and spatial 3D systems inside this 12-corner 360° studio.'
   },
   {
     id: 'tour-ai-learning',
@@ -286,8 +286,8 @@ export const TOUR_STOPS = [
     gesture: 'pointRight',
     tone: 'curious',
     chime: 554,
-    title: '9% · Corner 01 · Tech Enthusiast & AI Learning',
-    speech: 'Here at Road One is my current tech and AI learning chapter. I love exploring frontier models, building agentic workflows, Python automation pipelines, and local-first privacy tools.'
+    title: '9% · Corner 01 · Multi-Agent AI Orchestration',
+    speech: 'Here at Road One is my AI orchestration hub—where I coordinate frontier models, multi-agent coding workflows, Python automation pipelines, and human-in-the-loop verification to ship local-first tools faster.'
   },
   {
     id: 'tour-creator',
@@ -416,8 +416,8 @@ export const TOUR_STOPS = [
     gesture: 'celebrate',
     tone: 'warm',
     chime: 988,
-    title: '100% · Corner 11 · Multidisciplinary Generalist',
-    speech: 'That wraps up all 12 corners of my story—from engineering, ergonomics, and UX to video creation, AI learning, and grounded clarity from managing a farm. Walk around freely, inspect any project, or ask me anything!'
+    title: '100% · Corner 11 · AI Orchestrator Synthesis',
+    speech: 'That wraps up all 12 corners of my work as an AI Orchestrator—directing UX, engineering, ergonomics, video pipelines, and agentic tools with grounded clarity from managing a farm. Walk around freely, inspect any project, or ask me anything!'
   }
 ];
 
@@ -427,7 +427,7 @@ export const VR_ROOMS = [
     num: '00',
     shortNav: 'Center & AI',
     title: 'Center Stage · 12-Corner Hall',
-    subtitle: 'Corners 00–01 · Generalist & AI Learning',
+    subtitle: 'Corners 00–01 · AI Orchestrator & Agent Fleet',
     camPos: [0, 1.76, 5.2],
     lookYaw: 0,
     angRange: [-0.26, 0.78],
@@ -473,8 +473,8 @@ export const VR_ROOMS = [
   {
     id: 'aboutme',
     num: '04',
-    shortNav: 'Generalist & Roots',
-    title: 'NW Wing · Ergonomics & Generalist',
+    shortNav: 'Orchestrator & Roots',
+    title: 'NW Wing · Ergonomics & Orchestration',
     subtitle: 'Corners 09 & 11 · IIITDMJ · Roots · Farm',
     camPos: [sectorCoords(11, 7.2).x, 1.76, sectorCoords(11, 7.2).z],
     lookYaw: sectorCoords(11, 7.2).outwardYaw,
@@ -1043,7 +1043,7 @@ export class VRCorridorStage {
       shuttleConfigs: [
         { rx: 20, rz: 16, yBase: 9.2, yAmp: 2.0, speed: 0.22, phase: 0.0, scale: 1.25, accent: '#38BDF8', label: 'Orbital Shuttle Voyager · Milky Way Loop' },
         { rx: 26, rz: 22, yBase: 12.2, yAmp: 2.6, speed: -0.17, phase: 2.1, scale: 1.45, accent: '#F59E0B', label: 'Deep-Space Relay Shuttle · Galactic Arm' },
-        { rx: 17, rz: 25, yBase: 14.5, yAmp: 1.8, speed: 0.2, phase: 4.3, scale: 1.1, accent: '#818CF8', label: 'Generalist Horizon Shuttle' }
+        { rx: 17, rz: 25, yBase: 14.5, yAmp: 1.8, speed: 0.2, phase: 4.3, scale: 1.1, accent: '#818CF8', label: 'AI Orchestrator Horizon Shuttle' }
       ],
       reducedMotion: this.reducedMotion
     });
@@ -1280,9 +1280,9 @@ export class VRCorridorStage {
         ring.rotation.x = idx === 0 ? 0.6 : -0.6;
         grp.add(ring);
       });
-      bindSculpt(core, '00 Generalist Gyroscope · Click to spin', () => {
+      bindSculpt(core, '00 AI Orchestrator Gyroscope · Click to spin', () => {
         grp.rotation.y += 1.2;
-        this.callbacks.onSculpturePulse?.('Multidisciplinary Generalist core: UX, AI, Video, Mechanical & Ergonomics.');
+        this.callbacks.onSculpturePulse?.('AI Orchestrator core: directing UX, AI Agents, Video, Mechanical CAD & Ergonomics.');
       });
       this.scene.add(grp);
       this.animatedObjects.push({ mesh: grp, baseY: 1.15, phase: 0.2, spin: 0.45 });
@@ -1302,9 +1302,9 @@ export class VRCorridorStage {
         new THREE.MeshBasicMaterial({ color: '#38BDF8' })
       );
       mesh.add(inner);
-      bindSculpt(mesh, '01 AI Learning Neural Node · Click to pulse', () => {
+      bindSculpt(mesh, '01 Multi-Agent AI Node · Click to pulse', () => {
         mesh.rotation.x += 0.8;
-        this.callbacks.onSculpturePulse?.('Pulsed active AI learning & agentic workflow lattice.');
+        this.callbacks.onSculpturePulse?.('Pulsed multi-agent AI orchestration & automated workflow lattice.');
       });
       this.scene.add(mesh);
       this.animatedObjects.push({ mesh, baseY: 1.15, phase: 0.8, spin: 0.5 });
@@ -1537,8 +1537,8 @@ export class VRCorridorStage {
         petal.position.set(Math.cos(a) * 0.24, 0.08, Math.sin(a) * 0.24);
         petal.rotation.z = -Math.cos(a) * 0.7;
         petal.rotation.x = Math.sin(a) * 0.7;
-        bindSculpt(petal, '11 Design & Tech Generalist · Exit to Main Portfolio', () => {
-          this.callbacks.onSculpturePulse?.('Generalist synthesis: UX, AI, Video, Mechanical, Ergonomics & Farm clarity.');
+        bindSculpt(petal, '11 AI Orchestrator · Exit to Main Portfolio', () => {
+          this.callbacks.onSculpturePulse?.('AI Orchestrator synthesis: UX, AI Agents, Video, Mechanical, Ergonomics & Farm clarity.');
         });
         grp.add(petal);
       }
@@ -1549,8 +1549,8 @@ export class VRCorridorStage {
 
   buildSculptureLegendsAndPipelines() {
     const legends = [
-      { idx: 0, text: '00 · GENERALIST CORE', color: '#38BDF8' },
-      { idx: 1, text: '01 · AI NEURAL NODE', color: '#7DD3FC' },
+      { idx: 0, text: '00 · AI ORCHESTRATOR', color: '#38BDF8' },
+      { idx: 1, text: '01 · AGENT PIPELINES', color: '#7DD3FC' },
       { idx: 2, text: '02 · MEDIA WAVEFORM', color: '#F59E0B' },
       { idx: 3, text: '03 · WCAG A11Y MATRIX', color: '#38BDF8' },
       { idx: 4, text: '04 · AI CODED FIXES', color: '#818CF8' },
@@ -1822,14 +1822,14 @@ export class VRCorridorStage {
       roomId: 'atrium',
       sectorIdx: 0,
       plaque: {
-        eyebrow: 'ROAD 00 · DESIGN & TECH GENERALIST',
-        title: 'Vinod N — 12-Corner Spatial Hub',
-        body: 'UX Designer, Video Creator, AI Learner, Mechanical Engineer & Ergonomist uniting 12 domains in one 360° loop.',
+        eyebrow: 'ROAD 00 · AI ORCHESTRATOR',
+        title: 'Vinod N — 12-Corner Orchestration Hub',
+        body: 'Directing multi-agent AI workflows, enterprise UX, WCAG automation, media pipelines, mechanical CAD & ergonomics in one 360° system.',
         badge: 'LAUNCH GUIDED TOUR →'
       },
       action: { type: 'room', roomId: 'aboutme' },
       accent: '#38BDF8',
-      label: '00 Generalist Overview'
+      label: '00 AI Orchestrator Hub'
     });
 
     this.addExhibitFrame({
@@ -1839,14 +1839,14 @@ export class VRCorridorStage {
       width: 2.95,
       height: 1.66,
       plaque: {
-        eyebrow: 'ROAD 01 · TECH ENTHUSIAST & AI',
-        title: 'AI Learning & Agentic Workflows',
-        body: 'Hands-on AI tooling, Python media pipelines, HMM + LightGBM labs, and local-first privacy architecture.',
+        eyebrow: 'ROAD 01 · MULTI-AGENT ORCHESTRATION',
+        title: 'AI Orchestration & Agentic Workflows',
+        body: 'Coordinating frontier models, Python media pipelines, HMM + LightGBM labs, and local-first privacy tools with human-in-the-loop QA.',
         badge: 'INSPECT ZERODHA LAB →'
       },
       action: { type: 'pipeline', id: 'zerodha-ai-lab' },
       accent: '#7DD3FC',
-      label: '01 AI Learning & Tech'
+      label: '01 Multi-Agent AI'
     });
 
     this.addExhibitFrame({
@@ -2006,14 +2006,14 @@ export class VRCorridorStage {
       roomId: 'aboutme',
       sectorIdx: 11,
       plaque: {
-        eyebrow: 'ROAD 11 · GENERALIST SYNTHESIS',
-        title: 'Design Generalist & Managing a Farm',
-        body: 'UX Designer, Video Creator, AI Learner, Mechanical Engineer & Ergonomist grounded in managing a farm.',
+        eyebrow: 'ROAD 11 · AI ORCHESTRATOR SYNTHESIS',
+        title: 'AI Orchestrator & Managing a Farm',
+        body: 'Directing UX, AI agents, video pipelines, mechanical CAD & ergonomics grounded by managing a farm.',
         badge: 'EXIT TO PORTFOLIO VIEW →'
       },
       action: { type: 'exit' },
       accent: '#D97757',
-      label: '11 Generalist & Farm'
+      label: '11 Orchestrator & Farm'
     });
   }
 

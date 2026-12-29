@@ -11,8 +11,8 @@ import { BuildTelemetryBar } from './buildTelemetryBar.js?v=20261227k';
 import { InspectorDrawer } from './inspectorDrawer.js?v=20261227k';
 import { FlowHostGuide } from './flowHostGuide.js?v=20261227e';
 import { StoryScrubber } from './storyScrubber.js';
-import { VRCorridorStage, VR_ROOMS, TOUR_STOPS } from './vrCorridorStage.js?v=20261227l';
-import { VRAssistantBot } from './vrAssistantBot.js?v=20261227j';
+import { VRCorridorStage, VR_ROOMS, TOUR_STOPS } from './vrCorridorStage.js?v=20261229a';
+import { VRAssistantBot } from './vrAssistantBot.js?v=20261229a';
 import { LipSyncPortraitStage } from './lipSyncStage.js?v=20261227f';
 import { DottedPortraitViewer } from './dottedPortrait.js?v=20261227e';
 import { AmbientMusicEngine } from './ambientMusic.js?v=20261227e';
@@ -1544,11 +1544,11 @@ function initGrowWithAIRadar() {
     },
     {
       id: 'ai',
-      short: 'AI & Agents',
-      title: 'AI Engineering & Local-First Tools',
+      short: 'AI Orch.',
+      title: 'AI Orchestration & Local-First Tools',
       baseline: 46,
       agentic: 95,
-      daily: 'Daily agentic coding workflows shipping PQC Alert, LeanPrompt, Zerodha HMM + LightGBM, and VeilGuard privacy tools.'
+      daily: 'Directing multi-agent coding workflows to ship PQC Alert (537 installs), Calm Companion (115 installs), LeanPrompt, Zerodha HMM, and VeilGuard.'
     },
     {
       id: 'media',
@@ -1758,12 +1758,39 @@ function initGrowWithAIRadar() {
   }
 }
 
+function initOrchestrationFlow() {
+  const flowEl = $('#orchestration-flow');
+  const detailEl = $('#orch-detail-bar');
+  if (!flowEl || !detailEl) return;
+
+  const DETAILS = {
+    direction:
+      '<strong>01 · Human Strategy &amp; UX:</strong> Every AI workflow starts with real human intent — accessibility standards, ergonomic clarity, and sharp problem definition before a single agent runs.',
+    agents:
+      '<strong>02 · Multi-Agent Fleet:</strong> I coordinate specialized coding, design, research, and QA agents alongside Figma Make to turn requirements into working UI, audits, and coded fixes rapidly.',
+    pipelines:
+      '<strong>03 · End-to-End Pipelines:</strong> Automated Python daemons, YouTube Data API uploaders, Google Flow Veo 3.1 studio renders, Clueso walkthroughs, and bilingual Suno AI stems run as repeatable systems.',
+    outcomes:
+      '<strong>04 · Shipped Outcomes:</strong> Verified in production — 652 Chrome Web Store installs (0 uninstalls), federal WCAG 2.1 AA compliance, 100+ enablement assets, and interactive 3D/VR experiences.'
+  };
+
+  flowEl.addEventListener('click', (e) => {
+    const node = e.target.closest('.orch-node');
+    if (!node) return;
+    const key = node.dataset.orch;
+    if (!DETAILS[key]) return;
+    $$('.orch-node', flowEl).forEach((n) => n.classList.toggle('active', n === node));
+    detailEl.innerHTML = DETAILS[key];
+  });
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
   initHeroMetrics();
   initLatestImpact();
   initProjects('featured');
   initTimelineAndSidebar();
   initInnerLayers();
+  initOrchestrationFlow();
   initGrowWithAIRadar();
   const pipeline = await loadPipelineData();
   initHeroStudio(pipeline);
