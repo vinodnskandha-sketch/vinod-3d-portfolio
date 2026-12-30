@@ -1,0 +1,16 @@
+# Security headers for Cloudflare Workers Static Assets & Cloudflare Pages
+# Keeps all site features working (Three.js, Google Fonts, MP4/MP3, Ask Vinod mic) with zero 'unsafe-inline' scripts.
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Cross-Origin-Opener-Policy: same-origin
+  Permissions-Policy: camera=(), geolocation=(), payment=(), usb=(), microphone=(self)
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-BbxVyu/Dhs+5TzgEg3+OK6km2aKMf3y57FkjIZngRsg=' 'sha256-eieZRlMLtIElEVEXFi/4xsS5UO23wL868dG2KdbvVj8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+
+/analytics.html
+  X-Robots-Tag: noindex, nofollow
+
+/assets/*
+  Cache-Control: public, max-age=86400

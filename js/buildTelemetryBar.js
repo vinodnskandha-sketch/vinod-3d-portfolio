@@ -45,7 +45,7 @@ export class BuildTelemetryBar {
             <span class="build-card-status">${item.stats || item.status || 'Local-First Build'}</span>
             ${
               item.storeUrl
-                ? `<a class="build-store-link" href="${item.storeUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Chrome Store ↗</a>`
+                ? `<a class="build-store-link" href="${item.storeUrl}" target="_blank" rel="noopener noreferrer">Chrome Store ↗</a>`
                 : ''
             }
           </div>
@@ -81,6 +81,7 @@ export class BuildTelemetryBar {
 
   bindEvents() {
     this.root.addEventListener('click', (e) => {
+      if (e.target.closest('.build-store-link')) return;
       const card = e.target.closest('.build-showcase-card');
       if (!card) return;
       const id = card.dataset.buildId;
