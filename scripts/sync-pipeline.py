@@ -547,27 +547,28 @@ def main() -> None:
         {
             "id": "printable-3d-factory",
             "group": "videolab",
-            "name": "Printable 3D Factory",
-            "shortLabel": "3D Print Factory",
-            "status": "Production · Automated Catalog + Gumroad",
+            "name": "FORGEVERSE 3D",
+            "shortLabel": "FORGEVERSE 3D",
+            "status": "Live · forgeverse-3d.pages.dev",
             "sourceMode": "workspace-verified" if factory["present"] else "placeholder",
             "version": f"Blender 5.3.1 · {factory['total']} Models",
-            "stats": f"{factory['total']} Catalog · {factory['verified']} QA-Verified · {factory['published']} on Gumroad",
-            "storeUrl": "https://vinodnskandha-sketch.github.io/vinod-3d-printable-catalog/",
-            "storeLabel": "Live Catalog ↗",
+            "stats": f"{factory['total']} Catalog · {factory['verified']} QA-Verified · {factory['published']} Gumroad",
+            "storeUrl": "https://forgeverse-3d.pages.dev/",
+            "storeLabel": "Open FORGEVERSE 3D ↗",
             "problemSolved": (
                 "Designing, QA-checking, rendering, and listing 3D-printable STL bundles manually takes days per model. "
-                "Printable 3D Factory runs headless Blender 5.3.1, enforces 0 non-manifold geometry QA, packages STL/blend/render ZIPs, "
-                "and ships to a live catalog and Gumroad storefront with a Cloudflare Worker render endpoint."
+                "FORGEVERSE 3D runs headless Blender 5.3.1, enforces watertight 0 non-manifold geometry QA, packages STL/blend/render ZIPs, "
+                "and serves a live Cloudflare Pages storefront (forgeverse-3d.pages.dev) backed by a Cloudflare Worker AI render endpoint."
             ),
             "summary": redact_text(
-                f"Automated daily Blender 5.3.1 character & desk-gadget factory — {factory['total']} queued designs, "
-                f"{factory['verified']} QA-verified, {factory['published']} published live on Gumroad, plus Cloudflare Worker (forgeverse-ai-render)."
+                f"Cinematic 3D printable design studio ('Sculpted for Your Desk. Engineered to Print Flawlessly.') — "
+                f"{factory['total']} catalog models, {factory['verified']} watertight QA-verified, {factory['published']} live on Gumroad, "
+                "hosted free on Cloudflare Pages + forgeverse-ai-render Worker."
             ),
-            "stack": ["Blender 5.3.1", "Python Headless", "Cloudflare Worker", "Gumroad REST API", "STL QA"],
+            "stack": ["Cloudflare Pages", "Cloudflare Worker", "Blender 5.3.1", "Gumroad API", "Watertight STL QA"],
             "privacyPosture": "Local headless generation with API tokens isolated in .env (never committed).",
             "toggleNote": "ON/OFF Note: Gumroad uploader runs in --dry-run mode by default before live publishing.",
-            "hostCaption": f"Printable 3D Factory automates {factory['total']} Blender STL models with {factory['published']} live on Gumroad.",
+            "hostCaption": f"FORGEVERSE 3D (forgeverse-3d.pages.dev) powers {factory['total']} automated Blender STL models and an AI render Worker.",
             "thumbnail": factory["thumbnail"] or "./assets/images/kpit_rath_bus.jpg",
             "clusterIndex": 13,
             "accent": "#F59E0B",
@@ -772,19 +773,19 @@ def main() -> None:
             "actRoman": "Act IV",
             "actShort": "IV Factory & Roots",
             "shortTitle": "Factory & Roots",
-            "title": "3D Print Factory, CAD & Farm Roots",
-            "kicker": f"Blender 5.3.1 ({factory['total']} Models) · M.Des · Managing a Farm",
+            "title": "FORGEVERSE 3D, CAD & Farm Roots",
+            "kicker": f"FORGEVERSE 3D ({factory['total']} STLs) · M.Des · Managing a Farm",
             "hostPose": "./assets/flow-host/host_act4.jpg",
-            "hostCaption": "From automated Blender 3D-printable STL bundles to patient systems thinking from managing a farm.",
+            "hostCaption": "From FORGEVERSE 3D printable STL bundles to patient systems thinking from managing a farm.",
             "summary": (
-                f"Automated Printable 3D Factory ({factory['total']} models, {factory['published']} live on Gumroad) "
-                "and CATIA/SolidWorks mechanical roots grounded by IIITDMJ M.Des ergonomics and managing a farm."
+                f"FORGEVERSE 3D automated Blender 5.3.1 studio ({factory['total']} models, {factory['published']} live on Gumroad, "
+                "forgeverse-3d.pages.dev) and CATIA/SolidWorks mechanical roots grounded by IIITDMJ M.Des ergonomics and managing a farm."
             ),
             "voiceOverSummary": (
-                "Act 4: Factory and Roots. Automated Blender 3D-printable catalog, CATIA mechanical roots, "
+                "Act 4: FORGEVERSE 3D and Roots. Automated Blender 3D-printable catalog on Cloudflare Pages, CATIA mechanical roots, "
                 "ergonomics, and patient systems discipline from managing a farm."
             ),
-            "tags": [f"3D Factory ({factory['total']} STL)", "Gumroad Live Store", "41 GrabCAD Models", "Managing a Farm"],
+            "tags": [f"FORGEVERSE 3D ({factory['total']} STL)", "Cloudflare Pages + Worker", "41 GrabCAD Models", "Managing a Farm"],
             "accent": "#D97757",
         },
     ]
@@ -801,9 +802,9 @@ def main() -> None:
             "url": "https://chromewebstore.google.com/detail/calm-companion/dboijjpipfdmgiidlmpblhogikhbpokg",
         },
         {
-            "label": "3D Printable Catalog",
-            "meta": f"{factory['total']} models · Web",
-            "url": "https://vinodnskandha-sketch.github.io/vinod-3d-printable-catalog/",
+            "label": "FORGEVERSE 3D",
+            "meta": f"{factory['total']} STLs · Cloudflare Pages",
+            "url": "https://forgeverse-3d.pages.dev/",
         },
         {
             "label": "Gumroad Storefront",

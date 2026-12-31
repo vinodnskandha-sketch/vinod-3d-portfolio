@@ -1564,7 +1564,7 @@ function initGrowWithAIRadar() {
       title: 'Mechanical CAD & Spatial XR',
       baseline: 80,
       agentic: 96,
-      daily: '41 GrabCAD models + automated Blender 5.3.1 factory (289 STL models, 10 live on Gumroad), Three.js shaders & Unity VR rooms.'
+      daily: 'FORGEVERSE 3D (289 STLs on forgeverse-3d.pages.dev + Cloudflare AI render Worker), 41 GrabCAD models & Unity VR.'
     },
     {
       id: 'ergo',
