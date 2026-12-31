@@ -45,7 +45,7 @@ export class BuildTelemetryBar {
             <span class="build-card-status">${item.stats || item.status || 'Local-First Build'}</span>
             ${
               item.storeUrl
-                ? `<a class="build-store-link" href="${item.storeUrl}" target="_blank" rel="noopener noreferrer">Chrome Store ↗</a>`
+                ? `<a class="build-store-link" href="${item.storeUrl}" target="_blank" rel="noopener noreferrer">${item.storeLabel || 'Open Live ↗'}</a>`
                 : ''
             }
           </div>
@@ -73,8 +73,8 @@ export class BuildTelemetryBar {
     this.root.innerHTML = `
       <div class="builds-showcase-grid">
         ${this.renderGroup(`2 LIVE · 1 IN PROGRESS`, 'Chrome Extensions', this.data.extensions, 'extensions')}
-        ${this.renderGroup(`${appCount} ACTIVE APPS`, 'Pipeline Applications', this.data.apps, 'apps')}
-        ${this.renderGroup(`${labCount} MEDIA & AI LABS`, 'AI & Video Pipelines', this.data.videoLab, 'videolab')}
+        ${this.renderGroup(`${appCount} ACTIVE APPS & PLATFORMS`, 'Applications & Hubs', this.data.apps, 'apps')}
+        ${this.renderGroup(`${labCount} FACTORIES & LABS`, '3D, AI & Media Pipelines', this.data.videoLab, 'videolab')}
       </div>
     `;
   }

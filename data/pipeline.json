@@ -1,7 +1,57 @@
 {
-  "generatedAt": "2026-12-27T00:35:31Z",
+  "generatedAt": "2026-12-31T07:38:19Z",
   "localFirst": true,
   "externalTelemetry": false,
+  "summary": {
+    "extensionCount": 3,
+    "liveExtensionCount": 2,
+    "appCount": 10,
+    "labCount": 6,
+    "printableTotal": 289,
+    "printableVerified": 184,
+    "printablePublished": 10,
+    "chromeInstalls30d": 652,
+    "gitaBaselineViews": "19.0",
+    "veloBaselineViews": "10.0",
+    "veloApv": "56.64%"
+  },
+  "liveSites": [
+    {
+      "label": "PQC Alert (v1.0.2)",
+      "meta": "537 installs \u00b7 5.0 \u2605",
+      "url": "https://chromewebstore.google.com/detail/pqc-alert/ebblmlehghjiahlnhgpagfoehdbdahhe"
+    },
+    {
+      "label": "Calm Companion (v3.2.0)",
+      "meta": "115 installs \u00b7 Live",
+      "url": "https://chromewebstore.google.com/detail/calm-companion/dboijjpipfdmgiidlmpblhogikhbpokg"
+    },
+    {
+      "label": "3D Printable Catalog",
+      "meta": "289 models \u00b7 Web",
+      "url": "https://vinodnskandha-sketch.github.io/vinod-3d-printable-catalog/"
+    },
+    {
+      "label": "Gumroad Storefront",
+      "meta": "10 STL bundles live",
+      "url": "https://vinodskandha.gumroad.com/"
+    },
+    {
+      "label": "MandirOS Repo",
+      "meta": "B2B + Devotee PWA",
+      "url": "https://github.com/vinodnskandha-sketch/mandir-os"
+    },
+    {
+      "label": "GrabCAD",
+      "meta": "41 CAD \u00b7 5,976+ DL",
+      "url": "https://grabcad.com/vinodnskandha-1"
+    },
+    {
+      "label": "Behance",
+      "meta": "3,700+ views",
+      "url": "https://www.behance.net/Vinodnskandha"
+    }
+  ],
   "extensions": [
     {
       "id": "pqc-alert",
@@ -11,10 +61,11 @@
       "status": "Live \u00b7 Chrome Web Store",
       "sourceMode": "chrome-web-store-verified",
       "version": "v1.0.2",
-      "stats": "537 Installs \u00b7 0 Uninstalls \u00b7 88 Impressions \u00b7 41 Views (30d)",
+      "stats": "v1.0.2 \u00b7 537 Installs \u00b7 0 Uninstalls \u00b7 5.0 \u2605",
       "storeUrl": "https://chromewebstore.google.com/detail/pqc-alert/ebblmlehghjiahlnhgpagfoehdbdahhe",
+      "storeLabel": "Chrome Store \u2197",
       "problemSolved": "Standard browsers hide whether a site negotiates quantum-safe TLS 1.3 key exchange, leaving passwords and financial data exposed to 'harvest now, decrypt later' attacks. PQC Alert checks active tabs locally in 8.14 KiB and warns you before submitting sensitive data on classical-only sites.",
-      "summary": "Manifest V3 Chrome extension verifying hybrid Post-Quantum Cryptography (X25519MLKEM768 / NIST ML-KEM) on active tabs — 537 installs, 0 uninstalls, 88 store impressions & 41 views across India, US, Romania & Poland.",
+      "summary": "Manifest V3 Chrome extension verifying hybrid Post-Quantum Cryptography (X25519MLKEM768 / NIST ML-KEM) on active tabs \u2014 537 installs, 0 uninstalls, 88 store impressions & 41 views (updated Dec 28, 2026).",
       "stack": [
         "Chrome Manifest V3",
         "Service Worker",
@@ -23,7 +74,7 @@
       ],
       "privacyPosture": "100% client-side inspection; zero telemetry, zero remote logging.",
       "toggleNote": "ON/OFF Note: Popup Master Toggle pauses inspection per active tab without disabling the extension.",
-      "hostCaption": "PQC Alert (v1.0.2 · 5.0★ on Chrome Web Store) watches TLS 1.3 post-quantum handshakes locally in 8.14 KiB.",
+      "hostCaption": "PQC Alert (v1.0.2 \u00b7 537 installs) watches TLS 1.3 post-quantum handshakes locally in 8.14 KiB.",
       "thumbnail": "./assets/pipeline/calm_companion.jpg",
       "clusterIndex": 0,
       "accent": "#38BDF8",
@@ -34,13 +85,14 @@
       "group": "extensions",
       "name": "Calm Companion",
       "shortLabel": "Calm Companion",
-      "status": "Live \u00b7 Chrome Web Store",
+      "status": "Live \u00b7 v3.2.0 Chrome Web Store",
       "sourceMode": "chrome-web-store-verified",
-      "version": "v3.1.0",
-      "stats": "115 Installs \u00b7 0 Uninstalls \u00b7 39 Views \u00b7 13 Impressions (30d)",
+      "version": "v3.2.0",
+      "stats": "v3.2.0 LIVE \u00b7 115 Installs \u00b7 0 Uninstalls",
       "storeUrl": "https://chromewebstore.google.com/detail/calm-companion/dboijjpipfdmgiidlmpblhogikhbpokg",
+      "storeLabel": "Chrome Store \u2197",
       "problemSolved": "Intense AI-assisted work sessions cause cognitive fatigue while leaving password and sensitive inputs exposed on-screen. Calm Companion lowers mental load with offline 3D desk avatars (Cozy Cat & Sunny Cloud) that gently pace your session and automatically shield sensitive input fields.",
-      "summary": "Calming 3D desk companion extension (Cozy Cat & Sunny Cloud) reducing cognitive load while working with AI — 115 installs, 0 uninstalls & 39 listing views (47% via Product Hunt).",
+      "summary": "Calming offline 3D desk companion (v3.2.0 cleared review & live Dec 28, 2026) \u2014 115 installs, 0 uninstalls & 39 listing views (47% via Product Hunt).",
       "stack": [
         "Chrome Manifest V3",
         "Bundled Offline 3D",
@@ -49,7 +101,7 @@
       ],
       "privacyPosture": "Runs strictly offline with locally bundled 3D rendering; never transmits typed or copied text.",
       "toggleNote": "ON/OFF Note: Switch characters (Cozy Cat / Sunny Cloud), tone (Playful / Gentle / Minimal), and nudge frequency anytime.",
-      "hostCaption": "Calm Companion (v3.1.0 live on Chrome Web Store) pairs interactive 3D desk avatars with automatic password privacy shielding.",
+      "hostCaption": "Calm Companion v3.2.0 is live on Chrome Web Store with offline 3D avatars and password privacy shielding.",
       "thumbnail": "./assets/pipeline/calm_companion.jpg",
       "clusterIndex": 1,
       "accent": "#F59E0B",
@@ -83,6 +135,31 @@
   ],
   "apps": [
     {
+      "id": "phytodock-mobile",
+      "group": "apps",
+      "name": "PhytoDock Mobile",
+      "shortLabel": "PhytoDock",
+      "status": "Active \u00b7 Android (Lite & Medium)",
+      "sourceMode": "workspace-verified",
+      "version": "Android \u00b7 On-Device Docking",
+      "stats": "New \u00b7 Lite & Medium Flavors \u00b7 PDF Export",
+      "problemSolved": "Students and pharmacology researchers normally need desktop workstations just to screen phytochemicals against protein targets. PhytoDock runs on-device molecular docking with UniProt & ICD-11 clinical tags and exports thesis-ready PDF reports with embedded Bioavailability Radar and BOILED-Egg plots.",
+      "summary": "On-device Android phytochemical molecular docking app featuring Lite & Medium builds, pre-cleaned UniProt protein targets, offline assistant Q&A, and thesis-ready PDF export.",
+      "stack": [
+        "Android / Gradle",
+        "Phytochemical Docking",
+        "UniProt & ICD-11",
+        "BOILED-Egg & Radar PDF"
+      ],
+      "privacyPosture": "Runs on-device with offline Q&A assistant; zero research queries uploaded.",
+      "toggleNote": "ON/OFF Note: Lite and Medium build flavors tailor target database footprint per device.",
+      "hostCaption": "PhytoDock Mobile brings on-device molecular docking and thesis-ready PDF reports right to Android.",
+      "thumbnail": "./assets/images/cover_analytics_cms.svg",
+      "clusterIndex": 3,
+      "accent": "#14B8A6",
+      "chapter": "pipeline"
+    },
+    {
       "id": "unplug-me",
       "group": "apps",
       "name": "Unplug Me",
@@ -90,7 +167,8 @@
       "status": "Closed Testing \u00b7 Android",
       "sourceMode": "workspace-verified",
       "version": "Android 16 (API 36)",
-      "problemSolved": "Endless social-feed notifications hijack focus while most detox apps ironically track users with ad SDKs. Unplug Me provides a strictly offline, ad-free breathing mandala and focus timer built for Android 16.",
+      "stats": "Android 16 \u00b7 Ad-Free Closed Test",
+      "problemSolved": "Endless social-feed notifications hijack focus while most detox apps ironically track users with ad SDKs. Unplug Me provides a strictly offline, ad-free breathing mandala, tactile tea-pour mini-interactions, and focus timer.",
       "summary": "Minimalist digital detox companion built with Capacitor, procedural SVG focus mandalas, and synthesized Web Audio breathing cues.",
       "stack": [
         "Capacitor",
@@ -103,7 +181,7 @@
       "toggleNote": "ON/OFF Note: Audio breathing chime and haptic pulse are independently toggleable inside Focus Mode.",
       "hostCaption": "Unplug Me helps users step away from feeds with Web Audio breath cues \u2014 ad-free on Android 16.",
       "thumbnail": "./assets/pipeline/unplug_me.jpg",
-      "clusterIndex": 2,
+      "clusterIndex": 4,
       "accent": "#38BDF8",
       "chapter": "pipeline"
     },
@@ -115,8 +193,9 @@
       "status": "Active \u00b7 macOS Studio",
       "sourceMode": "workspace-verified",
       "version": "macOS + YouTube v3",
+      "stats": "SwiftUI \u00b7 CoreMediaIO USB Capture",
       "problemSolved": "Recording clean whiteboard lessons on an iPad normally requires tedious OBS scenes, manual trimming, and slow browser uploads. iPad Class Studio captures USB video directly on macOS, composites picture-in-picture, and uploads Private-Draft lessons automatically.",
-      "summary": "Excalidraw & iPad whiteboard-to-video rig with CoreMediaIO USB capture, Luma PiP keying, and automated Private-Draft lecture uploads (Chemistry Simplified stitcher)",
+      "summary": "Excalidraw & iPad whiteboard-to-video rig with CoreMediaIO USB capture, Luma PiP keying, and automated Private-Draft lecture uploads (Chemistry Simplified stitcher).",
       "stack": [
         "SwiftUI",
         "CoreMediaIO USB",
@@ -128,7 +207,7 @@
       "toggleNote": "ON/OFF Note: Hardware camera PiP and auto intro/outro stitching toggle per recording profile.",
       "hostCaption": "iPad Class Studio turns Excalidraw & iPad lectures into Private-Draft YouTube lessons.",
       "thumbnail": "./assets/pipeline/yt_pipeline.jpg",
-      "clusterIndex": 3,
+      "clusterIndex": 5,
       "accent": "#F59E0B",
       "chapter": "pipeline"
     },
@@ -140,6 +219,7 @@
       "status": "Active \u00b7 Local Quant Lab",
       "sourceMode": "workspace-verified",
       "version": "Python 3 \u00b7 Local Cockpit",
+      "stats": "GaussianHMM + LightGBM \u00b7 Paper Safety",
       "problemSolved": "Discretionary equities research suffers from regime shifts and emotional bias. zerodha-ai-lab gates signals locally using a 2-state GaussianHMM regime detector, triple-barrier labeling, and calibrated LightGBM with a hard capital-floor kill-switch.",
       "summary": "Local systematic equities research lab pairing a 2-state GaussianHMM regime gate, triple-barrier labeling, and calibrated LightGBM scoring.",
       "stack": [
@@ -153,7 +233,7 @@
       "toggleNote": "ON/OFF Note: Dry-Run Paper Gate stays ON by default; live execution stays gated behind manual confirmation.",
       "hostCaption": "zerodha-ai-lab gates trades with 2-state GaussianHMM and calibrated LightGBM \u2014 paper safety ON.",
       "thumbnail": "./assets/images/cover_analytics_cms.svg",
-      "clusterIndex": 4,
+      "clusterIndex": 6,
       "accent": "#34D399",
       "chapter": "pipeline"
     },
@@ -165,6 +245,7 @@
       "status": "APK Built \u00b7 Android",
       "sourceMode": "workspace-verified",
       "version": "Kotlin \u00b7 Material 3",
+      "stats": "On-Device Permission Auditor \u00b7 Zero SDKs",
       "problemSolved": "Users rarely notice which installed Android apps quietly hold high-risk camera, mic, or background permissions. VeilGuard audits declared PackageManager permissions strictly on-device with zero network uploads.",
       "summary": "On-device Android app-permission auditor inspecting declared PackageManager risks cleanly without cloud uploads.",
       "stack": [
@@ -177,7 +258,7 @@
       "toggleNote": "ON/OFF Note: High-risk permission filter toggles locally between Camera/Mic, Location, and Background listeners.",
       "hostCaption": "VeilGuard audits installed Android app permissions strictly on-device with zero network uploads.",
       "thumbnail": "./assets/pipeline/veilguard.jpg",
-      "clusterIndex": 5,
+      "clusterIndex": 7,
       "accent": "#818CF8",
       "chapter": "pipeline"
     },
@@ -189,6 +270,7 @@
       "status": "Play Store Kit \u00b7 Android + PWA",
       "sourceMode": "workspace-verified",
       "version": "Android + PWA",
+      "stats": "Offline PWA + Android \u00b7 Zero Ads",
       "problemSolved": "Modern mobile puzzle games bury 2 minutes of play under intrusive video ads and trackers. Zip delivers a fast, deterministic daily Hamiltonian-path logic puzzle with zero ads and full offline PWA play.",
       "summary": "Ad-free Hamiltonian-path daily logic puzzle alongside PlayFirst and CompatibilityX in the ADFreeDeveloper 5-app portfolio.",
       "stack": [
@@ -201,21 +283,153 @@
       "toggleNote": "ON/OFF Note: Daily streak memory and subtle haptics can be switched ON/OFF in Settings.",
       "hostCaption": "Zip brings clean offline grid logic with optional haptics and zero ad SDKs.",
       "thumbnail": "./assets/pipeline/zip_puzzle.jpg",
-      "clusterIndex": 6,
+      "clusterIndex": 8,
       "accent": "#FBBF24",
+      "chapter": "pipeline"
+    },
+    {
+      "id": "compatibility-x",
+      "group": "apps",
+      "name": "CompatibilityX",
+      "shortLabel": "CompatibilityX",
+      "status": "Android \u00b7 Material 3 Scaffold",
+      "sourceMode": "workspace-verified",
+      "version": "Kotlin \u00b7 Jetpack Compose",
+      "stats": "Mutual Consent \u00b7 Regional Packs",
+      "problemSolved": "Prospective partners often discover communication mismatches only after major commitments. CompatibilityX offers a calm, mutual-consent behavioral scenario assessment with global and regional context packs.",
+      "summary": "Calm Material 3 Android app for behavioral compatibility assessment with mutual consent gate, baseline warm-up, and cultural context packs.",
+      "stack": [
+        "Kotlin",
+        "Jetpack Compose",
+        "Material 3",
+        "Scenario Engine"
+      ],
+      "privacyPosture": "Mutual opt-in design with local-first assessment pacing and zero ad SDKs.",
+      "toggleNote": "ON/OFF Note: Regional context packs (Global, Family-Centric, Cross-Regional) switch cleanly per session.",
+      "hostCaption": "CompatibilityX brings structured, calm behavioral compatibility assessments to Android.",
+      "thumbnail": "./assets/pipeline/compatibilityx.jpg",
+      "clusterIndex": 9,
+      "accent": "#F472B6",
+      "chapter": "pipeline"
+    },
+    {
+      "id": "playfirst",
+      "group": "apps",
+      "name": "PlayFirst",
+      "shortLabel": "PlayFirst",
+      "status": "APK Built \u00b7 Android Family",
+      "sourceMode": "workspace-verified",
+      "version": "Kotlin \u00b7 Debug APK (797 KB)",
+      "stats": "797 KB APK \u00b7 Family Screen-Time Helper",
+      "problemSolved": "Children struggle with abrupt app lockouts while parents need gentle screen-time boundaries without invasive cloud monitoring. PlayFirst runs strictly on-device with lightweight overlay and usage-stats pacing.",
+      "summary": "Lightweight Kotlin family screen-time helper guiding balanced habits on-device with zero cloud tracking.",
+      "stack": [
+        "Kotlin",
+        "UsageStats",
+        "Overlay Guard",
+        "797 KB APK"
+      ],
+      "privacyPosture": "Zero child data leaves the device; no ads, no analytics.",
+      "toggleNote": "ON/OFF Note: Gentle break reminders can be paused per profile by parents.",
+      "hostCaption": "PlayFirst helps families pace screen time gently without cloud surveillance.",
+      "thumbnail": "./assets/pipeline/playfirst.jpg",
+      "clusterIndex": 10,
+      "accent": "#34D399",
+      "chapter": "pipeline"
+    },
+    {
+      "id": "mandir-os",
+      "group": "apps",
+      "name": "MandirOS",
+      "shortLabel": "MandirOS",
+      "status": "Live Prototype \u00b7 GitHub",
+      "sourceMode": "workspace-verified",
+      "version": "B2B + Devotee PWA",
+      "stats": "Dual-Sided PWA \u00b7 WhatsApp Bot + 80G",
+      "storeUrl": "https://github.com/vinodnskandha-sketch/mandir-os",
+      "storeLabel": "GitHub Repo \u2197",
+      "problemSolved": "Community temples juggle cash/UPI ledgers, seva queues, and senior devotee communication across disconnected sheets. MandirOS unifies a B2B admin console, QR standees, Samuhika Pooja splitting, 80G receipts, and a WhatsApp bot fallback.",
+      "summary": "Dual-sided B2B Temple Control Center & Devotee PWA featuring live seva queues, Panchanga audio dispatch, UPI + cash dual ledger, and senior WhatsApp fallback.",
+      "stack": [
+        "Python Server",
+        "Dual-Sided PWA",
+        "UPI + Cash Ledger",
+        "WhatsApp Bot Sim"
+      ],
+      "privacyPosture": "Runs locally with synthetic demo records; role-isolated B2B & devotee flows.",
+      "toggleNote": "ON/OFF Note: Toggle between B2B Control Center and Devotee PWA views in one start point.",
+      "hostCaption": "MandirOS pairs a B2B Temple Control Center with a senior-friendly Devotee PWA.",
+      "thumbnail": "./assets/pipeline/mandir_os.jpg",
+      "clusterIndex": 11,
+      "accent": "#FB923C",
+      "chapter": "pipeline"
+    },
+    {
+      "id": "app-flow-hub",
+      "group": "apps",
+      "name": "App Flow Hub",
+      "shortLabel": "App Flow Hub",
+      "status": "Active \u00b7 macOS Orchestrator",
+      "sourceMode": "workspace-verified",
+      "version": "Registry \u00b7 9 Apps",
+      "stats": "Orchestrating 9 Local Pipelines",
+      "problemSolved": "Managing nearly a dozen local AI servers, pipelines, and Android builds manually breaks flow. App Flow Hub acts as a single macOS desktop control plane discovering, launching, and health-checking every project.",
+      "summary": "macOS desktop orchestrator & live registry controlling 9 local apps, AI pipelines, daemons, and build workflows from one dashboard.",
+      "stack": [
+        "macOS App",
+        "Python Server",
+        "JSON Registry",
+        "One-Click Launch"
+      ],
+      "privacyPosture": "100% localhost control plane; zero cloud relays.",
+      "toggleNote": "ON/OFF Note: Start/stop any registered server or pipeline individually from the hub.",
+      "hostCaption": "App Flow Hub orchestrates 9 local apps and AI pipelines from one macOS dashboard.",
+      "thumbnail": "./assets/images/cover_analytics_cms.svg",
+      "clusterIndex": 12,
+      "accent": "#38BDF8",
       "chapter": "pipeline"
     }
   ],
   "videoLab": [
     {
+      "id": "printable-3d-factory",
+      "group": "videolab",
+      "name": "Printable 3D Factory",
+      "shortLabel": "3D Print Factory",
+      "status": "Production \u00b7 Automated Catalog + Gumroad",
+      "sourceMode": "workspace-verified",
+      "version": "Blender 5.3.1 \u00b7 289 Models",
+      "stats": "289 Catalog \u00b7 184 QA-Verified \u00b7 10 on Gumroad",
+      "storeUrl": "https://vinodnskandha-sketch.github.io/vinod-3d-printable-catalog/",
+      "storeLabel": "Live Catalog \u2197",
+      "problemSolved": "Designing, QA-checking, rendering, and listing 3D-printable STL bundles manually takes days per model. Printable 3D Factory runs headless Blender 5.3.1, enforces 0 non-manifold geometry QA, packages STL/blend/render ZIPs, and ships to a live catalog and Gumroad storefront with a Cloudflare Worker render endpoint.",
+      "summary": "Automated daily Blender 5.3.1 character & desk-gadget factory \u2014 289 queued designs, 184 QA-verified, 10 published live on Gumroad, plus Cloudflare Worker (forgeverse-ai-render).",
+      "stack": [
+        "Blender 5.3.1",
+        "Python Headless",
+        "Cloudflare Worker",
+        "Gumroad REST API",
+        "STL QA"
+      ],
+      "privacyPosture": "Local headless generation with API tokens isolated in .env (never committed).",
+      "toggleNote": "ON/OFF Note: Gumroad uploader runs in --dry-run mode by default before live publishing.",
+      "hostCaption": "Printable 3D Factory automates 289 Blender STL models with 10 live on Gumroad.",
+      "thumbnail": "./assets/pipeline/printable_3d.jpg",
+      "clusterIndex": 13,
+      "accent": "#F59E0B",
+      "chapter": "orchard"
+    },
+    {
       "id": "python-youtube-api",
       "group": "videolab",
-      "name": "Python + YouTube API",
-      "shortLabel": "Python + YouTube API",
-      "status": "Production \u00b7 Local Daemons",
+      "name": "Dual YouTube Growth Loop",
+      "shortLabel": "YT Growth Loop",
+      "status": "Production \u00b7 48h Cadence",
       "sourceMode": "workspace-verified",
-      "version": "Data API v3 + FFmpeg",
-      "summary": "Automated multi-channel pipelines powering Chemistry Simplified, Global Shift Daily, Gita Global, and YT Auto Pipeline.",
+      "version": "Gita Global + VeloCraft",
+      "stats": "Gita 19.0v \u00b7 VeloCraft 10.0v (56.64% APV)",
+      "problemSolved": "Publishing Shorts blindly wastes effort without retention diagnostics. This dual-channel Python + YouTube Data API v3 loop tracks APV, hook winners, and peak IST windows automatically on a 48h cadence.",
+      "summary": "Automated multi-channel pipelines powering Gita Global (19.0v baseline), VeloCraft (10.0v baseline, 56.64% APV, 357v top Short), and Chemistry Simplified.",
       "stack": [
         "Python",
         "YouTube Data API v3",
@@ -223,13 +437,38 @@
         "Whisper / TTS",
         "launchd"
       ],
-      "privacyPosture": "Runs locally on MacBook workstation; uploads strictly as Private Drafts for human editorial review.",
+      "privacyPosture": "Runs locally on macOS workstation; uploads strictly as Private Drafts for editorial review.",
       "toggleNote": "ON/OFF Note: Dry-run render toggle outputs local MP4 + subtitles without touching YouTube quotas.",
-      "hostCaption": "Python + YouTube Data API v3 daemons orchestrating Chemistry Simplified & Global Shift Daily.",
+      "hostCaption": "Dual-channel YouTube automation driving Gita Global & VeloCraft Shorts with retention feedback loops.",
       "thumbnail": "./assets/pipeline/yt_pipeline.jpg",
-      "clusterIndex": 7,
+      "clusterIndex": 14,
       "accent": "#38BDF8",
       "chapter": "videolab"
+    },
+    {
+      "id": "beacon-ada",
+      "group": "videolab",
+      "name": "BeaconADA",
+      "shortLabel": "BeaconADA",
+      "status": "Active \u00b7 Web A11y Plugin",
+      "sourceMode": "workspace-verified",
+      "version": "WCAG 2.2 Auditor",
+      "stats": "Live ADA & WCAG 2.2 Audit Engine",
+      "problemSolved": "Teams often miss WCAG 2.2 contrast, focus, and semantic regressions until late release audits. BeaconADA provides instant client-side auditing and actionable remediation hints for any webpage.",
+      "summary": "Standalone live ADA & WCAG 2.2 accessibility auditing tool built for rapid screen-level checks and remediation guidance.",
+      "stack": [
+        "Vanilla JS",
+        "WCAG 2.2 Rules",
+        "DOM Auditor",
+        "Contrast Engine"
+      ],
+      "privacyPosture": "Runs strictly client-side in the browser with zero page data transmitted.",
+      "toggleNote": "ON/OFF Note: Filter findings by severity (Critical / Serious / Moderate) per page scan.",
+      "hostCaption": "BeaconADA surfaces live ADA and WCAG 2.2 issues right on any webpage.",
+      "thumbnail": "./assets/images/cover_a11y_lending.svg",
+      "clusterIndex": 15,
+      "accent": "#60A5FA",
+      "chapter": "systems"
     },
     {
       "id": "premiere-ae-clueso",
@@ -239,7 +478,9 @@
       "status": "Production \u00b7 Enablement Studio",
       "sourceMode": "workspace-verified",
       "version": "100+ Release Assets",
-      "summary": "Release-scale product walkthroughs, motion systems, and interactive guided walkthroughs across banking and federal platforms.",
+      "stats": "100+ Assets \u00b7 Federal & FinTech",
+      "problemSolved": "Enterprise releases overwhelm users with dry text changelogs. Motion walkthroughs, Clueso guides, and executive PPT visual stories compress onboarding into accessible, captioned demos.",
+      "summary": "Release-scale product walkthroughs, executive PPT visual stories, print/event media, and captioned guided demos across banking and federal platforms.",
       "stack": [
         "Premiere Pro",
         "After Effects",
@@ -251,7 +492,7 @@
       "toggleNote": "ON/OFF Note: Dual caption tracks & audio-described transcript layer toggled per release bundle.",
       "hostCaption": "100+ release enablement walkthroughs combining motion graphics with ADA-compliant captions.",
       "thumbnail": "./assets/images/cover_adp_compliance.svg",
-      "clusterIndex": 8,
+      "clusterIndex": 16,
       "accent": "#F59E0B",
       "chapter": "videolab"
     },
@@ -262,19 +503,21 @@
       "shortLabel": "Figma Make",
       "status": "Active \u00b7 Design-to-Code",
       "sourceMode": "workspace-verified",
-      "version": "Peak Design System",
+      "version": "Design System Tokens",
+      "stats": "AI Prototyping \u2192 Semantic Code",
+      "problemSolved": "Static mockups lose fidelity during engineering handoff. Tokenized Figma Make workflows translate UX architecture directly into WCAG-verified semantic code and rapid coded fixes.",
       "summary": "Prompt-driven interactive UI generation and tokenized Figma Make workflows bridging UX architecture directly to semantic code.",
       "stack": [
         "Figma Make",
-        "Peak Design System",
-        "WCAG 2.1 AA Tokens",
+        "Design System Tokens",
+        "WCAG 2.1 AA",
         "React / Web Standards"
       ],
       "privacyPosture": "Synthetic placeholder fixtures only; client design systems stay cleanly isolated.",
       "toggleNote": "ON/OFF Note: Token contrast guard validates AA >= 4.5:1 luminance before component export.",
-      "hostCaption": "Figma Make accelerates tokenized component prototyping locked to Peak Design System contrast.",
+      "hostCaption": "Figma Make accelerates tokenized component prototyping locked to WCAG contrast.",
       "thumbnail": "./assets/images/cover_a11y_lending.svg",
-      "clusterIndex": 9,
+      "clusterIndex": 17,
       "accent": "#60A5FA",
       "chapter": "systems"
     },
@@ -286,6 +529,8 @@
       "status": "Experimental \u00b7 Audio Lab",
       "sourceMode": "workspace-verified",
       "version": "English + Kannada",
+      "stats": "Bilingual Generative Audio Stems",
+      "problemSolved": "Generic royalty-free loops clash with bilingual storytelling and cultural cadence. Suno AI stems paired with local FFmpeg ducking tailor serene EN/KN soundscapes cleanly.",
       "summary": "Bilingual English & Kannada generative stems and tanpura drones layered into meditative shorts and visual storytelling.",
       "stack": [
         "Suno AI",
@@ -297,7 +542,7 @@
       "toggleNote": "ON/OFF Note: Voiceover ducking envelope (-14 dB) toggles cleanly over background stems.",
       "hostCaption": "Bilingual English & Kannada generative stems mixed locally over serene visual shorts.",
       "thumbnail": "./assets/pipeline/gita_pipeline.jpg",
-      "clusterIndex": 10,
+      "clusterIndex": 18,
       "accent": "#FB923C",
       "chapter": "videolab"
     }
@@ -310,16 +555,16 @@
       "actShort": "I Signal & Shield",
       "shortTitle": "Signal & Shield",
       "title": "Signal & Shield (UX + A11y)",
-      "kicker": "AI Orchestrator · UX since 2008",
+      "kicker": "AI Orchestrator \u00b7 UX since 2008",
       "hostPose": "./assets/flow-host/host_act1.jpg",
       "hostCaption": "Drag across the scanline particle grid to probe WCAG 2.1 AA contrast & VoiceOver focus rings.",
-      "summary": "End-to-end design ownership across federal programs — from UX design, WCAG 2.1 AA / Section 508 audits, and design automation to executive PPT visual stories, Clueso guides, event & print media, and marketing collateral.",
+      "summary": "End-to-end design ownership across federal programs \u2014 from UX design, WCAG 2.1 AA / Section 508 audits, and design automation to executive PPT visual stories, Clueso guides, event & print media, and marketing collateral.",
       "voiceOverSummary": "Act 1: Signal and Shield. Featuring end-to-end UX design, WCAG 2.1 AA accessibility across federal programs, visual storytelling decks, Clueso guides, print media, and design automation.",
       "tags": [
         "WCAG 2.1 AA / Section 508",
         "End-to-End UX & Automation",
-        "Federal Programs · Generic Scope",
-        "PPTs · Clueso · Print & Events"
+        "Federal Programs \u00b7 Generic Scope",
+        "PPTs \u00b7 Clueso \u00b7 Print & Events"
       ],
       "accent": "#38BDF8"
     },
@@ -327,19 +572,19 @@
       "id": "pipeline",
       "index": "02",
       "actRoman": "Act II",
-      "actShort": "II Constellation (2+5)",
+      "actShort": "II Constellation (3+10)",
       "shortTitle": "Build Constellation",
-      "title": "The Build Constellation (2 Extensions + 5 Apps)",
-      "kicker": "2 Chrome Extensions \u00b7 5 Pipeline Apps",
+      "title": "The Build Constellation (3 Extensions + 10 Apps)",
+      "kicker": "2 Live Chrome Extensions \u00b7 10 Apps & Platforms",
       "hostPose": "./assets/flow-host/host_act2.jpg",
-      "hostCaption": "Seven local-first builds orbiting cleanly \u2014 click any pill above to dolly in and inspect.",
-      "summary": "Synced directly from local Antigravity workspace builds: PQC Alert, LeanPrompt, Unplug Me, iPad Class Studio, zerodha-ai-lab, VeilGuard, and Zip Daily Puzzle.",
-      "voiceOverSummary": "Act 2: The Build Constellation. Seven interactive particle nodes mapped to PQC Alert, LeanPrompt, Unplug Me, iPad Class Studio, zerodha-ai-lab, VeilGuard, and Zip Daily Puzzle.",
+      "hostCaption": "Local-first builds orbiting cleanly \u2014 click any card below to inspect live demos and links.",
+      "summary": "Synced automatically from local Antigravity workspace builds: PQC Alert, Calm Companion v3.2.0, LeanPrompt, PhytoDock Mobile, Unplug Me, iPad Class Studio, zerodha-ai-lab, VeilGuard, Zip Puzzle, CompatibilityX, PlayFirst, MandirOS, and App Flow Hub.",
+      "voiceOverSummary": "Act 2: The Build Constellation. Featuring PQC Alert, Calm Companion version 3.2.0, PhytoDock Mobile, Unplug Me, MandirOS, and App Flow Hub orchestrating every pipeline.",
       "tags": [
-        "PQC Alert (Live MV3)",
-        "LeanPrompt",
-        "Unplug Me (Closed Test)",
-        "zerodha-ai-lab"
+        "PQC Alert (537 Installs)",
+        "Calm Companion (v3.2.0)",
+        "PhytoDock Mobile",
+        "MandirOS"
       ],
       "accent": "#7DD3FC"
     },
@@ -350,14 +595,14 @@
       "actShort": "III Frame & Frequency",
       "shortTitle": "Frame & Frequency",
       "title": "Frame & Frequency (AI Video + Sound)",
-      "kicker": "Automated Channels \u00b7 Motion & Music",
+      "kicker": "Dual YouTube Growth Loop \u00b7 Motion & Music",
       "hostPose": "./assets/flow-host/host_act3.jpg",
       "hostCaption": "Scroll scrubs the 3D waveform & frame-stack ribbon powering automated YouTube & EN/KN Suno sound.",
-      "summary": "Waveform & frame-stack architecture powering Chemistry Simplified, Global Shift Daily, Python + YouTube Data API v3, Premiere/AE/Clueso, Figma Make, and Suno AI (EN/KN).",
-      "voiceOverSummary": "Act 3: Frame and Frequency. Particle waveforms representing Chemistry Simplified, Global Shift Daily, Python and YouTube Data API automation, Premiere, After Effects, Clueso, and Suno AI.",
+      "summary": "Waveform & frame-stack architecture powering Gita Global, VeloCraft, Chemistry Simplified, Python + YouTube Data API v3, Premiere/AE/Clueso, BeaconADA, Figma Make, and Suno AI (EN/KN).",
+      "voiceOverSummary": "Act 3: Frame and Frequency. Automated dual-channel YouTube growth loops, Premiere, After Effects, Clueso, and bilingual Suno AI stems.",
       "tags": [
-        "Chemistry Simplified",
-        "Global Shift Daily",
+        "Gita Global (Shorts)",
+        "VeloCraft (56.6% APV)",
         "FFmpeg / AE / Clueso",
         "Suno AI (EN/KN)"
       ],
@@ -367,19 +612,19 @@
       "id": "orchard",
       "index": "04",
       "actRoman": "Act IV",
-      "actShort": "IV Grounded Systems",
-      "shortTitle": "Grounded Systems",
-      "title": "Mechanical Roots & Systems Craft",
-      "kicker": "Mechanical Roots \u00b7 M.Des (IIITDMJ) \u00b7 Managing a Farm",
+      "actShort": "IV Factory & Roots",
+      "shortTitle": "Factory & Roots",
+      "title": "3D Print Factory, CAD & Farm Roots",
+      "kicker": "Blender 5.3.1 (289 Models) \u00b7 M.Des \u00b7 Managing a Farm",
       "hostPose": "./assets/flow-host/host_act4.jpg",
-      "hostCaption": "From rapid mechanical & CATIA iterations to patient systems craft honed through managing a farm.",
-      "summary": "CATIA V5 mechanical engineering and IIITDMJ Master's in Design discipline grounded by long-term stewardship and patient systems thinking from managing a farm.",
-      "voiceOverSummary": "Act 4: Mechanical Roots & Systems Craft. Warm sandstone contours symbolizing CATIA V5 mechanical engineering, M.Des craft at IIITDMJ, and patient systems discipline from managing a farm.",
+      "hostCaption": "From automated Blender 3D-printable STL bundles to patient systems thinking from managing a farm.",
+      "summary": "Automated Printable 3D Factory (289 models, 10 live on Gumroad) and CATIA/SolidWorks mechanical roots grounded by IIITDMJ M.Des ergonomics and managing a farm.",
+      "voiceOverSummary": "Act 4: Factory and Roots. Automated Blender 3D-printable catalog, CATIA mechanical roots, ergonomics, and patient systems discipline from managing a farm.",
       "tags": [
-        "B.E. Mechanical + M.Des",
-        "CATIA V5 & Spatial CAD",
-        "Managing a Farm",
-        "Grounded Systems"
+        "3D Factory (289 STL)",
+        "Gumroad Live Store",
+        "41 GrabCAD Models",
+        "Managing a Farm"
       ],
       "accent": "#D97757"
     }
@@ -390,6 +635,20 @@
       "version": "3.2.0",
       "present": true,
       "thumbnail": "./assets/pipeline/calm_companion.jpg"
+    },
+    "printableFactory": {
+      "present": true,
+      "total": 289,
+      "published": 10,
+      "verified": 184,
+      "pending": 95,
+      "thumbnail": "./assets/pipeline/printable_3d.jpg"
+    },
+    "ytGrowthLoop": {
+      "present": true,
+      "gitaBaseline": "19.0",
+      "veloBaseline": "10.0",
+      "veloApv": "56.64%"
     },
     "playFirstThumbnail": "./assets/pipeline/playfirst.jpg",
     "compatibilityXThumbnail": "./assets/pipeline/compatibilityx.jpg",

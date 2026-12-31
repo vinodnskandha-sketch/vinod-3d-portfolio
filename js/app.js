@@ -7,8 +7,8 @@ import {
   CREDENTIALS
 } from '../data/portfolio.js';
 import { PortfolioStage } from './portfolioStage.js?v=20261227e';
-import { BuildTelemetryBar } from './buildTelemetryBar.js?v=20261230a';
-import { InspectorDrawer } from './inspectorDrawer.js?v=20261227k';
+import { BuildTelemetryBar } from './buildTelemetryBar.js?v=20261231a';
+import { InspectorDrawer } from './inspectorDrawer.js?v=20261231a';
 import { FlowHostGuide } from './flowHostGuide.js?v=20261227e';
 import { StoryScrubber } from './storyScrubber.js';
 import { VRCorridorStage, VR_ROOMS, TOUR_STOPS } from './vrCorridorStage.js?v=20261229a';
@@ -1548,7 +1548,7 @@ function initGrowWithAIRadar() {
       title: 'AI Orchestration & Local-First Tools',
       baseline: 46,
       agentic: 95,
-      daily: 'Directing multi-agent coding workflows to ship PQC Alert (537 installs), Calm Companion (115 installs), LeanPrompt, Zerodha HMM, and VeilGuard.'
+      daily: 'Directing multi-agent workflows to ship PQC Alert (537 installs), Calm Companion v3.2.0 (115), PhytoDock, MandirOS & Flow Hub.'
     },
     {
       id: 'media',
@@ -1564,7 +1564,7 @@ function initGrowWithAIRadar() {
       title: 'Mechanical CAD & Spatial XR',
       baseline: 80,
       agentic: 96,
-      daily: '41 GrabCAD models & KPIT EV roots extended into real-time Three.js shaders, Unity VR rooms & volumetric avatars.'
+      daily: '41 GrabCAD models + automated Blender 5.3.1 factory (289 STL models, 10 live on Gumroad), Three.js shaders & Unity VR rooms.'
     },
     {
       id: 'ergo',

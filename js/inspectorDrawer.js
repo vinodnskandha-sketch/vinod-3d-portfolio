@@ -120,7 +120,7 @@ export class InspectorDrawer {
       <div class="inspector-actions">
         ${
           item.storeUrl
-            ? `<a href="${item.storeUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Open on Chrome Web Store ↗</a>`
+            ? `<a href="${item.storeUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">${item.storeLabel || 'Open Live Link ↗'}</a>`
             : `<button type="button" class="btn btn-primary btn-sm" id="inspector-focus-btn">Re-Center 3D Cluster</button>`
         }
         <button type="button" class="btn btn-ghost btn-sm" id="inspector-dismiss-btn">
